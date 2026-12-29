@@ -198,8 +198,8 @@ supplies link state/direction/duration and reported link modes, and the local
 ASL3 directory supplies station descriptions in one bounded scan per shared
 snapshot. Missing fields remain Unknown. LsNodes lists the network nodes ASL3
 reports, including indirect links, capped at 200; the main table shows direct
-links, capped at 50. The title links to public statistics and a native Bubble
-Chart. Supermon and its CGI scripts are not required.
+links, capped at 50. The title links to public statistics and the AllStarLink Bubble
+Chart in its own window. Supermon and its CGI scripts are not required.
 
 ## Settings: WireGuard / 44Net Connect
 
@@ -249,7 +249,7 @@ Other buttons:
 | DTMF | Open a field for the local node's configured DTMF functions; explicit Send runs the sequence. |
 | Lookup | Read the remote node's callsign, description and location from `/var/lib/asterisk/astdb.txt`. |
 | Rpt Stats | With an empty remote field, read local `rpt stats`; with a remote number, open public AllStar statistics in a new tab. |
-| Bubble Chart | Draw direct links for the selected local node from one status snapshot; manual refresh, up to 50 peers. Not a full network topology. |
+| Bubble Chart | Open AllStarLink's classic public Bubble Chart for the selected local node in a separate 1200×850 resizable popup. The connection-table link also supports a normal new tab. |
 | Control | Select a named, fixed ASL3 report or repeater control and explicitly run it. Radio-changing choices are labelled. |
 | Favorites | Save/remove named remote nodes per local node in private server storage. Selecting a favorite fills the remote field; it never connects automatically. |
 
@@ -261,7 +261,7 @@ grant a separate operator role in the private configuration:
 ```
 
 New accounts do not receive operator access automatically. Logged-in viewers can
-use Lookup, read Favorites and draw a Bubble Chart. For operators, the normal
+use Lookup, read Favorites and open a Bubble Chart. For operators, the normal
 NodeMin sign-in also enables controls. Existing or expired operator sessions
 show an **Enable node controls** form requesting the current NodeMin password.
 Authorization lasts up to 30 minutes; passwords are never saved in sessions.

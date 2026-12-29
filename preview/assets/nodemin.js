@@ -46,7 +46,6 @@
   live?.addEventListener('click',start);
   document.addEventListener('visibilitychange',()=>{if(document.hidden){stop();badge('Tab inactive');set('feed-detail','Automatic updates resume when you return to this tab.');}else start();});
   window.addEventListener('pagehide',stop);window.addEventListener('pageshow',event=>{if(event.persisted)start();});
-  byId('node-links-bubble')?.addEventListener('click',()=>document.querySelector('[data-node-action="bubble"]')?.click());
   byId('node-lsnodes')?.addEventListener('click',()=>{const details=byId('node-network-panel');if(details)details.open=true;});
 
   byId('refresh-health')?.addEventListener('click',async()=>{
