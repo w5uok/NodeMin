@@ -627,7 +627,7 @@ audio. No IAX2/AMI secret or general shell/AMI command endpoint is exposed.
 
 PTT uses ASL3 simplex phone-control mode through IAX2, with fixed * to key and
 # to release. Custom function/end characters are refused during setup. The
-PHP broker has an independent **60-second transmit limit** and a **two-second
+PHP broker enforces a selected **1, 3 or 5-minute transmit limit** and a **two-second
 PTT heartbeat deadline**, releases on disconnect and closes its call on failure.
 Repeated PTT-down messages do not toggle a keyed call. A server timeout
 requires release before keying again. No other DTMF commands are accepted
@@ -680,3 +680,23 @@ running the browser, not the Pi's USB radio interface.
 
 References: [AudioContext output selection](https://developer.chrome.com/blog/audiocontext-setsinkid)
 and [speaker permission API](https://developer.mozilla.org/en-US/docs/Web/API/MediaDevices/selectAudioOutput).
+
+### Maximum transmit time
+
+W5UOK edit 2026-12-29: the Web Radio **Maximum transmit time** dropdown
+offers exactly **1 minute, 3 minutes, and 5 minutes**. The default
+is one minute; the last selection is remembered in this browser. Select the
+limit before pressing PTT. It is locked for that transmission and cannot be
+extended by changing the menu or repeating PTT-down. Both pointer and Space
+PTT use the selected timer. The PHP broker independently validates the choice
+and always refuses a limit over five minutes. Normal release, connection loss,
+login expiry and the separate two-second heartbeat deadline still release PTT
+earlier. These choices do not override an ASL3/rpt.conf or radio hardware
+timeout that may be shorter. Local Record and review retains its separate
+60-second recording limit.
+
+The Web Radio hard maximum is five minutes. The ten-minute choice is not
+available. When raising a separate ASL3 station timeout, apply the override
+only to the intended node and back up rpt.conf first; that setting applies to
+all transmit sources on that node. The browser still enforces a selected
+shorter limit, and the heartbeat watchdog is independent of either timeout.

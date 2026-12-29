@@ -40,9 +40,13 @@ final class NmRadioAmi {
     public function close():void{if(is_resource($this->stream))fclose($this->stream);}
 }
 final class NmRadioSafety {
+    // W5UOK edit 2026-12-29: only the three selected transmit limits; five minutes is the hard ceiling.
+    public const LIMITS=[60,180,300];
     public bool $keyed=false;public bool $mustRelease=false;public float $beat=0;public float $started=0;
+    private int $limitSeconds=60;
+    public static function validLimit(mixed $seconds):int{if(!is_int($seconds)||!in_array($seconds,self::LIMITS,true))throw new RuntimeException('Select a transmit limit of 1, 3 or 5 minutes.');return$seconds;}
     public function heartbeat(float $now):void{$this->beat=$now;}
-    public function down(float $now):bool{if($this->keyed||$this->mustRelease)return false;$this->keyed=true;$this->started=$now;return true;}
+    public function down(float $now,mixed $seconds=60):bool{$seconds=self::validLimit($seconds);if($this->keyed||$this->mustRelease)return false;$this->limitSeconds=$seconds;$this->keyed=true;$this->started=$now;return true;}
     public function up():bool{$was=$this->keyed;$this->keyed=false;$this->mustRelease=false;return$was;}
-    public function expired(float $now):bool{if($this->keyed&&($now-$this->beat>2||$now-$this->started>=60)){$this->keyed=false;$this->mustRelease=true;return true;}return false;}
+    public function expired(float $now):bool{if($this->keyed&&($now-$this->beat>2||$now-$this->started>=min($this->limitSeconds,300))){$this->keyed=false;$this->mustRelease=true;return true;}return false;}
 }
