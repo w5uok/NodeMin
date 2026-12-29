@@ -47,7 +47,8 @@ function nm_applications(string $parent = '/var/www/html'): array {
         ['name'=>'System Manager','category'=>'NodeMin tools','detail'=>'Firewall, system status and login history in a new tab. Uses your NodeMin login; administrator authorization is required.','url'=>'/nodemin/system-manager.php','available'=>is_file('/usr/local/sbin/supermon-firewall-readonly')&&is_file('/usr/local/sbin/supermon-system-readonly')&&is_file('/usr/local/sbin/supermon-firewall-editor')&&is_file('/usr/local/sbin/supermon-firewall-audit'),'icon'=>'shield'],
         ['name'=>'Announcement Manager','category'=>'Station audio','detail'=>'A native NodeMin integration is planned.','url'=>'','available'=>false,'icon'=>'speaker'],
         ['name'=>'Freeloader','category'=>'Station tools','detail'=>'Open the existing application using its own login.','url'=>'/freeloader/','available'=>is_file($parent.'/freeloader/index.php'),'icon'=>'grid'],
-        ['name'=>'Allmon 3','category'=>'Other dashboards','detail'=>'Open your independently installed Allmon 3 dashboard.','url'=>'/allmon3/','available'=>is_dir($parent.'/allmon3'),'icon'=>'activity'],
+        // W5UOK edit 2026-12-29: Debian serves the packaged Allmon3 through an Apache alias.
+        ['name'=>'Allmon 3','category'=>'Other dashboards','detail'=>'Open your independently installed Allmon 3 dashboard.','url'=>'/allmon3/','available'=>is_dir($parent.'/allmon3')||is_file('/usr/share/allmon3/index.html'),'icon'=>'activity'],
         ['name'=>'AllScan','category'=>'Node directory','detail'=>'Open your installed AllScan node browser.','url'=>'/allscan/','available'=>is_file($parent.'/allscan/index.php'),'icon'=>'search'],
     ];
 }
