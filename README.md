@@ -622,14 +622,18 @@ setup may remain loaded until the next Asterisk restart after removal.
 ### Use
 
 1. Sign into NodeMin and open **Web Radio**.
-2. Choose **Connect receive audio**. This starts an IAX2 call with PTT off.
-   Station telemetry may announce the new connection.
+2. Receive audio connects automatically while the page is visible, with the
+   microphone and PTT off. If browser autoplay is blocked, choose **Start
+   listening** once to allow sound. **Connect receive audio** can retry a failed
+   connection. Station telemetry may announce the new connection.
 3. Choose **Enable microphone** and grant microphone permission.
 4. Hold **PTT — Push to Talk** to transmit. Release it to listen. Receive speaker
    audio is muted while transmitting to reduce acoustic feedback. A focused
    PTT button also supports holding Space.
-5. Choose **Disconnect** when finished. Leaving/hiding the tab disconnects
-   audio and stops the microphone; returning does not silently reconnect it.
+5. Leaving/hiding the tab disconnects audio and stops the microphone. Returning
+   reconnects receive audio only; enabling the microphone remains a manual action.
+   **Disconnect** stops automatic reconnection until you choose Connect or open
+   the page again. Use Disconnect before making a local recording.
 
 The browser uploads only 8 kHz G.711 mu-law frames while PTT is acknowledged.
 Audio is decoded/resampled on the user's device. The PHP service relays bytes
