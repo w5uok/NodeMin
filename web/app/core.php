@@ -81,7 +81,8 @@ function nm_asl_snapshot(array $config,string $node,string $state): array {
     if(!$lock||!flock($lock,LOCK_EX|LOCK_NB))throw new RuntimeException('A status refresh is already in progress. Try again shortly.');
     try{
         $cached=json_decode(nm_read($path,262144),true);$mtime=@filemtime($path);
-        if(is_array($cached)&&$mtime!==false&&time()-$mtime>=0&&time()-$mtime<5){$cached['age_seconds']=time()-$mtime;return $cached;}
+        // W5UOK edit 2026-12-29: share two-second activity snapshots across viewers.
+        if(is_array($cached)&&$mtime!==false&&time()-$mtime>=0&&time()-$mtime<2){$cached['age_seconds']=time()-$mtime;return $cached;}
         $data=(new NmAsl($config))->snapshot($node);$data['age_seconds']=0;$encoded=json_encode($data,JSON_THROW_ON_ERROR|JSON_INVALID_UTF8_SUBSTITUTE);
         $temp=tempnam($state.'/cache','.nm-');if($temp===false)throw new RuntimeException('Cannot cache node status.');
         try{chmod($temp,0600);if(file_put_contents($temp,$encoded)!==strlen($encoded)||!rename($temp,$path))throw new RuntimeException('Cannot cache node status.');}finally{if(is_file($temp))unlink($temp);}

@@ -177,7 +177,7 @@ port, username, and secret. Keep this file outside the web directory. The suppli
 sample has placeholders and must not be used as a working credential.
 
 Overview and Node Links start status automatically while visible, refresh every
-five seconds using a shared cache, and resume when you return to the tab. Use
+two seconds using a shared cache, and resume when you return to the tab. Use
 **Refresh status** for an immediate read. Temporary failures mark fields Unknown
 and retry with a delay capped at 30 seconds. Expired login stops polling until
 you sign in and reload. Background status does not extend the login idle timeout.
@@ -188,8 +188,8 @@ refresh is bounded to about four seconds and 256 KiB per AMI frame. Only configu
 node numbers can be requested. The first version supports local AMI loopback
 connections, not remote AMI servers.
 
-The display updates about every five seconds after each completed request, with
-a shared five-second cache across viewers. This is a status snapshot, not a
+The display updates about every two seconds after each completed request, with
+a shared two-second cache across viewers. This is a status snapshot, not a
 continuous RF activity recorder; brief transmissions can occur between samples.
 The link table separates Node, Node Information, Received, Link, Direction,
 Connected and Mode. A local row shows receive/transmit/idle status. `SawStat`
@@ -514,3 +514,14 @@ cd NodeMin
 sudo sh install.sh --check
 sudo sh install.sh
 ```
+
+### Live radio activity
+
+W5UOK edit 2026-12-29: both Overview and Node Link/Controls show local
+**PTT-Keyed**, **COS-Keyed**, combined COS/PTT, or Idle. Local PTT uses a pink
+row; the connected node sending audio uses a teal row and a Receiving label.
+Activity is taken from ASL3 NodeStat and SawStat flags. A zero last-key timer
+does not mean a node is still keyed. Highlights clear on the next idle report
+or an unavailable/stale report. Shared two-second snapshots stop in hidden
+tabs and use no new background service. Transmissions shorter than a sampling
+interval may be missed.

@@ -1,8 +1,8 @@
 <!doctype html><html lang="en" data-theme="dark"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#101c26"><title>Overview / NodeMin</title>
-<link rel="stylesheet" href="assets/nodemin.css?v=station-layout-1">
-<script src="assets/nodemin.js?v=station-layout-2" defer></script>
+<link rel="stylesheet" href="assets/nodemin.css?v=radio-activity-1">
+<script src="assets/nodemin.js?v=radio-activity-1" defer></script>
 </head><body data-preview="true" data-node="1999" data-view="overview">
 <a class="skip-link" href="#content">Skip to content</a>
 <aside class="sidebar" aria-label="Primary navigation">
@@ -33,10 +33,10 @@
 <section class="panel station-weather" aria-labelledby="weather-title"><p id="weather-title">Weather conditions: <span id="weather-location">Example station - 00000</span></p><strong id="weather-reading">57°F, 13.9°C, 30% RH / Overcast, Wind 2 mph NE (gust 5)</strong><p class="caption" id="weather-note">Current weather estimates from <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a>. ZIP code is configured in Settings.</p></section>
         <section class="panel node-link-panel" aria-labelledby="links-title"><div class="section-title"><div><p class="eyebrow">LIVE NODE CONNECTIONS</p><h2 id="links-title">Connected links</h2></div><span class="badge available">Automatic</span></div>
         <div class="table-scroll"><table class="node-links-table"><thead><tr><th colspan="7" class="node-links-heading"><em>Node <a href="https://www.allstarlink.org/stats/1999" target="_blank" rel="noopener noreferrer">1999</a> &rArr; Example AllStar node</em><span><a class="text-link" id="node-links-bubble" href="#" target="_blank" rel="noopener noreferrer">Bubble Chart</a> <a href="#node-network-panel" id="node-lsnodes">LsNodes</a></span></th></tr><tr><th>Node</th><th>Node Information</th><th>Received</th><th>Link</th><th>Direction</th><th>Connected</th><th>Mode</th></tr></thead>
-        <tbody><tr class="node-local-row"><td><strong>1999</strong></td><td><strong id="node-local-status">Idle</strong></td><td colspan="5"></td></tr></tbody>
+        <tbody><tr class="node-local-row" id="node-local-row"><td><strong>1999</strong></td><td><strong id="node-local-status">Idle</strong></td><td colspan="5"></td></tr></tbody>
         <tbody id="node-links"><tr><td>1998</td><td>N0CALL Example hub</td><td>Never</td><td>ESTABLISHED</td><td>IN</td><td>00:06:49</td><td>Transceive</td></tr><tr><td>1997</td><td>N0CALL Example repeater</td><td>00:01:12 ago</td><td>ESTABLISHED</td><td>OUT</td><td>01:14:08</td><td>Monitor</td></tr></tbody></table></div>
         <details id="node-network-panel"><summary>LsNodes / reported network nodes</summary><div id="node-network-list">Waiting for node status...</div><p class="caption">Direct and indirect nodes reported by ASL3, up to 200. The table above shows direct connections.</p></details>
-        <p class="caption">Refreshes automatically while this page is visible. Receive history comes from ASL3; unavailable fields remain Unknown. Up to 50 direct links are displayed.</p></section>
+        <p class="caption">Refreshes every two seconds while visible. Pink indicates local PTT; teal identifies a connected node actively sending audio. Activity comes from ASL3, not from the elapsed timer; unavailable fields remain Unknown. Up to 50 direct links are displayed.</p></section>
 <div class="station-cards">
 <section class="panel"><p class="eyebrow">MEMORY USED</p><h2 id="station-memory">14.8%</h2><p class="caption">Host memory usage</p></section>
 <section class="panel"><p class="eyebrow">CPU TEMPERATURE</p><h2 id="station-temperature">118.4°F</h2><p class="caption">CPU thermal sensor</p></section>

@@ -11,8 +11,8 @@ $legacy = null; foreach ($model['applications'] as $app) if ($app['name'] === 'S
 <!doctype html><html lang="en" data-theme="dark"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#101c26"><title><?= nm_h($pages[$view][0]) ?> / NodeMin</title>
-<link rel="stylesheet" href="assets/nodemin.css?v=station-layout-1">
-<script src="assets/nodemin.js?v=station-layout-2" defer></script>
+<link rel="stylesheet" href="assets/nodemin.css?v=radio-activity-1">
+<script src="assets/nodemin.js?v=radio-activity-1" defer></script>
 <?php if($view==='overview'&&!$preview):?><script src="assets/overview.js?v=1" defer></script><?php endif;?>
 <?php if(($model['settings_module']??'')==='wireguard'&&!$preview):?><script src="assets/wireguard.js?v=1" defer></script><?php endif;?>
 <?php if($view==='links'):?><script src="assets/node-control.js?v=login-controls-2" defer></script><?php endif;?>
