@@ -4,6 +4,7 @@
   ],
   "system_manager_users": [],
   "announcement_manager_users": [],
+  "user_admin_users": [],
   "ami": {
     "host": "127.0.0.1",
     "port": 5038,

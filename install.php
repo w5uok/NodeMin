@@ -10,8 +10,11 @@ try {
     if(($uninstall&&($check||$replace))||($force&&!$uninstall))throw new RuntimeException('Use --check/--replace-customized to install, or --uninstall [--force] to remove.');
     require __DIR__.'/lib/Installer.php';
     require __DIR__.'/lib/Accounts.php';
+    require __DIR__.'/lib/AdminInstall.php';
+    \NodeMin\AdminInstall::check();
     $installer=new \NodeMin\Installer(__DIR__);
     if(!$check&&!$uninstall){$installer->checks();$accounts=new \NodeMin\Accounts();$accounts->layout();if(!is_file('/etc/nodemin/users.json'))$accounts->interactive();}
     if($uninstall&&is_file('/var/lib/nodemin/install/manager-theme.json'))throw new RuntimeException('Restore the optional System Manager appearance first: sudo php tools/style-system-manager.php --uninstall');
-    if($uninstall)$installer->uninstall($force);else $installer->install($check,$replace);
+    if($uninstall){$installer->validateInstalled($installer->checks(true),$force);\NodeMin\AdminInstall::remove();try{$installer->uninstall($force);}catch(Throwable $e){\NodeMin\AdminInstall::install();throw $e;}}
+    else{$installer->install($check,$replace);if(!$check){\NodeMin\AdminInstall::install();\NodeMin\AdminInstall::administrator();echo "Settings administration is ready. Existing single-user installations retain that user as administrator.\n\nInstallation successful!\nHope you enjoy NodeMin.\n73, W5UOK\n";}}
 }catch(Throwable $error){fwrite(STDERR,'Stopped: '.$error->getMessage()."\n");exit(1);}

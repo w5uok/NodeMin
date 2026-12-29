@@ -6,7 +6,8 @@ if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
 final class Installer {
     const LEGACY_FILES = ['app/Asl.php','app/Auth.php','app/core.php','app/layout.php','app/login.php','app/settings.php','assets/nodemin.css','assets/nodemin.js','assets/recorder.js','index.php'];
     const MANAGER_FILES = ['app/Asl.php','app/Auth.php','app/Manager.php','app/core.php','app/layout.php','app/login.php','app/settings.php','assets/nodemin.css','assets/nodemin.js','assets/recorder.js','assets/system-status.js','index.php','system-login-history.php','system-manager.php','system-status.php'];
-    const FILES = ['announcement-manager.php','app/Announcements.php','app/Asl.php','app/Auth.php','app/Manager.php','app/core.php','app/layout.php','app/login.php','app/settings.php','assets/nodemin.css','assets/nodemin.js','assets/recorder.js','assets/system-status.js','index.php','system-login-history.php','system-manager.php','system-status.php'];
+    const ANNOUNCEMENT_FILES = ['announcement-manager.php','app/Announcements.php','app/Asl.php','app/Auth.php','app/Manager.php','app/core.php','app/layout.php','app/login.php','app/settings.php','assets/nodemin.css','assets/nodemin.js','assets/recorder.js','assets/system-status.js','index.php','system-login-history.php','system-manager.php','system-status.php'];
+    const FILES = ['announcement-manager.php','app/AccountService.php','app/Admin.php','app/AdminPanel.php','app/Announcements.php','app/Asl.php','app/Auth.php','app/Manager.php','app/core.php','app/layout.php','app/login.php','app/settings.php','assets/nodemin.css','assets/nodemin.js','assets/recorder.js','assets/system-status.js','index.php','system-login-history.php','system-manager.php','system-status.php'];
     public string $documentRoot; public string $target; public string $state; public string $record; public string $backups;
     public function __construct(public string $package, string $prefix = '') {
         $prefix = rtrim(str_replace('\\','/',$prefix), '/');
@@ -45,7 +46,7 @@ final class Installer {
         self::regularPath($this->record);if(!is_file($this->record))return null;
         $record=json_decode(self::read($this->record),true,64,JSON_THROW_ON_ERROR);
         self::need(is_array($record)&&($record['schema']??null)===1&&($record['target']??'')===$this->target,'Unexpected NodeMin installation record.');
-        $keys=array_keys($record['files']??[]);sort($keys);self::need($keys===self::FILES||$keys===self::LEGACY_FILES||$keys===self::MANAGER_FILES,'Unexpected managed file list.');
+        $keys=array_keys($record['files']??[]);sort($keys);self::need($keys===self::FILES||$keys===self::LEGACY_FILES||$keys===self::MANAGER_FILES||$keys===self::ANNOUNCEMENT_FILES,'Unexpected managed file list.');
         foreach($record['files']as$hash)self::need(is_string($hash)&&preg_match('/^[a-f0-9]{64}$/D',$hash)===1,'Invalid installed checksum.');
         return $record;
     }
@@ -97,7 +98,7 @@ final class Installer {
             $plan=[];$hashes=[];foreach(self::FILES as$name){$data=$old&&$name==='app/settings.php'?self::read($this->target.'/'.$name):self::read($this->package.'/web/'.$name);$plan[$name]=$data;$hashes[$name]=hash('sha256',$data);}
             $record=['schema'=>1,'version'=>'0.1.0','target'=>$this->target,'installed_utc'=>gmdate('c'),'files'=>$hashes];
             $backup=$this->transaction($plan,$record);
-            echo "NodeMin installed: /nodemin/\nOpen its trusted HTTPS address and sign in with your NodeMin account.\nASL3 monitoring needs a configured local AMI account. Live radio audio is not enabled.\nPrivate backup: $backup\nUninstall: sudo php install.php --uninstall\n\nInstallation successful!\nHope you enjoy NodeMin.\n73, W5UOK\n";
+            echo "NodeMin installed: /nodemin/\nOpen its trusted HTTPS address and sign in with your NodeMin account.\nASL3 monitoring needs a configured local AMI account. Live radio audio is not enabled.\nPrivate backup: $backup\nUninstall: sudo php install.php --uninstall\n";
         });
     }
     public function uninstall(bool $force=false): void {

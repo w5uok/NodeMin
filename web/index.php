@@ -2,7 +2,7 @@
 // W5UOK edit 2026-12-29: standalone NodeMin; no Supermon runtime dependency.
 declare(strict_types=1);
 define('NODEMIN',true);
-require __DIR__.'/app/core.php';require __DIR__.'/app/Auth.php';require __DIR__.'/app/Asl.php';
+require __DIR__.'/app/core.php';require __DIR__.'/app/Auth.php';require __DIR__.'/app/Asl.php';require __DIR__.'/app/Admin.php';
 nm_headers();$settings=require __DIR__.'/app/settings.php';$api=$_GET['api']??'';$method=$_SERVER['REQUEST_METHOD']??'GET';
 try {
     $auth=new NmAuth($settings['private_dir'],$settings['state_dir']);$auth->start();
@@ -10,6 +10,13 @@ try {
     $loginError='';
     if($method==='POST'){
         if(!$auth->csrf($_POST['csrf']??null)){http_response_code(403);exit('Request expired. Reload NodeMin and try again.');}
+        // W5UOK edit 2026-12-29: every settings mutation requires current administrator credentials.
+        if(($_POST['action']??'')==='admin'&&$api===''){
+            if(!$auth->valid()||!nm_admin_allowed(nm_config($settings['private_dir'].'/config.json'),(string)($_SESSION['user']??''))){http_response_code(403);exit('Administrator access required.');}
+            try{$result=nm_admin_update($auth,nm_config($settings['private_dir'].'/config.json'),$_POST);if(!empty($result['signed_out'])){$auth->logout();header('Location: index.php',true,303);exit;}$_SESSION['admin_notice']=$result['message'];}
+            catch(Throwable $e){$_SESSION['admin_notice']=$e instanceof RuntimeException?$e->getMessage():'Administration update failed.';}
+            session_write_close();header('Location: index.php?view=settings',true,303);exit;
+        }
         if(($_POST['action']??'')==='logout'){if(!empty($_SESSION['nm_manager_audited'])&&$auth->valid()){try{require_once __DIR__.'/app/Manager.php';NmManager::report('audit',['action'=>'append','event'=>'firewall_logout','ip'=>(string)($_SERVER['REMOTE_ADDR']??''),'browser'=>'NodeMin user '.($_SESSION['user']??'')]);}catch(Throwable){error_log('NodeMin manager logout audit unavailable.');}}$auth->logout();header('Location: index.php',true,303);exit;}
         if(($_POST['action']??'')!=='login'||$api!==''){http_response_code(405);exit;}
         if($auth->login($_POST['username']??null,$_POST['password']??null)){session_write_close();header('Location: index.php',true,303);exit;}
@@ -19,11 +26,12 @@ try {
         if($api!==''){http_response_code(403);nm_json(['authorized'=>false,'error'=>'NodeMin login required.']);}
         $token=$_SESSION['csrf'];session_write_close();require __DIR__.'/app/login.php';exit;
     }
-    $user=$_SESSION['user'];$csrf=$_SESSION['csrf'];session_write_close();
+    $user=$_SESSION['user'];$csrf=$_SESSION['csrf'];$adminNotice=$_SESSION['admin_notice']??'';unset($_SESSION['admin_notice']);session_write_close();
     if($method==='HEAD')exit;
     if($api==='session')nm_json(['authorized'=>true]);
     if($api==='health')nm_json(nm_health());
     $config=nm_config($settings['private_dir'].'/config.json');$nodes=nm_nodes($config);$selected=nm_select_node($nodes,$_GET['node']??null);
+    foreach(['station_name','callsign','location']as$key)if(is_string($config['station'][$key]??null))$settings[$key]=$config['station'][$key];
     if($api==='node'){
         if(!$selected){http_response_code(409);nm_json(['error'=>'No ASL3 node is configured in NodeMin.']);}
         nm_json(nm_asl_snapshot($config,$selected['number'],$settings['state_dir']));
@@ -31,6 +39,7 @@ try {
     if($api!==''){http_response_code(404);nm_json(['error'=>'Unknown endpoint.']);}
     $view=$_GET['view']??'overview';if(!is_string($view)||!in_array($view,['overview','links','radio','applications','settings'],true)){http_response_code(404);exit('Page not found.');}
     $model=['settings'=>$settings,'nodes'=>$nodes,'selected'=>$selected,'health'=>nm_health(),'applications'=>nm_applications(),'preview'=>false,'user'=>$user,'csrf'=>$csrf];
+    $model['admin']=nm_admin_allowed($config,$user);$model['admin_notice']=$adminNotice;if($model['admin'])$model['admin_users']=array_keys($auth->users);
     nm_render($model,$view);
 }catch(Throwable $error){
     http_response_code(503);

@@ -22,7 +22,7 @@ are not included in NodeMin.
 
 ## What works in this foundation
 
-- Independent, password-protected NodeMin pages. Accounts are managed with sudo/root.
+- Independent NodeMin login, administrator-only station/user forms, and sudo/root recovery.
 - Original desktop/mobile interface using PHP templates and local CSS/JavaScript.
 - Actual host uptime, memory usage, and thermal sensor temperature in Fahrenheit.
 - Direct, read-only ASL3 AMI snapshots for configured local nodes: RX/COS, radio
@@ -44,7 +44,9 @@ disabled or absent. This is not a finished replacement for all station tools.
 
 AMI supplies node status. **IAX2 is the planned voice connection** for the next
 Web Radio stage. They have different roles. This package does not send any radio
-commands, key the transmitter, register a node, or modify Asterisk configuration.
+general radio commands or register a node. The optional Announcement Manager can
+transmit only when an authorized user requests playback. Settings can create a
+dedicated local AMI account, as described below.
 
 ## Install on a development node
 
@@ -106,8 +108,35 @@ sudo php account.php
 
 Enter an existing username to update its password, or a new username to add a
 second account. Other accounts remain unchanged. A password update revokes that
-user's existing NodeMin sessions on their next request. There is no web password
-editor. Accounts have the same read-only foundation permissions in this version.
+user's existing NodeMin sessions on their next request.
+
+**Settings** now contains station information, node descriptions, new local AMI
+setup, and add/reset/remove user forms. Every change requires the current
+administrator's password and a valid request token. Passwords use 12-72 UTF-8
+bytes. Passwords and AMI secrets are never displayed. New users receive dashboard
+access; System Manager and Announcement Manager still require their explicit
+root-controlled access lists. Removing a user also removes their tool roles.
+The current account and the last administrator cannot be deleted.
+
+The first sole account becomes administrator on installation/upgrade when no
+administrator list exists. For multiple existing users, or recovery, choose an
+existing account explicitly using sudo:
+
+```bash
+sudo php account.php --admin YOUR_NODEMIN_USERNAME
+```
+
+Administrator names are stored in `user_admin_users` in the root-owned private
+configuration. Root can revoke administrator access there with `sudo nano
+/etc/nodemin/config.json`. These permissions cannot be self-granted in the browser.
+The website cannot write private configuration or account files directly. One
+exact sudo rule invokes the installed root-owned PHP service, which independently
+checks the current account, administrator role, session version and password.
+Five incorrect administrator passwords block changes for 15 minutes. Bounded
+root-only audit records are kept in `/var/lib/nodemin/install/user-administration.jsonl`.
+Uninstall removes that exact sudo rule along with the website; private accounts,
+configuration and recovery copies remain.
+
 Idle sessions expire after 30 minutes; background status requests do not extend
 the activity timer. Five failed logins per client address within a 15-minute window block further
 attempts until that window expires. Reverse-proxy clients share an address unless a trusted deployment
@@ -115,11 +144,27 @@ is configured; do not loosen this using untrusted HTTP headers.
 
 ## Connect ASL3 monitoring
 
-1. Create a dedicated, loopback-only AMI user on the local Asterisk server.
-   See `docs/manager-nodemin.conf.example`. Use a new secret, not a node
-   registration password. Have an ASL3 operator review/reload that configuration
-   through the normal ASL3 tools; this installer does not do it.
-2. Edit the private NodeMin connection:
+1. Sign in as a NodeMin administrator and open **Settings**.
+2. Under **Create a new AMI connection**, enter your current NodeMin password and
+   select **Create new ASL3 connection**. ASL3 must already be running with its
+   local AMI listener enabled. This generates a fresh dedicated account with
+   loopback-only access and no general AMI read/write permissions. ASL3's
+   `RptStatus` action supplies the status reports. It never shows or imports
+   credentials belonging to other dashboards.
+3. The service uses `/etc/asterisk/manager-nodemin.conf`, adds its include to
+   `manager.conf` if needed, and reloads **manager only**. It does not restart
+   Asterisk. Existing accounts are left intact; only an earlier dedicated
+   NodeMin account may be replaced. Customized sections in the dedicated file
+   stop the operation for root review. It verifies the fresh connection before
+   saving and restores prior files on failure. Private recovery copies are
+   retained under `/var/backups/nodemin/ami-web-*`. Other applications must not
+   share this dedicated account. If the node list is empty, local nodes are
+   detected; otherwise your existing list remains intact.
+4. Edit station name, callsign, location and `number | description` node lines
+   in Settings, then select **Save station settings**. These values are stored
+   in private JSON, outside the website. No executable PHP is written by the form.
+
+For manual root-managed configuration instead:
 
 ```bash
 sudo nano /etc/nodemin/config.json
@@ -129,7 +174,7 @@ Use the shape in `docs/config.example.json`. Set your node number, local AMI
 port, username, and secret. Keep this file outside the web directory. The supplied
 sample has placeholders and must not be used as a working credential.
 
-3. Sign in and select **Start node status**. This requests snapshots while the
+Then select **Start node status** on Overview. This requests snapshots while the
    page is visible. It stops on an error or when the tab is hidden. Restart it
    manually when you return. NodeMin does not auto-start repeated reconnects.
 
@@ -306,6 +351,7 @@ Node.js is a developer test tool only; it is not needed on the Pi.
 
 ```bash
 sudo php tests/run.php
+sudo php tests/administration.php
 node tests/status.cjs
 node tests/recording.cjs
 node tests/standalone.cjs
@@ -329,8 +375,7 @@ Source repository: https://github.com/w5uok/NodeMin
 
 For installation without Git, download `downloads/nodemin-foundation-0.1.0-shell.zip`
 from this repository, extract it, and use `sudo sh install.sh` as described above.
-The archive is the original foundation testing package; this repository README
-also includes the repository location. This is an alpha for testing, not a
+The archive includes the current testing updates. This is an alpha for testing, not a
 finished radio console. GitHub hosts the source; run the PHP website on Debian,
 not GitHub Pages.
 

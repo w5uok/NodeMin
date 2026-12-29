@@ -35,3 +35,7 @@ body.nm-announcements main,body.nm-announcements .nm-manager-brand{max-width:120
 
 /* W5UOK edit 2026-12-29: center the full cron table and keep narrow screens scrollable. */
 body.nm-announcements .section{overflow-x:auto}body.nm-announcements #cron_table{display:table;width:100%;min-width:760px;margin-left:auto;margin-right:auto}
+
+/* W5UOK edit 2026-12-29: responsive settings forms. */
+.admin-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:20px;margin-top:20px}.admin-form{display:grid;gap:14px}.admin-form label{display:grid;gap:8px}.admin-form input,.admin-form textarea,.admin-form select{width:100%;box-sizing:border-box}.admin-form textarea{resize:vertical}.admin-form .button{justify-self:start}
+.admin-form input,.admin-form textarea,.admin-form select{background:var(--page);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:10px;font:inherit}.admin-form input:focus,.admin-form textarea:focus{outline:2px solid var(--teal);outline-offset:2px}
