@@ -44,7 +44,7 @@ function nm_health(): array {
 function nm_applications(string $parent = '/var/www/html'): array {
     return [
         ['name'=>'Supermon (optional)','category'=>'Other dashboards','detail'=>'Open a separately installed Supermon dashboard. NodeMin does not depend on it.','url'=>'/supermon/','available'=>is_file($parent.'/supermon/index.php'),'icon'=>'nodes'],
-        ['name'=>'System Manager','category'=>'Existing tools','detail'=>'Open the separately installed tool using its existing login. Native integration is planned.','url'=>'/supermon/firewall-view.php','available'=>is_file($parent.'/supermon/firewall-view.php'),'icon'=>'shield'],
+        ['name'=>'System Manager','category'=>'Existing tools','detail'=>'Firewall, system status and login history. Opens in a separate tab and keeps its existing logins. An optional NodeMin theme is available.','url'=>'/supermon/firewall-view.php','available'=>is_file($parent.'/supermon/firewall-view.php'),'icon'=>'shield'],
         ['name'=>'Announcement Manager','category'=>'Station audio','detail'=>'A native NodeMin integration is planned.','url'=>'','available'=>false,'icon'=>'speaker'],
         ['name'=>'Freeloader','category'=>'Station tools','detail'=>'Open the existing application using its own login.','url'=>'/freeloader/','available'=>is_file($parent.'/freeloader/index.php'),'icon'=>'grid'],
         ['name'=>'Allmon 3','category'=>'Other dashboards','detail'=>'Open your independently installed Allmon 3 dashboard.','url'=>'/allmon3/','available'=>is_dir($parent.'/allmon3'),'icon'=>'activity'],

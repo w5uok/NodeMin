@@ -12,5 +12,6 @@ try {
     require __DIR__.'/lib/Accounts.php';
     $installer=new \NodeMin\Installer(__DIR__);
     if(!$check&&!$uninstall){$installer->checks();$accounts=new \NodeMin\Accounts();$accounts->layout();if(!is_file('/etc/nodemin/users.json'))$accounts->interactive();}
+    if($uninstall&&is_file('/var/lib/nodemin/install/manager-theme.json'))throw new RuntimeException('Restore the optional System Manager appearance first: sudo php tools/style-system-manager.php --uninstall');
     if($uninstall)$installer->uninstall($force);else $installer->install($check,$replace);
 }catch(Throwable $error){fwrite(STDERR,'Stopped: '.$error->getMessage()."\n");exit(1);}

@@ -152,6 +152,33 @@ in the browser. No automatic server-side audio archive is created.
 Pi CPU, RAM, SD-card writes, and audio latency are not yet benchmarked. Bounds and
 caching reduce work; they are not a measured performance guarantee.
 
+## Optional System Manager appearance
+
+The Applications card opens an independently installed PHP System Manager in a
+new tab. To match its firewall, password, status, and login-history pages to
+NodeMin's Midnight/Daylight theme, run from this extracted package:
+
+```bash
+sudo php tools/style-system-manager.php --check
+sudo php tools/style-system-manager.php
+```
+
+This is a presentation integration with the existing Supermon System Manager,
+not native NodeMin firewall management. Its Supermon login, secondary password,
+CSRF checks, audit trail, and controlled firewall editor remain in place.
+NodeMin itself continues to run independently of Supermon. The four original
+pages are kept in a root-only recovery record. Modified or unrecognized page
+structures are refused. Theme preference is shared with NodeMin in the browser.
+
+Before updating/removing either application, restore the original manager pages:
+
+```bash
+sudo php tools/style-system-manager.php --uninstall
+```
+
+If themed manager files were edited later, restoration stops for review. This
+tool never changes firewall rules, credentials, sudo access, or manager helpers.
+
 ## Uninstall and recovery
 
 Keep this extracted folder for removal:
