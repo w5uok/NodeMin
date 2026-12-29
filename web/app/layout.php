@@ -1,6 +1,7 @@
 <?php
 // W5UOK edit 2026-12-29: original NodeMin layout; no reference artwork or CSS reused.
 if (!defined('NODEMIN')) { http_response_code(404); exit; }
+require_once __DIR__.'/NodeControls.php';
 $preview = $model['preview']; $selected = $model['selected']; $health = $model['health'];
 $pages = ['overview' => ['Overview','grid'], 'links' => ['Node links','nodes'], 'radio' => ['Web Radio','mic'], 'applications' => ['Applications','activity'], 'settings' => ['Settings','settings']];
 $legacy = null; foreach ($model['applications'] as $app) if ($app['name'] === 'Supermon (optional)' && $app['available']) $legacy = $app['url'];
@@ -10,6 +11,7 @@ $legacy = null; foreach ($model['applications'] as $app) if ($app['name'] === 'S
 <meta name="theme-color" content="#101c26"><title><?= nm_h($pages[$view][0]) ?> / NodeMin</title>
 <link rel="stylesheet" href="assets/nodemin.css?v=<?= NM_VERSION ?>">
 <script src="assets/nodemin.js?v=<?= NM_VERSION ?>" defer></script>
+<?php if(in_array($view,['overview','links'],true)):?><script src="assets/node-control.js?v=controls-1" defer></script><?php endif;?>
 <?php if ($view === 'radio' && !$preview): ?><script src="assets/recorder.js?v=<?= NM_VERSION ?>" defer></script><?php endif; ?>
 </head><body data-preview="<?= $preview ? 'true' : 'false' ?>" data-node="<?= nm_h($selected['number'] ?? '') ?>" data-view="<?= nm_h($view) ?>">
 <a class="skip-link" href="#content">Skip to content</a>
@@ -42,9 +44,10 @@ $legacy = null; foreach ($model['applications'] as $app) if ($app['name'] === 'S
         <section class="panel node-hero" aria-labelledby="node-title"><div class="panel-top"><span class="eyebrow">ALLSTAR / IAX2 NODE</span><span class="badge neutral" id="feed-badge"><?= $preview ? 'Sample data' : 'Feed paused' ?></span></div>
           <div class="hero-content"><div><p class="hero-node-label">LOCAL NODE</p><h2 id="node-title" class="<?= $selected ? '' : 'setup-title' ?>"><?= nm_h($selected['number'] ?? 'Not configured') ?></h2><p class="node-description"><?= nm_h($selected['name'] ?? 'Add your ASL3 node to NodeMin configuration.') ?></p><p class="hero-state" id="node-state"><?= $preview ? 'Example: node idle' : 'Waiting for a status connection' ?></p></div><div class="signal-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div></div>
           <div class="hero-metrics"><div><span>RECEIVE / COS</span><strong id="rx-state"><?= $preview ? 'Idle' : 'Unknown' ?></strong></div><div><span>RADIO PTT</span><strong id="tx-state"><?= $preview ? 'Idle' : 'Unknown' ?></strong></div><div><span>LINKS SHOWN</span><strong id="link-count"><?= $preview ? '2' : '&mdash;' ?></strong></div></div>
-          <div class="hero-actions"><button id="live-toggle" class="button primary" <?= $preview || !$selected ? 'disabled' : '' ?>><?= nm_icon('activity') ?>Start node status</button><button class="button secondary" disabled>Node controls (planned)</button></div>
-          <p class="caption" id="feed-detail"><?= $preview ? 'Illustrative layout. No transmit commands or network connection.' : 'Node snapshots are off until you start them. Radio controls are not implemented.' ?></p>
+          <div class="hero-actions"><button id="live-toggle" class="button primary" <?= $preview || !$selected ? 'disabled' : '' ?>><?= nm_icon('activity') ?>Start node status</button><a class="button secondary" href="#node-controls">Node controls</a></div>
+          <p class="caption" id="feed-detail"><?= $preview ? 'Illustrative layout. No transmit commands or network connection.' : 'Node snapshots are off until you start them. Use the controls below for node operations.' ?></p>
         </section>
+        <?php require __DIR__.'/NodeControlPanel.php'; ?>
         <section class="panel" aria-labelledby="links-title"><div class="section-title"><div><p class="eyebrow">NODE CONNECTIONS</p><h2 id="links-title">Connected links</h2></div><span class="badge neutral">Read only</span></div><div class="table-scroll"><table><thead><tr><th>Node / station</th><th>Activity</th><th>Direction</th><th>Connected</th><th>Link state</th></tr></thead><tbody id="node-links">
           <?php if ($preview): ?><tr><td><strong>1998</strong><small>Example local hub</small></td><td><span class="table-state">Idle</span></td><td>Outbound</td><td>01:14:08</td><td>Connected</td></tr><tr><td><strong>1997</strong><small>Example repeater</small></td><td><span class="table-state">Idle</span></td><td>Inbound</td><td>00:28:31</td><td>Connected</td></tr><?php else: ?><tr><td colspan="5" class="empty-state">Start node status to read your node's connections.</td></tr><?php endif; ?>
         </tbody></table></div><p class="caption">A lost connection is shown as stale, never as a confirmed idle node. Up to 50 links are displayed.</p></section>

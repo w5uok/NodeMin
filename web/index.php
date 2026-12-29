@@ -2,7 +2,7 @@
 // W5UOK edit 2026-12-29: standalone NodeMin; no Supermon runtime dependency.
 declare(strict_types=1);
 define('NODEMIN',true);
-require __DIR__.'/app/core.php';require __DIR__.'/app/Auth.php';require __DIR__.'/app/Asl.php';require __DIR__.'/app/Admin.php';
+require __DIR__.'/app/core.php';require __DIR__.'/app/Auth.php';require __DIR__.'/app/Asl.php';require __DIR__.'/app/Admin.php';require __DIR__.'/app/NodeControls.php';
 nm_headers();$settings=require __DIR__.'/app/settings.php';$api=$_GET['api']??'';$method=$_SERVER['REQUEST_METHOD']??'GET';
 try {
     $auth=new NmAuth($settings['private_dir'],$settings['state_dir']);$auth->start();
@@ -19,7 +19,11 @@ try {
         }
         if(($_POST['action']??'')==='logout'){if(!empty($_SESSION['nm_manager_audited'])&&$auth->valid()){try{require_once __DIR__.'/app/Manager.php';NmManager::report('audit',['action'=>'append','event'=>'firewall_logout','ip'=>(string)($_SERVER['REMOTE_ADDR']??''),'browser'=>'NodeMin user '.($_SESSION['user']??'')]);}catch(Throwable){error_log('NodeMin manager logout audit unavailable.');}}$auth->logout();header('Location: index.php',true,303);exit;}
         if(($_POST['action']??'')!=='login'||$api!==''){http_response_code(405);exit;}
-        if($auth->login($_POST['username']??null,$_POST['password']??null)){session_write_close();header('Location: index.php',true,303);exit;}
+        if($auth->login($_POST['username']??null,$_POST['password']??null)){
+            // W5UOK edit 2026-12-29: same login authorizes bounded radio operations; no password is saved in the session.
+            try{if(NmNodeControlService::allowed(nm_config($settings['private_dir'].'/config.json'),$_SESSION['user']))NmNodeControls::authorize($_POST['password']);}catch(Throwable){error_log('NodeMin operator authorization unavailable; dashboard login succeeded.');}
+            session_write_close();header('Location: index.php',true,303);exit;
+        }
         $loginError='Login failed or temporarily limited. Check your credentials or try again in 15 minutes.';http_response_code(403);
     }
     if(!$auth->valid($api==='')){
@@ -40,6 +44,7 @@ try {
     $view=$_GET['view']??'overview';if(!is_string($view)||!in_array($view,['overview','links','radio','applications','settings'],true)){http_response_code(404);exit('Page not found.');}
     $model=['settings'=>$settings,'nodes'=>$nodes,'selected'=>$selected,'health'=>nm_health(),'applications'=>nm_applications(),'preview'=>false,'user'=>$user,'csrf'=>$csrf];
     $model['admin']=nm_admin_allowed($config,$user);$model['admin_notice']=$adminNotice;if($model['admin'])$model['admin_users']=array_keys($auth->users);
+    $model['node_operator']=NmNodeControlService::allowed($config,$user);$model['node_controls_enabled']=isset($_SESSION['nm_control_token'])&&($_SESSION['nm_control_expires']??0)>time();
     nm_render($model,$view);
 }catch(Throwable $error){
     http_response_code(503);

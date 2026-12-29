@@ -27,6 +27,8 @@ are not included in NodeMin.
 - Actual host uptime, memory usage, and thermal sensor temperature in Fahrenheit.
 - Direct, read-only ASL3 AMI snapshots for configured local nodes: RX/COS, radio
   PTT state, linked node numbers, direction, connection duration, and link state.
+- Overview controls: Connect, Disconnect, Monitor, Local Monitor, Permanent,
+  DTMF, Lookup, Rpt Stats, Bubble Chart, Control and Favorites.
 - Browser microphone recording, local review, and save, capped at 60 seconds and
   4 MiB. Recordings are not uploaded to the node.
 - Optional links to separately installed applications without sharing their logins.
@@ -36,16 +38,16 @@ are not included in NodeMin.
   N5AD announcement interface and backend with request-token checks.
 - Isolated installer, private backups, update guards, and uninstaller.
 
-**Not implemented:** connect/disconnect commands, live receive audio, live IAX2
+**Not implemented:** live receive audio, live IAX2
 transmission through Web Radio, recorded-message transmission through Web Radio,
 USB PTT, automatic installation of optional application backends,
 and multi-network voice gateways. Those controls are
 disabled or absent. This is not a finished replacement for all station tools.
 
 AMI supplies node status. **IAX2 is the planned voice connection** for the next
-Web Radio stage. They have different roles. This package does not send any radio
-general radio commands or register a node. The optional Announcement Manager can
-transmit only when an authorized user requests playback. Settings can create a
+Web Radio stage. They have different roles. Authorized Overview controls and
+Announcement Manager actions can affect the radio and connected nodes. There is
+no general shell/AMI command endpoint. Settings can create a
 dedicated local AMI account, as described below.
 
 ## Install on a development node
@@ -190,6 +192,66 @@ continuous RF activity recorder; brief transmissions can occur between samples.
 Remote per-link activity and callsign descriptions are not supplied by this
 first adapter and are shown as unknown/generic instead of invented. Live ASL3
 version compatibility, AMI privileges, and timing need real-node verification.
+
+## Overview node controls
+
+The selected local node is the source for every command. Enter a remote node
+number and select Connect, Disconnect, Monitor or Local Monitor. **Permanent**
+uses persistent ASL3 link modes; it does not write a startup connection into
+`rpt.conf`. Check Permanent when disconnecting a permanent link. Ordinary
+disconnect uses ilink 1; permanent disconnect uses ilink 11. Monitor and Local
+Monitor select ASL3 link modes, not browser speaker audio.
+
+Other buttons:
+
+| Button | Behavior |
+| --- | --- |
+| DTMF | Open a field for the local node's configured DTMF functions; explicit Send runs the sequence. |
+| Lookup | Read the remote node's callsign, description and location from `/var/lib/asterisk/astdb.txt`. |
+| Rpt Stats | With an empty remote field, read local `rpt stats`; with a remote number, open public AllStar statistics in a new tab. |
+| Bubble Chart | Draw direct links for the selected local node from one status snapshot; manual refresh, up to 50 peers. Not a full network topology. |
+| Control | Select a named, fixed ASL3 report or repeater control and explicitly run it. Radio-changing choices are labelled. |
+| Favorites | Save/remove named remote nodes per local node in private server storage. Selecting a favorite fills the remote field; it never connects automatically. |
+
+Administrators in `user_admin_users` can operate these controls. Root may also
+grant a separate operator role in the private configuration:
+
+```json
+"radio_control_users": ["YOUR_NODEMIN_USERNAME"]
+```
+
+New accounts do not receive operator access automatically. Logged-in viewers can
+use Lookup, read Favorites and draw a Bubble Chart. For operators, the normal
+NodeMin sign-in also enables controls. Existing or expired operator sessions
+show an **Enable node controls** form requesting the current NodeMin password.
+Authorization lasts up to 30 minutes; passwords are never saved in sessions.
+The separate random authorization value stays server-side, with only its hash
+in root-owned storage. The backend rechecks account version, role and expiry
+on every operation. Logout drops the website's authorization value; password
+changes and role revocation invalidate access.
+
+AMI status permissions are unchanged. A second exact sudo rule runs the installed
+root-owned `NodeControlService.php`, which validates configured local nodes,
+numeric targets, bounded DTMF and a fixed control catalog. It never accepts an
+arbitrary CLI string or shell command. Unknown actions, unlisted nodes, missing
+request tokens and unauthorized accounts are rejected. Commands use POST, have
+bounded execution/output, a 20-request/minute operator limit and duplicate request
+protection; the browser never retries a command automatically. An acknowledgement
+means submitted, not proof that the remote link connected: verify node status.
+Audit records in `/var/lib/nodemin/install/node-commands.jsonl` are bounded and
+omit passwords, authorization values and DTMF contents. Favorites are stored in
+`/etc/nodemin/node-favorites.json`; uninstall retains private data for recovery
+and removes both exact sudo grants with the managed website.
+
+DTMF and radio-changing controls can key the radio, disconnect links or disable
+the repeater according to your local ASL3 configuration. Development tests use
+isolated fixtures and simulate commands; an operator must validate live radio
+behavior on the intended node. No automated installation test transmits or
+changes live connections.
+
+Command semantics reference: https://allstarlink.github.io/adv-topics/permanentnode/
+and https://allstarlink.github.io/config/rpt_conf/ . The implementation is original
+and independent of Supermon source and sessions.
 
 ## Resource approach
 
@@ -352,6 +414,8 @@ Node.js is a developer test tool only; it is not needed on the Pi.
 ```bash
 sudo php tests/run.php
 sudo php tests/administration.php
+sudo php tests/node-controls.php
+node tests/node-controls.cjs
 node tests/status.cjs
 node tests/recording.cjs
 node tests/standalone.cjs

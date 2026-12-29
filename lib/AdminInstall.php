@@ -5,10 +5,11 @@ namespace NodeMin;
 if(PHP_SAPI!=='cli'){http_response_code(404);exit;}
 final class AdminInstall {
     const PATH='/etc/sudoers.d/nodemin-administration';
-    const RULE="# W5UOK edit 2026-12-29: exact installed NodeMin administration service only.\nwww-data ALL=(root) NOPASSWD: /usr/bin/php /var/www/html/nodemin/app/AccountService.php\n";
+    const LEGACY_RULE="# W5UOK edit 2026-12-29: exact installed NodeMin administration service only.\nwww-data ALL=(root) NOPASSWD: /usr/bin/php /var/www/html/nodemin/app/AccountService.php\n";
+    const RULE=self::LEGACY_RULE."www-data ALL=(root) NOPASSWD: /usr/bin/php /var/www/html/nodemin/app/NodeControlService.php\n";
     public static function check(): void{
         Installer::regularPath(self::PATH);
-        Installer::need(!file_exists(self::PATH)||Installer::read(self::PATH)===self::RULE,'An unmanaged NodeMin administration sudo rule exists. Review it using sudo visudo.');
+        Installer::need(!file_exists(self::PATH)||in_array(Installer::read(self::PATH),[self::RULE,self::LEGACY_RULE],true),'An unmanaged NodeMin administration sudo rule exists. Review it using sudo visudo.');
         Installer::need(is_executable('/usr/sbin/visudo')&&is_executable('/usr/bin/sudo')&&is_executable('/usr/bin/php'),'Debian sudo, visudo and PHP CLI are required for Settings administration.');
     }
     public static function install(): void{

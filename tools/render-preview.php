@@ -20,5 +20,5 @@ foreach (['overview','links','radio','applications','settings'] as $view) {
     $name = ($view === 'overview' ? 'index' : $view) . '.html';
     if (file_put_contents($target . '/' . $name, $html) === false) throw new RuntimeException('Cannot export preview.');
 }
-foreach (['nodemin.css','nodemin.js'] as $asset) copy(dirname(__DIR__) . '/web/assets/' . $asset, $target . '/assets/' . $asset);
+foreach (['nodemin.css','nodemin.js','node-control.js'] as $asset) copy(dirname(__DIR__) . '/web/assets/' . $asset, $target . '/assets/' . $asset);
 echo "Five offline layout previews exported. All node data is illustrative.\n";

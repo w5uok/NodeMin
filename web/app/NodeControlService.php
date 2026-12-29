@@ -1,0 +1,84 @@
+<?php
+// W5UOK edit 2026-12-29: bounded ASL3 operator service; no arbitrary CLI or shell commands.
+declare(strict_types=1);
+if(PHP_SAPI!=='cli'&&!defined('NODEMIN')){http_response_code(404);exit;}
+final class NmNodeControlService {
+    public function __construct(public string $prefix=''){}
+    private static function need(bool $ok,string $message):void{if(!$ok)throw new RuntimeException($message);}
+    public static function allowed(array $config,string $actor):bool{foreach(['user_admin_users','radio_control_users']as$key)if(is_array($config[$key]??null)&&in_array($actor,$config[$key],true))return true;return false;}
+    public static function controls():array{return [
+        'stats'=>['Node statistics','rpt stats %node%',false], 'links'=>['Link statistics','rpt lstats %node%',false],
+        'version'=>['Asterisk version','core show version',false], 'uptime'=>['Asterisk uptime','core show uptime',false],
+        'channels'=>['IAX channels','iax2 show channels',false], 'netstats'=>['IAX network statistics','iax2 show netstats',false],
+        'peers'=>['IAX peers','iax2 show peers',false], 'registry'=>['IAX registrations','iax2 show registry',false],
+        'rpt-channels'=>['RPT channels','rpt show channels %node%',false],
+        'say-links'=>['Announce link status','rpt cmd %node% ilink 5 xxx',true], 'say-full'=>['Announce full link status','rpt cmd %node% ilink 15 xxx',true],
+        'id-local'=>['Force ID locally','rpt cmd %node% status 11 xxx',true], 'id-global'=>['Force ID globally','rpt cmd %node% status 1 xxx',true],
+        'time-local'=>['Say time locally','rpt cmd %node% status 12 xxx',true], 'time-global'=>['Say time globally','rpt cmd %node% status 2 xxx',true],
+        'system-enable'=>['Enable repeater','rpt cmd %node% cop 2 xxx',true], 'system-disable'=>['Disable repeater','rpt cmd %node% cop 3 xxx',true],
+        'incoming-enable'=>['Allow incoming links','rpt cmd %node% cop 50 xxx',true], 'incoming-disable'=>['Disable incoming links','rpt cmd %node% cop 49 xxx',true],
+        'linking-enable'=>['Enable linking','rpt cmd %node% cop 11 xxx',true], 'linking-disable'=>['Disable linking','rpt cmd %node% cop 12 xxx',true],
+        'telemetry-enable'=>['Enable local telemetry','rpt cmd %node% cop 33 xxx',true], 'telemetry-disable'=>['Disable local telemetry','rpt cmd %node% cop 34 xxx',true],
+        'telemetry-demand'=>['Local telemetry on demand','rpt cmd %node% cop 35 xxx',true],
+        'autopatch-enable'=>['Enable autopatch','rpt cmd %node% cop 9 xxx',true], 'autopatch-disable'=>['Disable autopatch','rpt cmd %node% cop 10 xxx',true],
+        'functions-enable'=>['Enable user functions','rpt cmd %node% cop 17 xxx',true], 'functions-disable'=>['Disable user functions','rpt cmd %node% cop 18 xxx',true]
+    ];}
+    public static function plan(array $r,array $config):array{
+        $node=$r['node']??'';self::need(is_string($node)&&preg_match('/^[0-9]{3,10}$/D',$node)===1,'Select a configured local node.');
+        $found=false;foreach($config['nodes']??[]as$n)if((string)($n['number']??'')===$node)$found=true;self::need($found,'Local node is not configured.');
+        $action=$r['operation']??'';$target=$r['target']??'';$permanent=($r['permanent']??'')==='1';
+        if(in_array($action,['connect','disconnect','monitor','local-monitor'],true)){
+            self::need(is_string($target)&&preg_match('/^[0-9]{3,10}$/D',$target)===1&&$target!==$node,'Enter a remote node number different from the local node.');
+            $code=['connect'=>$permanent?13:3,'disconnect'=>$permanent?11:1,'monitor'=>$permanent?12:2,'local-monitor'=>$permanent?18:8][$action];
+            return ['command'=>"rpt cmd $node ilink $code $target",'mutates'=>true,'label'=>$action.($permanent?' (permanent)':'').' '.$target];
+        }
+        if($action==='dtmf'){$digits=$r['digits']??'';self::need(is_string($digits)&&preg_match('/^[0-9A-D*#]{1,64}$/D',$digits)===1,'DTMF accepts 1-64 digits, A-D, * and #.');return ['command'=>"rpt fun $node $digits",'mutates'=>true,'label'=>'DTMF'];}
+        self::need($action==='control','Unknown node operation.');$key=$r['control']??'';$entry=is_string($key)?(self::controls()[$key]??null):null;self::need(is_array($entry),'Select a listed control.');
+        return ['command'=>str_replace('%node%',$node,$entry[1]),'mutates'=>$entry[2],'label'=>$entry[0]];
+    }
+    private function path(string $suffix):string{return $this->prefix.$suffix;}
+    private static function regular(string $path):void{for($p=$path;$p!==dirname($p);$p=dirname($p))self::need(!is_link($p),'Linked control storage is not allowed.');}
+    private function read(string $path,int $limit=131072):array{self::regular($path);$f=fopen($path,'rb');self::need($f!==false,'Control storage unavailable.');try{$s=stream_get_contents($f,$limit+1);}finally{fclose($f);}self::need(is_string($s)&&strlen($s)<=$limit,'Control storage exceeded its limit.');$a=json_decode($s,true,32,JSON_THROW_ON_ERROR);self::need(is_array($a),'Invalid control storage.');return $a;}
+    private function write(string $path,array $data,int $mode=0600):void{self::regular($path);$t=tempnam(dirname($path),'.nm-control-');self::need($t!==false,'Cannot prepare control storage.');try{$s=json_encode($data,JSON_THROW_ON_ERROR|JSON_PRETTY_PRINT)."\n";self::need(strlen($s)<=262144,'Control storage exceeded its limit.');self::need(file_put_contents($t,$s)===strlen($s)&&chmod($t,$mode),'Cannot save controls.');if(PHP_OS_FAMILY!=='Windows')self::need(chown($t,0)&&chgrp($t,$mode===0640?posix_getpwnam('www-data')['gid']:0),'Cannot protect controls.');self::need(rename($t,$path),'Cannot commit controls.');}finally{if(is_file($t))unlink($t);}}
+    private function audit(string $actor,string $node,string $operation,string $result):void{$p=$this->path('/var/lib/nodemin/install/node-commands.jsonl');self::regular($p);if(is_file($p)&&filesize($p)>1048576){self::regular($p.'.1');if(is_file($p.'.1'))unlink($p.'.1');self::need(rename($p,$p.'.1'),'Cannot rotate command audit.');}$s=json_encode(['utc'=>gmdate('c'),'actor'=>$actor,'node'=>$node,'operation'=>$operation,'result'=>$result],JSON_THROW_ON_ERROR)."\n";self::need(file_put_contents($p,$s,FILE_APPEND)===strlen($s)&&chmod($p,0600),'Command audit unavailable.');}
+    public function handle(array $r):array{
+        foreach($r as$k=>$v)self::need(is_string($k)&&is_string($v),'Invalid control request.');$actor=$r['actor']??'';self::need(preg_match('/^[A-Za-z0-9_-]{3,32}$/D',$actor)===1,'Invalid operator.');
+        $state=$this->path('/var/lib/nodemin/install');$lockPath=$state.'/radio.lock';self::regular($lockPath);$lock=fopen($lockPath,'c');self::need($lock!==false,'Control storage unavailable.');if(!flock($lock,LOCK_EX|LOCK_NB)){fclose($lock);throw new RuntimeException('Another node request is running. Try again.');}
+        try{
+            $configPath=$this->path('/etc/nodemin/config.json');$usersPath=$this->path('/etc/nodemin/users.json');foreach([$configPath,$usersPath]as$p)if(PHP_OS_FAMILY!=='Windows')self::need(fileowner($p)===0,'Operator configuration must be root-owned.');
+            $config=$this->read($configPath,262144);$users=$this->read($usersPath)['users']??[];$entry=$users[$actor]??null;
+            self::need(self::allowed($config,$actor)&&is_array($entry)&&is_string($entry['version']??null)&&hash_equals($entry['version'],$r['actor_version']??''),'Node control access is not authorized.');
+            $tokenPath=$state.'/radio-tokens.json';$tokens=is_file($tokenPath)?$this->read($tokenPath,262144):[];$now=time();foreach($tokens as$key=>$t)if(($t['expires']??0)<=$now)unset($tokens[$key]);
+            if(($r['operation']??'')==='authorize'){
+                $ratePath=$state.'/radio-login-rate.json';$rates=is_file($ratePath)?$this->read($ratePath):[];foreach($rates as$key=>$v)if($now-($v['since']??0)>=900)unset($rates[$key]);self::need(($rates[$actor]['count']??0)<5,'Too many incorrect passwords. Try again in 15 minutes.');
+                $password=$r['current_password']??'';if(strlen($password)>72||!password_verify($password,$entry['hash'])){$rates[$actor]=['since'=>$rates[$actor]['since']??$now,'count'=>($rates[$actor]['count']??0)+1];$this->write($ratePath,$rates);$this->audit($actor,'','authorize','password-rejected');throw new RuntimeException('Current NodeMin password is incorrect.');}
+                unset($rates[$actor]);$this->write($ratePath,$rates);self::need(count($tokens)<64,'Too many active operator sessions. Try again after they expire.');$token=bin2hex(random_bytes(32));$tokens[hash('sha256',$token)]=['actor'=>$actor,'version'=>$entry['version'],'expires'=>$now+1800,'ids'=>[],'times'=>[]];$this->write($tokenPath,$tokens);$this->audit($actor,'','authorize','authorized');return ['ok'=>true,'token'=>$token,'expires'=>$now+1800];
+            }
+            $key=hash('sha256',$r['token']??'');$t=$tokens[$key]??null;self::need(is_array($t)&&$t['actor']===$actor&&hash_equals($t['version'],$entry['version']),'Enable node controls again with your current NodeMin password.');
+            $node=$r['node']??'';$operation=$r['operation']??'';
+            if(in_array($operation,['favorite-save','favorite-delete'],true)){
+                self::plan(['operation'=>'connect','node'=>$node,'target'=>$r['target']??''],$config);$p=$this->path('/etc/nodemin/node-favorites.json');$f=is_file($p)?$this->read($p,262144):[];$list=$f[$node]??[];$target=$r['target'];
+                if($operation==='favorite-save'){$label=trim($r['label']??'');self::need(strlen($label)>=1&&strlen($label)<=100&&preg_match('//u',$label)===1&&!preg_match('/[\x00-\x1f\x7f]/',$label),'Use a favorite name of 1-100 UTF-8 bytes.');self::need(isset($list[$target])||count($list)<64,'Use at most 64 favorites per local node.');$list[$target]=$label;}else unset($list[$target]);
+                $times=array_values(array_filter($t['times'],fn($v)=>$now-$v<60));self::need(count($times)<20,'Node request limit reached. Wait one minute.');$times[]=$now;$tokens[$key]['times']=$times;$this->write($tokenPath,$tokens);
+                $f[$node]=$list;$this->audit($actor,$node,$operation,'requested');$this->write($p,$f,0640);return ['ok'=>true,'message'=>'Favorites updated.'];
+            }
+            $plan=self::plan($r,$config);
+            $id=$r['request_id']??'';self::need(preg_match('/^[a-f0-9]{32}$/D',$id)===1,'Invalid command request identifier.');
+            if(in_array($id,$t['ids'],true))return ['ok'=>true,'message'=>'This request was already submitted. Refresh status to verify the result.'];
+            $times=array_values(array_filter($t['times'],fn($v)=>$now-$v<60));self::need(count($times)<20,'Node request limit reached. Wait one minute.');$times[]=$now;$tokens[$key]['times']=$times;$tokens[$key]['ids']=array_slice([...$t['ids'],$id],-32);$this->write($tokenPath,$tokens);
+            $this->audit($actor,$node,$plan['label'],'requested');
+            try{$output=$this->run($plan['command']);$this->audit($actor,$node,$plan['label'],'cli-completed');return ['ok'=>true,'message'=>$plan['mutates']?'Command submitted to ASL3. Refresh node status to verify the result.':'ASL3 report received.','output'=>$output];}
+            catch(Throwable $e){$this->audit($actor,$node,$plan['label'],'failed-or-unconfirmed');throw $e;}
+        }finally{flock($lock,LOCK_UN);fclose($lock);}
+    }
+    private function run(string $command):string{
+        self::need($this->prefix==='','Live commands are disabled in test fixtures.');
+        $p=proc_open(['/usr/sbin/asterisk','-rx',$command],[0=>['file','/dev/null','r'],1=>['pipe','w'],2=>['redirect',1]],$pipes);self::need(is_resource($p),'ASL3 command service unavailable.');$out='';$code=-1;$done=false;
+        try{stream_set_blocking($pipes[1],false);$end=microtime(true)+6;while(true){$out.=(string)stream_get_contents($pipes[1],8192);self::need(strlen($out)<=49152,'ASL3 report exceeded its limit.');$s=proc_get_status($p);if(!$s['running']){if($s['exitcode']>=0)$code=$s['exitcode'];if(feof($pipes[1])){$done=true;break;}}self::need(microtime(true)<$end,'ASL3 did not confirm completion. Check node status before trying again.');usleep(10000);}}
+        finally{if(!$done)proc_terminate($p);fclose($pipes[1]);$closed=proc_close($p);}
+        self::need(($code>=0?$code:$closed)===0&&!preg_match('/No such command|Unable to connect|Usage:|No such node|not found|does not exist/i',$out),'ASL3 rejected the command or is unavailable.');
+        // Never return an AMI secret accidentally printed by a local configuration variable.
+        $out=preg_replace('/^.*(?:secret|password|passwd|token|authkey)\s*[:=].*$/mi','[private setting redacted]',$out);return trim($out);
+    }
+}
+if(realpath($_SERVER['SCRIPT_FILENAME']??'')===__FILE__){umask(0077);try{if(!function_exists('posix_geteuid')||posix_geteuid()!==0||count($argv)!==1)throw new RuntimeException('Root CLI invocation without arguments is required.');$raw=stream_get_contents(STDIN,8193);if(strlen($raw)>8192)throw new RuntimeException('Request too large.');$r=json_decode($raw,true,16,JSON_THROW_ON_ERROR);if(!is_array($r))throw new RuntimeException('Invalid request.');echo json_encode((new NmNodeControlService())->handle($r),JSON_THROW_ON_ERROR)."\n";}catch(Throwable $e){echo json_encode(['ok'=>false,'error'=>$e instanceof RuntimeException?$e->getMessage():'Node operation failed.'],JSON_INVALID_UTF8_SUBSTITUTE)."\n";exit(1);}}
