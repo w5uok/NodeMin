@@ -604,7 +604,7 @@ setup may remain loaded until the next Asterisk restart after removal.
 2. Choose **Connect receive audio**. This starts an IAX2 call with PTT off.
    Station telemetry may announce the new connection.
 3. Choose **Enable microphone** and grant microphone permission.
-4. Hold **HOLD TO TALK** to transmit. Release it to listen. Receive speaker
+4. Hold **PTT — Push to Talk** to transmit. Release it to listen. Receive speaker
    audio is muted while transmitting to reduce acoustic feedback. A focused
    PTT button also supports holding Space.
 5. Choose **Disconnect** when finished. Leaving/hiding the tab disconnects
@@ -700,3 +700,7 @@ available. When raising a separate ASL3 station timeout, apply the override
 only to the intended node and back up rpt.conf first; that setting applies to
 all transmit sources on that node. The browser still enforces a selected
 shorter limit, and the heartbeat watchdog is independent of either timeout.
+
+W5UOK edit 2026-12-29: the **Maximum transmit time** menu is directly below
+the **PTT — Push to Talk** button. Hold the button to transmit and release it
+to listen. The choices remain 1, 3 and 5 minutes, with a five-minute hard cap.
