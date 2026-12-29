@@ -547,6 +547,18 @@ applied. No color choices or credentials are sent to the server.
 
 ## Live IAX2 Web Radio (experimental)
 
+W5UOK edit 2026-12-29: the installer explicitly loads `app_senddtmf.so`
+and verifies that its `PlayDTMF` manager action is available. This is required
+on ASL3 installations that disable automatic module loading. The radio broker
+checks PTT availability before creating a call. Updating an existing bridge
+requires rerunning `sudo sh radio-install.sh` from the updated package.
+
+PTT releases on button or window mouse/pointer release, lost pointer capture,
+Space release, or loss of focus. A heartbeat reporting an unheld button also
+releases the server PTT. If a requested release is not acknowledged within
+1.5 seconds, the browser disconnects its radio call. These protections are
+in addition to the independent heartbeat and selected transmit limits below.
+
 W5UOK edit 2026-12-29. **Development-node testing is still required before
 unattended or production use.** This first version allows one active browser
 audio session per server. Phone/tablet testing and USB PTT remain future work.

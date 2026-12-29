@@ -16,7 +16,7 @@ $legacy = null; foreach ($model['applications'] as $app) if ($app['name'] === 'S
 <?php if($view==='overview'&&!$preview):?><script src="assets/overview.js?v=1" defer></script><?php endif;?>
 <?php if(($model['settings_module']??'')==='wireguard'&&!$preview):?><script src="assets/wireguard.js?v=1" defer></script><?php endif;?>
 <?php if($view==='links'):?><script src="assets/node-control.js?v=login-controls-2" defer></script><?php endif;?>
-<?php if ($view === 'radio' && !$preview): ?><script src="assets/web-radio.js?v=ptt-layout-1" defer></script><script src="assets/recorder.js?v=<?= NM_VERSION ?>" defer></script><?php endif; ?>
+<?php if ($view === 'radio' && !$preview): ?><script src="assets/web-radio.js?v=ptt-release-2" defer></script><script src="assets/recorder.js?v=<?= NM_VERSION ?>" defer></script><?php endif; ?>
 </head><body data-preview="<?= $preview ? 'true' : 'false' ?>" data-node="<?= nm_h($selected['number'] ?? '') ?>" data-view="<?= nm_h($view) ?>">
 <a class="skip-link" href="#content">Skip to content</a>
 <aside class="sidebar" aria-label="Primary navigation">
