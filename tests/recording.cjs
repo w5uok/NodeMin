@@ -4,7 +4,7 @@ const vm = require('node:vm');
 const assert = require('node:assert/strict');
 const source = fs.readFileSync(require('node:path').join(__dirname, '../web/assets/recorder.js'), 'utf8');
 const settle = () => new Promise(resolve => setImmediate(resolve));
-function fixture({secure = true, permissionPending = false} = {}) {
+function fixture({secure = true, permissionPending = false, picker = true, saveError = null, decodeError = false} = {}) {
   const elements = new Map();
   function element() {
     return {disabled:false, hidden:true, value:'', textContent:'', listeners:{}, classList:{toggle(){}},
@@ -13,7 +13,8 @@ function fixture({secure = true, permissionPending = false} = {}) {
   }
   const document = {hidden:false, listeners:{}, getElementById(id){if(!elements.has(id))elements.set(id,element());return elements.get(id);},addEventListener(name,fn){this.listeners[name]=fn;}};
   const intervals = new Map(), timeouts = new Map(), recorders = [], tracks = [];
-  let clock = 0, nextId = 0, captureCalls = 0, urls = 0, revoked = 0, resolveCapture, authenticated = true;
+  let clock = 0, nextId = 0, captureCalls = 0, urls = 0, revoked = 0, resolveCapture, authenticated = true, lastBlob = null;
+  const writes=[], picks=[];let writerClosed=0, writerAborted=0;
   const pending = new Promise(resolve => {resolveCapture=resolve;});
   const track = {stopped:0, addEventListener(){},stop(){this.stopped++;}};
   const stream = {getTracks:()=>[track]}; tracks.push(track);
@@ -23,10 +24,12 @@ function fixture({secure = true, permissionPending = false} = {}) {
     start(){this.state='recording';}
     stop(){this.state='inactive';queueMicrotask(()=>{this.ondataavailable?.({data:new Blob(['voice'])});this.onstop?.();});}
   }
-  const window = {isSecureContext:secure, listeners:{},addEventListener(name,fn){this.listeners[name]=fn;}};
+  class Audio {constructor(){this.sampleRate=16000;}async decodeAudioData(){if(decodeError)throw Error('bad recording');return{sampleRate:16000,numberOfChannels:1,length:4,getChannelData:()=>new Float32Array([0,.5,-.5,2])};}async close(){} }
+  const window = {AudioContext:Audio,isSecureContext:secure, listeners:{},addEventListener(name,fn){this.listeners[name]=fn;}};
+  if(picker)window.showSaveFilePicker=async options=>{picks.push(options);if(saveError)throw saveError;return{createWritable:async()=>({write:async blob=>writes.push(blob),close:async()=>{writerClosed++;},abort:async()=>{writerAborted++;}})};};
   const context = {window, document, navigator:{mediaDevices:{getUserMedia:async()=>{captureCalls++;return permissionPending?pending:stream;},enumerateDevices:async()=>[]}},
     MediaRecorder, Blob, Option:class{constructor(label,value){this.label=label;this.value=value;}},
-    URL:{createObjectURL(){urls++;return 'blob:local-voice';},revokeObjectURL(){revoked++;}},
+    URL:{createObjectURL(blob){lastBlob=blob;urls++;return 'blob:local-voice';},revokeObjectURL(){revoked++;}},
     AbortController, performance:{now:()=>clock},requestAnimationFrame:()=>++nextId,cancelAnimationFrame(){},
     setInterval(fn,delay){const id=++nextId;intervals.set(id,{fn,delay});return id;},clearInterval:id=>intervals.delete(id),
     setTimeout(fn,delay){const id=++nextId;timeouts.set(id,{fn,delay});return id;},clearTimeout:id=>timeouts.delete(id),
@@ -34,6 +37,7 @@ function fixture({secure = true, permissionPending = false} = {}) {
   vm.runInNewContext(source, context);
   const get=id=>document.getElementById(id);
   return {get, document, window, tracks, recorders, intervals, timeouts,
+    blob:()=>lastBlob,writes,picks,writerClosed:()=>writerClosed,writerAborted:()=>writerAborted,
     captureCalls:()=>captureCalls, urls:()=>urls, revoked:()=>revoked,
     setClock:n=>{clock=n;}, resolve:()=>resolveCapture(stream), denySession:()=>{authenticated=false;},
     poll:()=>[...intervals.values()].find(timer=>timer.delay===30000).fn()};
@@ -49,7 +53,7 @@ function fixture({secure = true, permissionPending = false} = {}) {
   await test('record stop review and discard release the microphone and blob', async()=>{
     const f=fixture(); await f.get('record').click(); assert.equal(f.get('record').disabled,true);
     f.get('stop').click();await settle();assert.ok(f.tracks[0].stopped>0);assert.equal(f.get('playback-panel').hidden,false);
-    assert.match(f.get('download').download,/\.webm$/);assert.equal(f.intervals.size,1);
+    assert.match(f.get('download').download,/\.wav$/);assert.equal(f.intervals.size,1);
     f.get('discard').click();assert.equal(f.revoked(),1);assert.equal(f.get('playback-panel').hidden,true);
   });
   await test('cancelled permission request closes a late microphone stream', async()=>{
@@ -70,6 +74,30 @@ function fixture({secure = true, permissionPending = false} = {}) {
   await test('failed login check stops capture, discards audio, and locks controls', async()=>{
     const f=fixture();await f.get('record').click();f.denySession();await f.poll();await settle();
     assert.ok(f.tracks[0].stopped>0);assert.equal(f.get('record').disabled,true);assert.equal(f.urls(),0);assert.equal(f.timeouts.size,0);
+  });
+  await test('saved output has a real PCM WAV header, sample rate, samples and byte count',async()=>{
+    const f=fixture();await f.get('record').click();f.get('stop').click();await settle();
+    const blob=f.blob();assert.equal(blob.type,'audio/wav');const bytes=await blob.arrayBuffer(),v=new DataView(bytes);
+    assert.equal(Buffer.from(bytes).subarray(0,4).toString(),'RIFF');assert.equal(Buffer.from(bytes).subarray(8,12).toString(),'WAVE');
+    assert.equal(v.getUint32(4,true),bytes.byteLength-8);assert.equal(v.getUint16(20,true),1);assert.equal(v.getUint16(22,true),1);
+    assert.equal(v.getUint32(24,true),16000);assert.equal(v.getUint16(34,true),16);assert.equal(v.getUint32(40,true),8);
+    assert.equal(v.getInt16(44,true),0);assert.equal(v.getInt16(46,true),16384);assert.equal(v.getInt16(48,true),-16384);assert.equal(v.getInt16(50,true),32767);
+  });
+  await test('Save WAV as uses the location picker and writes the same reviewed WAV',async()=>{
+    const f=fixture();await f.get('record').click();f.get('stop').click();await settle();await f.get('save-wav').click();
+    assert.equal(f.picks.length,1);assert.match(f.picks[0].suggestedName,/\.wav$/);assert.equal(f.picks[0].types[0].accept['audio/wav'][0],'.wav');
+    assert.equal(f.writes[0],f.blob());assert.equal(f.writerClosed(),1);assert.match(f.get('notice').textContent,/selected location/);
+  });
+  await test('cancelled location picker keeps the recording available without writing',async()=>{
+    const error=Object.assign(Error('cancelled'),{name:'AbortError'}),f=fixture({saveError:error});await f.get('record').click();f.get('stop').click();await settle();await f.get('save-wav').click();
+    assert.equal(f.writes.length,0);assert.equal(f.get('playback-panel').hidden,false);assert.equal(f.get('save-wav').disabled,false);assert.match(f.get('notice').textContent,/cancelled/);
+  });
+  await test('browsers without a location picker retain the WAV download fallback',async()=>{
+    const f=fixture({picker:false});await f.get('record').click();f.get('stop').click();await settle();assert.equal(f.get('save-wav').hidden,true);
+    assert.match(f.get('download').download,/\.wav$/);assert.match(f.get('save-note').textContent,/browser download settings/);
+  });
+  await test('failed WAV decoding never offers a mislabeled compressed recording',async()=>{
+    const f=fixture({decodeError:true});await f.get('record').click();f.get('stop').click();await settle();assert.equal(f.urls(),0);assert.match(f.get('notice').textContent,/convert/);assert.equal(f.get('record').disabled,false);
   });
   console.log(count+' recording lifecycle checks passed.');
 })().catch(error=>{console.error(error);process.exitCode=1;});

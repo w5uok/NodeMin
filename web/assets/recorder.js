@@ -2,21 +2,26 @@
 // W5UOK edit 2026-12-29: bounded browser-local recording; no radio transport.
 (() => {
   const byId = id => document.getElementById(id);
-  const controls = Object.fromEntries(['record', 'stop', 'discard', 'microphone', 'notice', 'elapsed', 'record-status', 'level', 'playback', 'playback-panel', 'download'].map(id => [id, byId(id)]));
+  const controls = Object.fromEntries(['record', 'stop', 'discard', 'microphone', 'notice', 'elapsed', 'record-status', 'level', 'playback', 'playback-panel', 'download', 'save-wav', 'save-note'].map(id => [id, byId(id)]));
   const maximumSeconds = 60, maximumBytes = 4 * 1024 * 1024;
   let state = 'idle', stream = null, recorder = null, audioContext = null;
   let chunks = [], size = 0, objectUrl = null, tick = null, meterFrame = null;
+  let savedBlob = null, savedName = '', saving = false;
+  const Audio = window.AudioContext || window.webkitAudioContext;
+  const canPickSave = typeof window.showSaveFilePicker === 'function';
   let started = 0, generation = 0, lastMeter = 0, locked = false, radioConnected = false;
-  const supported = window.isSecureContext && !!navigator.mediaDevices?.getUserMedia && typeof MediaRecorder !== 'undefined';
+  const supported = window.isSecureContext && !!navigator.mediaDevices?.getUserMedia && typeof MediaRecorder !== 'undefined' && !!Audio;
 
   function notice(message, error = false) {
     controls.notice.textContent = message;
     controls.notice.classList.toggle('error', error);
   }
   function buttons() {
-    controls.record.disabled = !supported || locked || radioConnected || state !== 'idle';
+    controls.record.disabled = !supported || locked || saving || radioConnected || state !== 'idle';
     controls.stop.disabled = !['requesting', 'recording'].includes(state);
-    controls.discard.disabled = !objectUrl || state !== 'idle';
+    controls.discard.disabled = !objectUrl || saving || state !== 'idle';
+    controls['save-wav'].hidden = !canPickSave;
+    controls['save-wav'].disabled = !savedBlob || saving || locked || state !== 'idle';
     controls.microphone.disabled = state !== 'idle' || locked;
   }
   function releaseMicrophone() {
@@ -35,13 +40,15 @@
     controls.playback.load();
     controls.download.removeAttribute('href');
     if (objectUrl) URL.revokeObjectURL(objectUrl);
-    objectUrl = null;
+    objectUrl = null; savedBlob = null; savedName = '';
     controls['playback-panel'].hidden = true;
     chunks = []; size = 0;
     buttons();
   }
   function stop(message = 'Recording stopped. Review your audio below.') {
-    if (state === 'requesting') {
+    if (state === 'processing') {
+      state = 'idle';
+    } else if (state === 'requesting') {
       generation++;
       state = 'idle';
       controls['record-status'].textContent = 'Microphone request cancelled.';
@@ -86,8 +93,40 @@
       audioContext.resume().catch(() => {});
     } catch (_) { /* Recording still works if the optional level meter fails. */ }
   }
+  // W5UOK edit 2026-12-29: actual PCM WAV encoding in the browser; no server conversion or upload.
+  async function asWav(compressed) {
+    const decoder = new Audio({sampleRate:16000});
+    try {
+      const audio = await decoder.decodeAudioData(await compressed.arrayBuffer());
+      if (audio.sampleRate !== 16000 || audio.numberOfChannels < 1 || audio.numberOfChannels > 2 || !audio.length) throw Error('Invalid decoded recording');
+      const frames = Math.min(audio.length, maximumSeconds * 16000);
+      const bytes = new ArrayBuffer(44 + frames * 2), view = new DataView(bytes);
+      const word = (offset, text) => {for (let i=0;i<text.length;i++) view.setUint8(offset+i,text.charCodeAt(i));};
+      word(0,'RIFF');view.setUint32(4,36+frames*2,true);word(8,'WAVE');word(12,'fmt ');
+      view.setUint32(16,16,true);view.setUint16(20,1,true);view.setUint16(22,1,true);
+      view.setUint32(24,16000,true);view.setUint32(28,32000,true);view.setUint16(32,2,true);view.setUint16(34,16,true);
+      word(36,'data');view.setUint32(40,frames*2,true);
+      const channels=Array.from({length:audio.numberOfChannels},(_,i)=>audio.getChannelData(i));
+      for(let i=0;i<frames;i++){let value=0;for(const channel of channels)value+=channel[i];value=Math.max(-1,Math.min(1,value/channels.length));if(!Number.isFinite(value))value=0;view.setInt16(44+i*2,Math.round(value*(value<0?32768:32767)),true);}
+      return new Blob([bytes],{type:'audio/wav'});
+    } finally {await decoder.close().catch(()=>{});}
+  }
+  // W5UOK edit 2026-12-29: native Save As picker when supported; ordinary WAV download remains available.
+  async function saveWav() {
+    if (!canPickSave || !savedBlob || saving || locked || state !== 'idle') return;
+    const blob=savedBlob, name=savedName;let writer=null;saving=true;buttons();
+    try {
+      const handle=await window.showSaveFilePicker({id:'nodemin-recordings',suggestedName:name,types:[{description:'WAV audio',accept:{'audio/wav':['.wav']}}]});
+      if(locked || savedBlob!==blob) return;
+      writer=await handle.createWritable();await writer.write(blob);await writer.close();writer=null;
+      notice('WAV recording saved to your selected location.');
+    } catch(error) {
+      if(writer)await writer.abort().catch(()=>{});
+      notice(error.name==='AbortError'?'Save cancelled. Your recording is still available.':'Could not save there. Try another location or use Download WAV.',error.name!=='AbortError');
+    } finally {saving=false;buttons();}
+  }
   async function record() {
-    if (!supported || locked || radioConnected || state !== 'idle') return;
+    if (!supported || locked || saving || radioConnected || state !== 'idle') return;
     const request = ++generation;
     discard(); controls.elapsed.textContent = '00:00 / 01:00'; state = 'requesting'; buttons();
     controls['record-status'].textContent = 'Waiting for microphone permission...';
@@ -120,18 +159,21 @@
         notice('The browser could not finish recording. Please try again.', true);
         stop('Recording failed.');
       };
-      active.onstop = () => {
+      active.onstop = async () => {
         releaseMicrophone();
-        if (!failed && chunks.length && !locked) {
-          const blob = new Blob(chunks, {type: active.mimeType});
-          objectUrl = URL.createObjectURL(blob);
-          controls.playback.src = objectUrl;
-          controls.download.href = objectUrl;
-          const extension = blob.type.includes('mp4') ? 'm4a' : blob.type.includes('ogg') ? 'ogg' : 'webm';
-          controls.download.download = 'nodemin-recording-' + new Date().toISOString().replace(/[:.]/g, '-') + '.' + extension;
-          controls['playback-panel'].hidden = false;
-        }
-        chunks = []; size = 0; recorder = null; state = 'idle'; buttons();
+        const parts=chunks;chunks=[];size=0;recorder=null;
+        if(failed || !parts.length || locked || request!==generation){if(state==='stopping'||request===generation)state='idle';buttons();return;}
+        state='processing';buttons();notice('Preparing your WAV recording...');
+        try {
+          const blob=await asWav(new Blob(parts,{type:active.mimeType}));
+          if(request!==generation || locked || radioConnected)return;
+          savedBlob=blob;savedName='nodemin-recording-'+new Date().toISOString().replace(/[:.]/g,'-')+'.wav';
+          objectUrl=URL.createObjectURL(blob);controls.playback.src=objectUrl;
+          controls.download.href=objectUrl;controls.download.download=savedName;
+          controls['playback-panel'].hidden=false;
+          notice('WAV ready. Review your recording, then save a copy.');
+        } catch(_) {if(request===generation)notice('Could not convert this recording to WAV. Please record again.',true);}
+        finally {if(request===generation)state='idle';buttons();}
       };
       stream.getTracks().forEach(track => track.addEventListener('ended', () => stop('Microphone disconnected.')));
       recorder.start(1000); started = performance.now(); state = 'recording';
@@ -169,6 +211,8 @@
   // W5UOK edit 2026-12-29: keep local recording separate from live radio microphone use.
   document.addEventListener('nodemin-radio-connected',()=>{radioConnected=true;generation++;stop('Recording stopped for the live radio connection.');discard();buttons();});
   document.addEventListener('nodemin-radio-disconnected',()=>{radioConnected=false;buttons();});
+  controls['save-wav'].addEventListener('click',saveWav);
+  controls['save-note'].textContent=canPickSave?'Save WAV as... lets you choose a filename and folder on this device.':'Download WAV uses your browser download settings. To choose a folder each time, enable the browser option to ask where to save downloads.';
   controls.record.addEventListener('click', record);
   controls.stop.addEventListener('click', () => stop());
   controls.discard.addEventListener('click', discard);

@@ -29,8 +29,12 @@ are not included in NodeMin.
   PTT state, linked node numbers, direction, connection duration, and link state.
 - Node Link/Controls: Connect, Disconnect, Monitor, Local Monitor, Permanent,
   DTMF, Lookup, Rpt Stats, Bubble Chart, Control and Favorites.
-- Browser microphone recording, local review, and save, capped at 60 seconds and
-  4 MiB. Recordings are not uploaded to the node.
+- Browser microphone recording, local review, and PCM WAV export (16-bit mono,
+  16 kHz), capped at 60 seconds and 4 MiB of captured compressed audio.
+  Recordings are not uploaded to the node. **Save WAV as...** opens a filename
+  and folder picker in supporting browsers. **Download WAV** uses the browser's
+  normal download settings; enable "ask where to save" to choose a folder when
+  a native save picker is unavailable. Disconnect live radio before recording.
 - Optional links to separately installed applications without sharing their logins.
 - Optional System Manager pages sharing the NodeMin session, with root-managed
   access permissions and the installed PHP manager backend.
