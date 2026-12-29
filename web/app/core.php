@@ -1,0 +1,88 @@
+<?php
+// W5UOK edit 2026-12-29: small PHP view-model layer; no command execution.
+declare(strict_types=1);
+if (!defined('NODEMIN')) { http_response_code(404); exit; }
+const NM_VERSION = '0.1.0';
+function nm_h(mixed $value): string { return htmlspecialchars((string)$value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); }
+function nm_headers(): void {
+    header('Content-Type: text/html; charset=utf-8');
+    header('Cache-Control: no-store, private, max-age=0');
+    header('X-Content-Type-Options: nosniff');
+    header('Referrer-Policy: same-origin');
+    header('Permissions-Policy: microphone=(self), camera=()');
+    header("Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; media-src 'self' blob:; base-uri 'none'; frame-ancestors 'self'; form-action 'self'");
+}
+function nm_json(array $data): never { header('Content-Type: application/json; charset=utf-8'); echo json_encode($data, JSON_THROW_ON_ERROR | JSON_INVALID_UTF8_SUBSTITUTE); exit; }
+function nm_read(string $path, int $limit = 1048576): string {
+    $handle = @fopen($path, 'rb'); if (!$handle) return '';
+    try { return (string)stream_get_contents($handle, $limit); } finally { fclose($handle); }
+}
+function nm_config(string $path): array {$raw=nm_read($path);if($raw==='')return ['nodes'=>[]];$config=json_decode($raw,true);if(!is_array($config))throw new RuntimeException('NodeMin configuration is not valid JSON.');return $config;}
+function nm_nodes(array $config): array {
+    $nodes=[];foreach(array_slice($config['nodes']??[],0,128)as$values){if(!is_array($values))continue;$number=(string)($values['number']??'');if(!preg_match('/^[0-9]{3,10}$/D',$number))continue;$nodes[]=['number'=>$number,'name'=>nm_limit((string)($values['name']??'Node '.$number),120)];}return $nodes;
+}
+function nm_limit(string $value, int $maximum): string { return substr(str_replace(["\r", "\n", "\0"], ' ', $value), 0, $maximum); }
+function nm_select_node(array $nodes, mixed $requested): ?array {
+    if (!$nodes) return null;
+    if ($requested === null) return $nodes[0];
+    if (!is_string($requested)) throw new RuntimeException('Invalid node selection.');
+    foreach ($nodes as $node) if ($node['number'] === $requested) return $node;
+    throw new RuntimeException('Node is not configured in NodeMin.');
+}
+function nm_health(): array {
+    $memory = nm_read('/proc/meminfo', 32768); $total = $available = null;
+    if (preg_match('/^MemTotal:\s+(\d+)/m', $memory, $m)) $total = (float)$m[1] * 1024;
+    if (preg_match('/^MemAvailable:\s+(\d+)/m', $memory, $m)) $available = (float)$m[1] * 1024;
+    $temperature = trim(nm_read('/sys/class/thermal/thermal_zone0/temp', 64));
+    $uptime = trim(nm_read('/proc/uptime', 128));
+    return ['sampled_utc' => gmdate('c'), 'hostname' => gethostname() ?: 'ASL3 node',
+        'uptime_seconds' => $uptime !== '' && is_numeric(explode(' ', $uptime)[0]) ? (float)explode(' ', $uptime)[0] : null,
+        'memory_percent' => $total && $available !== null ? round(max(0, min(100, 100 * ($total - $available) / $total)), 1) : null,
+        'temperature_f' => is_numeric($temperature) ? round((float)$temperature / 1000 * 9 / 5 + 32, 1) : null,
+        'load' => function_exists('sys_getloadavg') ? sys_getloadavg() : false];
+}
+function nm_applications(string $parent = '/var/www/html'): array {
+    return [
+        ['name'=>'Supermon (optional)','category'=>'Other dashboards','detail'=>'Open a separately installed Supermon dashboard. NodeMin does not depend on it.','url'=>'/supermon/','available'=>is_file($parent.'/supermon/index.php'),'icon'=>'nodes'],
+        ['name'=>'System Manager','category'=>'Existing tools','detail'=>'Open the separately installed tool using its existing login. Native integration is planned.','url'=>'/supermon/firewall-view.php','available'=>is_file($parent.'/supermon/firewall-view.php'),'icon'=>'shield'],
+        ['name'=>'Announcement Manager','category'=>'Station audio','detail'=>'A native NodeMin integration is planned.','url'=>'','available'=>false,'icon'=>'speaker'],
+        ['name'=>'Freeloader','category'=>'Station tools','detail'=>'Open the existing application using its own login.','url'=>'/freeloader/','available'=>is_file($parent.'/freeloader/index.php'),'icon'=>'grid'],
+        ['name'=>'Allmon 3','category'=>'Other dashboards','detail'=>'Open your independently installed Allmon 3 dashboard.','url'=>'/allmon3/','available'=>is_dir($parent.'/allmon3'),'icon'=>'activity'],
+        ['name'=>'AllScan','category'=>'Node directory','detail'=>'Open your installed AllScan node browser.','url'=>'/allscan/','available'=>is_file($parent.'/allscan/index.php'),'icon'=>'search'],
+    ];
+}
+function nm_uptime(mixed $seconds): string {
+    if (!is_numeric($seconds)) return 'Unavailable';
+    $seconds = (int)$seconds; return intdiv($seconds, 86400) . 'd ' . intdiv($seconds % 86400, 3600) . 'h ' . intdiv($seconds % 3600, 60) . 'm';
+}
+function nm_route(string $view, array $model): string {
+    if ($model['preview']) return ($view === 'overview' ? 'index' : $view) . '.html';
+    return 'index.php?view=' . rawurlencode($view) . ($model['selected'] ? '&node=' . rawurlencode($model['selected']['number']) : '');
+}
+function nm_icon(string $name): string {
+    $paths = [
+        'grid' => '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
+        'nodes' => '<circle cx="5" cy="6" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="12" cy="18" r="2"/><path d="m7 7 4 9m6-9-4 9M7 6h10"/>',
+        'mic' => '<rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8"/>',
+        'activity' => '<path d="M2 12h5l3-8 4 16 3-8h5"/>',
+        'shield' => '<path d="m12 2 8 3v6c0 5-8 10-8 10S4 16 4 11V5l8-3Z"/><path d="m8 11 3 3 5-6"/>',
+        'settings' => '<path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="10" cy="18" r="2"/>',
+        'arrow' => '<path d="M5 12h14m-5-5 5 5-5 5"/>',
+        'speaker' => '<path d="M4 9h4l6-5v16l-6-5H4V9Zm13-2c4 3 4 7 0 10"/>',
+        'search' => '<circle cx="10" cy="10" r="6"/><path d="m15 15 6 6"/>',
+    ];
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' . ($paths[$name] ?? $paths['grid']) . '</svg>';
+}
+function nm_render(array $model, string $view): void { require __DIR__ . '/layout.php'; }
+function nm_asl_snapshot(array $config,string $node,string $state): array {
+    $path=$state.'/cache/node-'.$node.'.json';$lock=fopen($state.'/cache/node-'.$node.'.lock','c');
+    if(!$lock||!flock($lock,LOCK_EX|LOCK_NB))throw new RuntimeException('A status refresh is already in progress. Try again shortly.');
+    try{
+        $cached=json_decode(nm_read($path,262144),true);$mtime=@filemtime($path);
+        if(is_array($cached)&&$mtime!==false&&time()-$mtime>=0&&time()-$mtime<5){$cached['age_seconds']=time()-$mtime;return $cached;}
+        $data=(new NmAsl($config))->snapshot($node);$data['age_seconds']=0;$encoded=json_encode($data,JSON_THROW_ON_ERROR|JSON_INVALID_UTF8_SUBSTITUTE);
+        $temp=tempnam($state.'/cache','.nm-');if($temp===false)throw new RuntimeException('Cannot cache node status.');
+        try{chmod($temp,0600);if(file_put_contents($temp,$encoded)!==strlen($encoded)||!rename($temp,$path))throw new RuntimeException('Cannot cache node status.');}finally{if(is_file($temp))unlink($temp);}
+        return $data;
+    }finally{flock($lock,LOCK_UN);fclose($lock);}
+}

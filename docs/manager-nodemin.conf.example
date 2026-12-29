@@ -1,0 +1,12 @@
+; W5UOK edit 2026-12-29: example dedicated local AMI status account.
+; Review with your ASL3 configuration. Do not deploy this placeholder secret.
+; This file is not installed or included by the NodeMin installer.
+[nodemin-monitor]
+secret = REPLACE_WITH_A_UNIQUE_SECRET
+deny = 0.0.0.0/0.0.0.0
+permit = 127.0.0.1/255.255.255.255
+read = none
+write = none
+; Current upstream app_rpt registers RptStatus with action privilege 0.
+; Verify that your ASL3 version supports these read-only status requests.
+; Do not grant general Command/Originate/system privileges to this account.

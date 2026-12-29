@@ -1,0 +1,11 @@
+{
+  "nodes": [
+    { "number": "1999", "name": "Replace with your ASL3 node" }
+  ],
+  "ami": {
+    "host": "127.0.0.1",
+    "port": 5038,
+    "username": "nodemin-monitor",
+    "secret": "REPLACE_ON_YOUR_NODE"
+  }
+}

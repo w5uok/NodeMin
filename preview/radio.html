@@ -1,0 +1,41 @@
+<!doctype html><html lang="en" data-theme="dark"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101c26"><title>Web Radio / NodeMin</title>
+<link rel="stylesheet" href="assets/nodemin.css?v=0.1.0">
+<script src="assets/nodemin.js?v=0.1.0" defer></script>
+</head><body data-preview="true" data-node="1999" data-view="radio">
+<a class="skip-link" href="#content">Skip to content</a>
+<aside class="sidebar" aria-label="Primary navigation">
+  <a class="brand" href="index.html"><span class="brand-mark">N<span></span></span><span>NodeMin<small>STATION CONSOLE</small></span></a>
+  <div class="station-mini"><span class="station-label">YOUR STATION</span><strong>N0CALL</strong><span>Example station / demo</span></div>
+  <nav class="main-nav">
+        <a href="index.html" ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>Overview</span></a>
+        <a href="links.html" ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="6" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="12" cy="18" r="2"/><path d="m7 7 4 9m6-9-4 9M7 6h10"/></svg><span>Node links</span></a>
+        <a href="radio.html" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8"/></svg><span>Web Radio</span><span class="nav-tag">LAB</span></a>
+        <a href="applications.html" ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h5l3-8 4 16 3-8h5"/></svg><span>Applications</span></a>
+        <a href="settings.html" ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="10" cy="18" r="2"/></svg><span>Settings</span></a>
+      </nav>
+  <div class="sidebar-bottom"><p class="small">Your radio.<br>Your nodes.<br>One dashboard.</p>
+  <span class="legacy-link muted">Independent ASL3 dashboard</span>  <span class="version">NODEMIN 0.1.0 / W5UOK</span></div>
+</aside>
+<div class="workspace">
+  <header class="topbar"><div><span class="eyebrow">STATION WORKSPACE</span><p>The station workspace</p></div>
+    <div class="topbar-actions"><span class="session-label"><span class="dot"></span>Layout preview</span><button type="button" id="theme-toggle" class="icon-button" aria-label="Switch light and dark theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="10" cy="18" r="2"/></svg></button></div>
+  </header>
+  <main id="content">
+    <div class="preview-notice" role="status"><strong>DESIGN PREVIEW</strong> Sample station and link data. This file is not connected to a node.</div>    <div class="page-heading"><div><p class="eyebrow">BROWSER AUDIO WORKSPACE</p><h1>Web Radio</h1><p class="muted">Record in your browser. Live IAX2 audio is the next development stage.</p></div>
+    </div>
+
+          <div class="notice" id="notice" role="status">Microphone controls become available after installing the standalone NodeMin website.</div>
+      <div class="radio-grid"><section class="panel"><div class="section-title"><div><p class="eyebrow">MICROPHONE / LOCAL AUDIO</p><h2>Record and review</h2></div><span class="badge neutral">Browser only</span></div><p class="muted">Capture up to 60 seconds. Listen back or save a copy. Audio is not uploaded to the Pi.</p>
+        <label for="microphone">Audio input</label><select id="microphone"><option value="">Default microphone</option></select>
+        <div class="meter-heading"><span>Microphone level</span><span id="elapsed">00:00 / 01:00</span></div><meter id="level" min="0" max="1" value="0" aria-label="Microphone level"></meter>
+        <div class="button-row"><button id="record" class="button primary" disabled>Record</button><button id="stop" class="button" disabled>Stop recording</button><button id="discard" class="button secondary" disabled>Discard</button></div><p class="caption" id="record-status" aria-live="polite">Microphone is off.</p>
+        <div id="playback-panel" hidden><label for="playback">Review your recording</label><audio id="playback" controls preload="metadata"></audio><a id="download" class="button" download>Save recording</a></div>
+      </section><section class="panel radio-standby"><p class="eyebrow">IAX2 / LIVE AUDIO</p><h2>Ready for the next connection.</h2><span class="badge pending">Bridge not installed</span><button class="ptt-button" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8"/></svg><span>HOLD TO TALK</span><small>Live transmission is not enabled</small></button><p class="muted">The browser-to-IAX2 bridge, receive audio, and independent transmit timeout still need implementation and real-node testing.</p><div class="roadmap-line"><span>USB PTT</span><span class="badge neutral">Planned</span></div><p class="caption">No button on this page can key your radio in this build.</p></section></div>
+      <section class="panel compact"><h2>Audio access</h2><p class="muted">Use a trusted HTTPS address and allow microphone access. Recording stops when this page is hidden. A saved recording stays on the device you download it to.</p></section>
+        <div id="dashboard-message" class="notice" role="status" hidden></div>
+    <footer class="page-footer"><span>NodeMin / Your radio. Your nodes. One dashboard.</span><span>W5UOK <span class="footer-dot">/</span> 0.1.0 foundation</span></footer>
+  </main>
+</div>
+</body></html>

@@ -1,0 +1,54 @@
+<!doctype html><html lang="en" data-theme="dark"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101c26"><title>Overview / NodeMin</title>
+<link rel="stylesheet" href="assets/nodemin.css?v=0.1.0">
+<script src="assets/nodemin.js?v=0.1.0" defer></script>
+</head><body data-preview="true" data-node="1999" data-view="overview">
+<a class="skip-link" href="#content">Skip to content</a>
+<aside class="sidebar" aria-label="Primary navigation">
+  <a class="brand" href="index.html"><span class="brand-mark">N<span></span></span><span>NodeMin<small>STATION CONSOLE</small></span></a>
+  <div class="station-mini"><span class="station-label">YOUR STATION</span><strong>N0CALL</strong><span>Example station / demo</span></div>
+  <nav class="main-nav">
+        <a href="index.html" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg><span>Overview</span></a>
+        <a href="links.html" ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="6" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="12" cy="18" r="2"/><path d="m7 7 4 9m6-9-4 9M7 6h10"/></svg><span>Node links</span></a>
+        <a href="radio.html" ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8"/></svg><span>Web Radio</span><span class="nav-tag">LAB</span></a>
+        <a href="applications.html" ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h5l3-8 4 16 3-8h5"/></svg><span>Applications</span></a>
+        <a href="settings.html" ><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="10" cy="18" r="2"/></svg><span>Settings</span></a>
+      </nav>
+  <div class="sidebar-bottom"><p class="small">Your radio.<br>Your nodes.<br>One dashboard.</p>
+  <span class="legacy-link muted">Independent ASL3 dashboard</span>  <span class="version">NODEMIN 0.1.0 / W5UOK</span></div>
+</aside>
+<div class="workspace">
+  <header class="topbar"><div><span class="eyebrow">STATION WORKSPACE</span><p>The station workspace</p></div>
+    <div class="topbar-actions"><span class="session-label"><span class="dot"></span>Layout preview</span><button type="button" id="theme-toggle" class="icon-button" aria-label="Switch light and dark theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="10" cy="18" r="2"/></svg></button></div>
+  </header>
+  <main id="content">
+    <div class="preview-notice" role="status"><strong>DESIGN PREVIEW</strong> Sample station and link data. This file is not connected to a node.</div>    <div class="page-heading"><div><p class="eyebrow">NODEMIN / OVERVIEW</p><h1>Your station, at a glance.</h1><p class="muted">A clear view of your node, its links, and the tools you use.</p></div>
+          <form class="node-select" action="index.html" method="get"><input type="hidden" name="view" value="overview"><label for="node-select">SELECT NODE</label><div><select id="node-select" name="node" disabled><option value="1999" selected>1999</option></select><button class="button" disabled>View</button></div></form>
+    </div>
+
+        <div class="overview-grid">
+      <div class="main-column">
+        <section class="panel node-hero" aria-labelledby="node-title"><div class="panel-top"><span class="eyebrow">ALLSTAR / IAX2 NODE</span><span class="badge neutral" id="feed-badge">Sample data</span></div>
+          <div class="hero-content"><div><p class="hero-node-label">LOCAL NODE</p><h2 id="node-title" class="">1999</h2><p class="node-description">Example AllStar node</p><p class="hero-state" id="node-state">Example: node idle</p></div><div class="signal-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div></div>
+          <div class="hero-metrics"><div><span>RECEIVE / COS</span><strong id="rx-state">Idle</strong></div><div><span>RADIO PTT</span><strong id="tx-state">Idle</strong></div><div><span>LINKS SHOWN</span><strong id="link-count">2</strong></div></div>
+          <div class="hero-actions"><button id="live-toggle" class="button primary" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h5l3-8 4 16 3-8h5"/></svg>Start node status</button><button class="button secondary" disabled>Node controls (planned)</button></div>
+          <p class="caption" id="feed-detail">Illustrative layout. No transmit commands or network connection.</p>
+        </section>
+        <section class="panel" aria-labelledby="links-title"><div class="section-title"><div><p class="eyebrow">NODE CONNECTIONS</p><h2 id="links-title">Connected links</h2></div><span class="badge neutral">Read only</span></div><div class="table-scroll"><table><thead><tr><th>Node / station</th><th>Activity</th><th>Direction</th><th>Connected</th><th>Link state</th></tr></thead><tbody id="node-links">
+          <tr><td><strong>1998</strong><small>Example local hub</small></td><td><span class="table-state">Idle</span></td><td>Outbound</td><td>01:14:08</td><td>Connected</td></tr><tr><td><strong>1997</strong><small>Example repeater</small></td><td><span class="table-state">Idle</span></td><td>Inbound</td><td>00:28:31</td><td>Connected</td></tr>        </tbody></table></div><p class="caption">A lost connection is shown as stale, never as a confirmed idle node. Up to 50 links are displayed.</p></section>
+        <section class="panel next-step"><span class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8"/></svg></span><div><p class="eyebrow">YOUR NEXT WORKSPACE</p><h2>Radio, from your browser.</h2><p class="muted">Microphone recording is ready to try. Live receive, IAX2 transmit, and USB PTT are on the roadmap.</p><a class="text-link" href="radio.html">Open Web Radio <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5"/></svg></a></div></section>      </div>
+      <aside class="detail-column" aria-label="Station details">
+        <section class="panel"><div class="section-title"><div><p class="eyebrow">DEBIAN HOST</p><h2>System snapshot</h2></div><span class="mini-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h5l3-8 4 16 3-8h5"/></svg></span></div>
+          <dl class="system-list"><div><dt>Host</dt><dd id="health-host">example-node</dd></div><div><dt>Uptime</dt><dd id="health-uptime">2d 3h 18m</dd></div><div><dt>Memory used</dt><dd id="health-memory">14.8%</dd></div><div><dt>CPU temperature</dt><dd id="health-temp">118.4&deg;F</dd></div></dl>
+          <p class="caption" id="health-sampled">Sample values for layout review.</p><button id="refresh-health" class="button full-width" disabled>Refresh snapshot</button>
+        </section>
+        <section class="panel"><p class="eyebrow">WORKSPACE SHORTCUTS</p><h2>Station tools</h2><a class="shortcut" href="applications.html"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Applications</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5"/></svg></a><a class="shortcut" href="radio.html"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8"/></svg>Web Radio</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5"/></svg></a><a class="shortcut" href="settings.html"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="10" cy="18" r="2"/></svg>Settings</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5"/></svg></a></section>
+        <div class="quiet-note"><strong>Built to stay light.</strong><p>Small PHP pages. Local assets. Manual system refresh. Optional node snapshots with a shared 5-second cache.</p></div>
+      </aside>
+    </div>
+        <div id="dashboard-message" class="notice" role="status" hidden></div>
+    <footer class="page-footer"><span>NodeMin / Your radio. Your nodes. One dashboard.</span><span>W5UOK <span class="footer-dot">/</span> 0.1.0 foundation</span></footer>
+  </main>
+</div>
+</body></html>
