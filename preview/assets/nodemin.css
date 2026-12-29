@@ -23,3 +23,6 @@ body.nm-manager .pill{background:var(--teal-soft);color:var(--teal);border-radiu
 
 /* W5UOK edit 2026-12-29: native NodeMin System Manager layouts. */
 .nm-manager .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:18px}.nm-manager .cards article>strong{font-size:2rem;display:block;line-height:1.25;margin:14px 0}.nm-manager .scroll{overflow:auto}.nm-manager .columns{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}.nm-manager .controls,.nm-manager .actions,.nm-manager nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:14px 0}.nm-manager .bar{height:6px;border-radius:4px;overflow:hidden;margin:14px 0}.nm-manager .bar span{display:block;height:100%}.nm-manager .inline{display:inline}.nm-manager .nowrap{white-space:nowrap}.nm-manager summary{cursor:pointer;font-weight:650}.nm-manager fieldset{padding:16px;margin:14px 0}.nm-manager label{display:block;margin:10px 0}.nm-manager input,.nm-manager select{display:block;margin-top:5px;max-width:100%}.nm-manager td{overflow-wrap:anywhere}.nm-manager pre{overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;max-height:500px;padding:16px}.nm-manager .subtle{font-size:.85rem}
+
+/* W5UOK edit 2026-12-29: direction filter follows its longest option automatically. */
+body.nm-manager #direction{width:auto;min-width:0;max-width:100%}
