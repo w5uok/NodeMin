@@ -1,12 +1,17 @@
 {
     "app/Asl.php": "2cadea4373b333a089060d919996ece8246c1c511f1ec6dbe65b15e9f333c095",
     "app/Auth.php": "2cfeb5a771dc321879bc1877bb6fef2fc0153f6d5ce514cc945db6356538f6d0",
-    "app/core.php": "0efcf1ffa0c9852c64a1f3445586b654f0c5b667dec9cb2458d20a9d2f0eb872",
-    "app/layout.php": "ef0dd9345ed0b8ac05fdc0e3d66cab51c434d50c6c0fed5a62d3e4109c0c9857",
+    "app/Manager.php": "9947db399a18f3f674c0a5d6d7a64886dbf9d0953a4dc7c98c30a1440f095f92",
+    "app/core.php": "9a09c480a95fa16a1be363fef3f370e424ec92ade5114f8d323f866569e4f2e6",
+    "app/layout.php": "c863a364d20171fb15ded8b608f0d0d0c376d62201640dbdee76278a471deb4a",
     "app/login.php": "2066c8c277980ccd4c47917874f771440bb691beef0b9cb5a1c48ee91f013344",
     "app/settings.php": "3992c78ada2a7bfbb9d62f79460b7452b7142c4f44fae12c817d7e5f7bcba42b",
-    "assets/nodemin.css": "3b580c951c4d6afaf28f36b01ecd86117d429386d87b2b71892fddd88f99f9b3",
+    "assets/nodemin.css": "5196dbe4ee6c39fcf3f9a7c20956625f20c1f1519d42baeca17a95f59d25ae5f",
     "assets/nodemin.js": "535a54d78d60493b91d9cf1cf5c6b9acd04521b0eaeac7059343823f479c9cf5",
     "assets/recorder.js": "e703644e9645bd4897826ccd7cf6359b361430d65482dfb8316476dff08f0e4f",
-    "index.php": "a8b1d482951a433c6dbdb25f5ce15f4a4083687724178050d1e0b23b6d1ffa8e"
+    "assets/system-status.js": "3688133ca5292f2f92b15e0fa0f374535fe7e79649f659d4101aeccd78d05924",
+    "index.php": "70bcef2a3133721f76ba5beaa7653ea39baefdcb76bc4007ab2adee1c25cd103",
+    "system-login-history.php": "81ca38458ccf10f1169f83a3c962df7d8dc8b2fab1c007af763e67271da65dca",
+    "system-manager.php": "1b53243314b3420210aaa5623ff20036d936baf858e032540e7c0783b0e2038e",
+    "system-status.php": "e9e507360dcdabff1b6d05fb8ed805f4a306e28ad299b6ea748d16de07ab4eea"
 }

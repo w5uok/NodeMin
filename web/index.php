@@ -10,7 +10,7 @@ try {
     $loginError='';
     if($method==='POST'){
         if(!$auth->csrf($_POST['csrf']??null)){http_response_code(403);exit('Request expired. Reload NodeMin and try again.');}
-        if(($_POST['action']??'')==='logout'){$auth->logout();header('Location: index.php',true,303);exit;}
+        if(($_POST['action']??'')==='logout'){if(!empty($_SESSION['nm_manager_audited'])&&$auth->valid()){try{require_once __DIR__.'/app/Manager.php';NmManager::report('audit',['action'=>'append','event'=>'firewall_logout','ip'=>(string)($_SERVER['REMOTE_ADDR']??''),'browser'=>'NodeMin user '.($_SESSION['user']??'')]);}catch(Throwable){error_log('NodeMin manager logout audit unavailable.');}}$auth->logout();header('Location: index.php',true,303);exit;}
         if(($_POST['action']??'')!=='login'||$api!==''){http_response_code(405);exit;}
         if($auth->login($_POST['username']??null,$_POST['password']??null)){session_write_close();header('Location: index.php',true,303);exit;}
         $loginError='Login failed or temporarily limited. Check your credentials or try again in 15 minutes.';http_response_code(403);

@@ -2,6 +2,7 @@
   "nodes": [
     { "number": "1999", "name": "Replace with your ASL3 node" }
   ],
+  "system_manager_users": [],
   "ami": {
     "host": "127.0.0.1",
     "port": 5038,

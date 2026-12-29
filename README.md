@@ -30,11 +30,13 @@ are not included in NodeMin.
 - Browser microphone recording, local review, and save, capped at 60 seconds and
   4 MiB. Recordings are not uploaded to the node.
 - Optional links to separately installed applications without sharing their logins.
+- Optional System Manager pages sharing the NodeMin session, with root-managed
+  access permissions and the installed PHP manager backend.
 - Isolated installer, private backups, update guards, and uninstaller.
 
 **Not implemented:** connect/disconnect commands, live receive audio, live IAX2
 transmission, recorded-message transmission, USB PTT, native Announcement Manager
-or firewall management, and multi-network voice gateways. Those controls are
+and multi-network voice gateways. Those controls are
 disabled or absent. This is not a finished replacement for all station tools.
 
 AMI supplies node status. **IAX2 is the planned voice connection** for the next
@@ -145,26 +147,56 @@ version compatibility, AMI privileges, and timing need real-node verification.
 
 PHP does server work. JavaScript is limited to small UI updates, the node request
 loop, and browser audio. There is no database service, framework runtime, Python
-service, new daemon, external font, CDN dependency, or shell execution from web
-requests. Host snapshots refresh manually. Audio processing and recording are
+service, new daemon, external font, CDN dependency, or arbitrary shell command
+endpoint. The optional System Manager invokes only four fixed installed helpers
+with array arguments and bounded JSON input/output. Host snapshots refresh manually. Audio processing and recording are
 in the browser. No automatic server-side audio archive is created.
 
 Pi CPU, RAM, SD-card writes, and audio latency are not yet benchmarked. Bounds and
 caching reduce work; they are not a measured performance guarantee.
 
-## Optional System Manager appearance
+## System Manager with the NodeMin login
 
-The Applications card opens an independently installed PHP System Manager in a
-new tab. To match its firewall, password, status, and login-history pages to
-NodeMin's Midnight/Daylight theme, run from this extracted package:
+Applications opens `system-manager.php` in a new tab. The firewall, system-status,
+and login-history pages now live under `/nodemin/` and use the same NodeMin
+session and account password. No Supermon web session or second manager password
+is needed on these NodeMin pages. Logout, account password resets, and the
+30-minute idle timeout invalidate access; background snapshots do not keep the
+session unlocked. CSRF validation and the backend's preview, temporary apply,
+two-minute rollback, and explicit confirmation remain in force.
+
+The separately installed **PHP System Manager helpers** are currently required.
+NodeMin does not yet install that backend automatically or give the web server
+new sudo privileges. Its original Supermon pages retain their original
+authentication. NodeMin's main dashboard does not require this optional backend.
+
+Root/sudo controls which NodeMin accounts may access the manager. Edit the
+existing `/etc/nodemin/config.json` and add this top-level setting, keeping the
+existing nodes and AMI settings:
+
+```json
+"system_manager_users": ["YOUR_NODEMIN_USERNAME"]
+```
+
+Use `sudo nano /etc/nodemin/config.json`; add a comma between JSON properties.
+Access is denied by default and is checked on each request. New accounts do not
+inherit manager privileges. The existing protected audit log records manager
+entry with the authenticated NodeMin username in its Browser field and records
+manager logout. Passwords and session tokens are never included.
+
+## Optional appearance for the old Supermon manager pages
+
+The old Supermon pages can separately use NodeMin's Midnight/Daylight theme.
+This legacy styling option is unnecessary for the native NodeMin manager pages.
+To apply it to the original manager pages, run from this extracted package:
 
 ```bash
 sudo php tools/style-system-manager.php --check
 sudo php tools/style-system-manager.php
 ```
 
-This is a presentation integration with the existing Supermon System Manager,
-not native NodeMin firewall management. Its Supermon login, secondary password,
+This legacy option only styles the existing Supermon System Manager.
+Its Supermon login, secondary password,
 CSRF checks, audit trail, and controlled firewall editor remain in place.
 NodeMin itself continues to run independently of Supermon. The four original
 pages are kept in a root-only recovery record. Modified or unrecognized page

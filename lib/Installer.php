@@ -4,7 +4,8 @@ declare(strict_types=1);
 namespace NodeMin;
 if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
 final class Installer {
-    const FILES = ['app/Asl.php','app/Auth.php','app/core.php','app/layout.php','app/login.php','app/settings.php','assets/nodemin.css','assets/nodemin.js','assets/recorder.js','index.php'];
+    const LEGACY_FILES = ['app/Asl.php','app/Auth.php','app/core.php','app/layout.php','app/login.php','app/settings.php','assets/nodemin.css','assets/nodemin.js','assets/recorder.js','index.php'];
+    const FILES = ['app/Asl.php','app/Auth.php','app/Manager.php','app/core.php','app/layout.php','app/login.php','app/settings.php','assets/nodemin.css','assets/nodemin.js','assets/recorder.js','assets/system-status.js','index.php','system-login-history.php','system-manager.php','system-status.php'];
     public string $documentRoot; public string $target; public string $state; public string $record; public string $backups;
     public function __construct(public string $package, string $prefix = '') {
         $prefix = rtrim(str_replace('\\','/',$prefix), '/');
@@ -43,7 +44,7 @@ final class Installer {
         self::regularPath($this->record);if(!is_file($this->record))return null;
         $record=json_decode(self::read($this->record),true,64,JSON_THROW_ON_ERROR);
         self::need(is_array($record)&&($record['schema']??null)===1&&($record['target']??'')===$this->target,'Unexpected NodeMin installation record.');
-        $keys=array_keys($record['files']??[]);sort($keys);self::need($keys===self::FILES,'Unexpected managed file list.');
+        $keys=array_keys($record['files']??[]);sort($keys);self::need($keys===self::FILES||$keys===self::LEGACY_FILES,'Unexpected managed file list.');
         foreach($record['files']as$hash)self::need(is_string($hash)&&preg_match('/^[a-f0-9]{64}$/D',$hash)===1,'Invalid installed checksum.');
         return $record;
     }
@@ -55,7 +56,7 @@ final class Installer {
         if(!$record&&is_dir($this->target))self::need(count(array_diff(scandir($this->target),['.','..']))===0,'Unmanaged NodeMin folder exists; it will not be overwritten.');
         $manifest=json_decode(self::read($this->package.'/MANIFEST.json'),true,64,JSON_THROW_ON_ERROR);$keys=array_keys($manifest);sort($keys);
         self::need($keys===self::FILES,'Unexpected package manifest.');
-        foreach(self::FILES as$name){$path=$this->package.'/web/'.$name;self::need(is_file($path)&&is_string($manifest[$name])&&hash_equals($manifest[$name],hash_file('sha256',$path)),'Package checksum failed: '.$name);}
+        foreach(self::FILES as$name){$path=$this->package.'/web/'.$name;self::need(is_file($path)&&is_string($manifest[$name])&&hash_equals($manifest[$name],hash_file('sha256',$path)),'Package checksum failed: '.$name);if($record&&!array_key_exists($name,$record['files']))self::need(!file_exists($this->target.'/'.$name),'Unmanaged new destination exists: '.$name);}
         return $record??[];
     }
     public function validateInstalled(array $record,bool $replace=false): void {
