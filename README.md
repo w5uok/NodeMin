@@ -32,10 +32,13 @@ are not included in NodeMin.
 - Optional links to separately installed applications without sharing their logins.
 - Optional System Manager pages sharing the NodeMin session, with root-managed
   access permissions and the installed PHP manager backend.
+- Announcement Manager in a NodeMin-authenticated workspace, reusing the installed
+  N5AD announcement interface and backend with request-token checks.
 - Isolated installer, private backups, update guards, and uninstaller.
 
 **Not implemented:** connect/disconnect commands, live receive audio, live IAX2
-transmission, recorded-message transmission, USB PTT, native Announcement Manager
+transmission through Web Radio, recorded-message transmission through Web Radio,
+USB PTT, automatic installation of optional application backends,
 and multi-network voice gateways. Those controls are
 disabled or absent. This is not a finished replacement for all station tools.
 
@@ -154,6 +157,35 @@ in the browser. No automatic server-side audio archive is created.
 
 Pi CPU, RAM, SD-card writes, and audio latency are not yet benchmarked. Bounds and
 caching reduce work; they are not a measured performance guarantee.
+
+## Announcement Manager with the NodeMin login
+
+Applications opens `/nodemin/announcement-manager.php` in a new tab. This uses
+your NodeMin session and the installed N5AD Announcement Manager in
+`/usr/local/share/announcement-manager/`; Supermon and Allmon3 browser sessions
+are not required for the NodeMin entry point. The original backend URLs retain
+their original authentication and are not modified by this integration.
+
+Root/sudo must authorize account names in the existing private
+`/etc/nodemin/config.json`, for example this additional top-level setting:
+
+```json
+"announcement_manager_users": ["YOUR_NODEMIN_USERNAME"]
+```
+
+Access is denied by default and is checked on every page, list and operation.
+The existing installer-managed announcement node list and file/cron validators
+remain in use. Playback, generation, uploads, deletion and scheduling require
+POST plus the current NodeMin request token. Unknown backend operations are
+refused. NodeMin logout and the 30-minute idle timeout also lock this workspace.
+
+The existing announcement backend and audio helpers must already be installed.
+The page uses Debian's local jQuery rather than downloading a CDN script; if it
+is missing, run `sudo apt install libjs-jquery`. NodeMin does not add audio sudo
+permissions, install voices or change schedules automatically. Source interface
+credit belongs to N5AD; the installed interface is reused, not bundled here.
+Tests verify the interface, lists, authorization and rejected unsafe requests;
+they do not transmit audio or alter station schedules.
 
 ## System Manager with the NodeMin login
 

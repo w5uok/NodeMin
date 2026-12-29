@@ -23,9 +23,10 @@ root. Browser audio is not pushed through long-running normal PHP page requests.
    desktop/phone layout and verify on a Debian development node next.
 2. **Node management:** verified connect/disconnect/favorites and a narrowly
    scoped control API, with permissions, CSRF checks, and audit records.
-3. **Native tools:** System Manager web pages now share the NodeMin login and
-   use the installed PHP manager helpers. Automatic backend installation,
-   Announcement Manager and Freeloader integration remain future work.
+3. **Native tools:** System Manager pages and the Announcement Manager workspace
+   now share the NodeMin login with separate root-managed permissions and reuse
+   their installed backends. Automatic backend installation and Freeloader
+   integration remain future work.
 4. **Web Radio:** browser microphone/speaker, live receive, IAX2 voice bridge,
    bounded audio buffers, one transmitter at a time, server-side PTT timeout,
    disconnect/unkey behavior, and recorded-message transmission. The alpha only

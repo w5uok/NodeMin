@@ -5,7 +5,8 @@ namespace NodeMin;
 if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
 final class Installer {
     const LEGACY_FILES = ['app/Asl.php','app/Auth.php','app/core.php','app/layout.php','app/login.php','app/settings.php','assets/nodemin.css','assets/nodemin.js','assets/recorder.js','index.php'];
-    const FILES = ['app/Asl.php','app/Auth.php','app/Manager.php','app/core.php','app/layout.php','app/login.php','app/settings.php','assets/nodemin.css','assets/nodemin.js','assets/recorder.js','assets/system-status.js','index.php','system-login-history.php','system-manager.php','system-status.php'];
+    const MANAGER_FILES = ['app/Asl.php','app/Auth.php','app/Manager.php','app/core.php','app/layout.php','app/login.php','app/settings.php','assets/nodemin.css','assets/nodemin.js','assets/recorder.js','assets/system-status.js','index.php','system-login-history.php','system-manager.php','system-status.php'];
+    const FILES = ['announcement-manager.php','app/Announcements.php','app/Asl.php','app/Auth.php','app/Manager.php','app/core.php','app/layout.php','app/login.php','app/settings.php','assets/nodemin.css','assets/nodemin.js','assets/recorder.js','assets/system-status.js','index.php','system-login-history.php','system-manager.php','system-status.php'];
     public string $documentRoot; public string $target; public string $state; public string $record; public string $backups;
     public function __construct(public string $package, string $prefix = '') {
         $prefix = rtrim(str_replace('\\','/',$prefix), '/');
@@ -44,7 +45,7 @@ final class Installer {
         self::regularPath($this->record);if(!is_file($this->record))return null;
         $record=json_decode(self::read($this->record),true,64,JSON_THROW_ON_ERROR);
         self::need(is_array($record)&&($record['schema']??null)===1&&($record['target']??'')===$this->target,'Unexpected NodeMin installation record.');
-        $keys=array_keys($record['files']??[]);sort($keys);self::need($keys===self::FILES||$keys===self::LEGACY_FILES,'Unexpected managed file list.');
+        $keys=array_keys($record['files']??[]);sort($keys);self::need($keys===self::FILES||$keys===self::LEGACY_FILES||$keys===self::MANAGER_FILES,'Unexpected managed file list.');
         foreach($record['files']as$hash)self::need(is_string($hash)&&preg_match('/^[a-f0-9]{64}$/D',$hash)===1,'Invalid installed checksum.');
         return $record;
     }

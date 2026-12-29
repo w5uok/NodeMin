@@ -1,0 +1,46 @@
+<?php
+// W5UOK edit 2026-12-29: Announcement Manager in a NodeMin-authenticated, separate-tab workspace.
+declare(strict_types=1);
+define('NODEMIN',true);
+require __DIR__.'/app/Announcements.php';
+nm_headers();
+$requested=$_GET['action']??'';$method=$_SERVER['REQUEST_METHOD']??'GET';
+try{$action=NmAnnouncements::action($requested,$method);}
+catch(InvalidArgumentException){http_response_code(404);exit('Unknown announcement operation.');}
+catch(LogicException $e){http_response_code(405);header('Allow: '.(is_string($requested)&&in_array($requested,NmAnnouncements::WRITERS,true)?'POST':'GET'));exit(nm_h($e->getMessage()));}
+try{
+    $settings=require __DIR__.'/app/settings.php';$auth=new NmAuth($settings['private_dir'],$settings['state_dir']);$auth->start();
+    if(!$auth->valid($action===''||$method==='POST')){
+        if($action!==''){http_response_code(403);nm_json(['error'=>'Sign in to NodeMin again.']);}
+        session_write_close();header('Location: index.php',true,303);exit;
+    }
+    $config=nm_config($settings['private_dir'].'/config.json');
+    if(!NmAnnouncements::allowed($config,$_SESSION['user'])){http_response_code(403);exit('Your NodeMin account is not authorized for Announcement Manager. Ask the administrator to update announcement_manager_users in /etc/nodemin/config.json.');}
+    if($method==='POST'&&!$auth->csrf($_SERVER['HTTP_X_NODEMIN_CSRF']??null)){http_response_code(403);exit('Request expired. Refresh Announcement Manager and try again.');}
+    $csrf=$_SESSION['csrf'];session_write_close();
+    if($action==='jquery'){$path=NmAnnouncements::jquery();if(!$path)throw new RuntimeException('Install Debian libjs-jquery first.');header('Content-Type: application/javascript; charset=utf-8');readfile($path);exit;}
+    if($action!==''){
+        $path=NmAnnouncements::DIRECTORY.'/'.$action.'.php';
+        if(!is_file($path))throw new RuntimeException('This announcement operation is not installed.');
+        // This constant is set only after the real NodeMin session, role and CSRF checks above.
+        // Existing direct backend URLs keep their original Supermon/Allmon3 authentication.
+        define('ANNOUNCEMENT_MGR_AUTH_CHECKED',true);
+        unset($config,$auth,$csrf);
+        require $path;exit;
+    }
+    if(!NmAnnouncements::jquery())throw new RuntimeException('Install Debian libjs-jquery first.');
+    $nonce=bin2hex(random_bytes(16));$panel=NmAnnouncements::panel($nonce);
+    header("Content-Security-Policy: default-src 'none'; script-src 'self' 'nonce-".$nonce."'; style-src 'self' 'unsafe-inline'; connect-src 'self'; media-src 'self' blob:; base-uri 'none'; frame-ancestors 'self'; form-action 'self'");
+}catch(Throwable $e){http_response_code(503);exit('Announcement Manager is unavailable. Check its installation and the NodeMin configuration.');}
+?>
+<!doctype html><html lang="en" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Announcement Manager / NodeMin</title><link rel="stylesheet" href="assets/nodemin.css?v=announcements-1"><script src="assets/nodemin.js?v=announcements-1" defer></script><script src="announcement-manager.php?action=jquery"></script>
+<script nonce="<?= nm_h($nonce) ?>">
+'use strict';
+jQuery.ajaxSetup({beforeSend:function(xhr,settings){const target=new URL(settings.url,location.href);if(target.origin===location.origin&&target.pathname==='/nodemin/announcement-manager.php')xhr.setRequestHeader('X-NodeMin-CSRF',<?= json_encode($csrf,JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT) ?>);}});
+jQuery(document).ajaxError(function(event,xhr){if(xhr.status===403){const note=document.getElementById('announcement-session-note');note.hidden=false;note.textContent='Your NodeMin session expired or access changed. Sign in to NodeMin, then refresh this page before trying again.';}});
+</script></head><body class="nm-manager nm-announcements"><div class="nm-manager-brand"><a href="index.php">NodeMin <span>STATION CONSOLE</span></a><strong>Announcement Manager</strong><button type="button" id="theme-toggle" aria-label="Switch light and dark theme">Switch theme</button></div><main>
+<header><h1>Announcement Manager</h1><p>Generate, upload, schedule and play station announcements using the installed announcement tools.</p><nav><a class="button" href="index.php?view=applications">Applications</a><a class="button" href="index.php">NodeMin overview</a></nav><p class="subtle">Playback can transmit on your selected radio node. Global playback can also reach its connected nodes. NodeMin login is required for every operation.</p></header>
+<div id="announcement-session-note" class="notice error" hidden></div>
+<?= $panel ?>
+<p class="subtle">Announcement Manager backend and interface by N5AD. NodeMin login and workspace integration by W5UOK.</p>
+</main></body></html>
