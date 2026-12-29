@@ -18,7 +18,7 @@
     "app/WireGuard.php": "c31040280b2b25024706f7c940b3fe420e839a53541c28d20c82f09eb68b3208",
     "app/WireGuardPanel.php": "0c47426aa70cbd5631829e25b63afbe3dc1e54ad747ca24bbb68e409043cec1a",
     "app/core.php": "64c0d1581c33e64ac098873cece2487f6009691716dcef2fc22efdec9fbb62c9",
-    "app/layout.php": "1b0d78a3f224daa4c7bb59e0c1fe26d8e4e594c51d3b52b9e91b2dba0da0cd35",
+    "app/layout.php": "5c19c606327822cdf0e167366e4b640e6c89a85834325830c149ce3f1f8b7ddf",
     "app/login.php": "312f88ab0e0283ce0dc7bf62a51b261231536b195eecf615650f844ef282746b",
     "app/settings.php": "3992c78ada2a7bfbb9d62f79460b7452b7142c4f44fae12c817d7e5f7bcba42b",
     "assets/node-control.js": "e4333f5e3547135d9ddae861b7cad33424e84b6ffb6258b67f593521e69a40f7",
