@@ -190,10 +190,23 @@ with model names limited to readable installed voices in `/var/lib/piper-tts/`.
 It avoids legacy handlers that pass unsupported `asl-tts -F` flags or discard the
 WAV after making a UL file. Only installed models appear in the dropdown.
 Generation accepts up to 2,000 UTF-8 bytes of text, runs one job at a time, and is
-limited to 60 seconds and 8 MiB output. Files are validated as WAV and saved to
-`/mp3/` without overwriting an existing filename. Generation only saves a file;
-it never calls Asterisk or transmits audio. The existing announcement installer
-can subsequently convert the saved WAV for playback when the operator requests it.
+limited to 60 seconds and 8 MiB output. SoX normalizes the result to mono 8 kHz,
+16-bit PCM WAV before saving to `/mp3/`, without overwriting an existing filename.
+Generation only saves a file; it never calls Asterisk or transmits audio.
+
+Local/Global Play validates the configured node and prepares WAV/MP3 inputs as
+mono 8 kHz mu-law audio before calling the installed playback helpers. Prepared
+files have dedicated `.nodemin-radio-*.ul` basenames so Asterisk cannot prefer an
+incompatible WAV beside them. Original recordings are preserved. Conversion is
+cached by content, bounded to 20 seconds/8 MiB, and serialized. Standard readable
+audio permissions (0644) allow the running Asterisk process to read prepared
+files even if it started before web-group membership was added. No Asterisk
+restart or additional sudo permissions are required. SoX (`sudo apt install sox`)
+is required for generation normalization and radio playback preparation.
+
+The Install Announcement function separately prepares library files for manual
+playback and scheduling using the existing backend. Global Play targets the
+selected local node and its linked nodes; it is not browser-speaker playback.
 
 Tests verify the interface, lists, authorization and rejected unsafe requests;
 they do not transmit audio or alter station schedules.

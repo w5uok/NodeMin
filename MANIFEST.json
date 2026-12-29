@@ -1,6 +1,6 @@
 {
-    "announcement-manager.php": "52d13ab452700cc4f402ca61dd52f72b1a1b4c9f4079ca050a29ee23951b8561",
-    "app/Announcements.php": "f7e135cc8b01c300c5eb1b2cfe0402d71c2e525c1db9cc3b01b356bbadd6a697",
+    "announcement-manager.php": "cbebf24356fd52555f543cf7796936309e46282622a5ab96bd9e4cdddedeae74",
+    "app/Announcements.php": "5f5291f5644a384db13180b4f0ef87df8717bfb7246acea9fe9dc1c84db1b326",
     "app/Asl.php": "2cadea4373b333a089060d919996ece8246c1c511f1ec6dbe65b15e9f333c095",
     "app/Auth.php": "2cfeb5a771dc321879bc1877bb6fef2fc0153f6d5ce514cc945db6356538f6d0",
     "app/Manager.php": "9947db399a18f3f674c0a5d6d7a64886dbf9d0953a4dc7c98c30a1440f095f92",
@@ -8,7 +8,7 @@
     "app/layout.php": "c863a364d20171fb15ded8b608f0d0d0c376d62201640dbdee76278a471deb4a",
     "app/login.php": "2066c8c277980ccd4c47917874f771440bb691beef0b9cb5a1c48ee91f013344",
     "app/settings.php": "3992c78ada2a7bfbb9d62f79460b7452b7142c4f44fae12c817d7e5f7bcba42b",
-    "assets/nodemin.css": "02c4cb9b6b56b156cf8513284a52f66830d4bf174b82c9be0c9a4673673afb10",
+    "assets/nodemin.css": "d734e294fb309f4ad50c34b63598f60fc406886e39ca0e42316eda691f7702d6",
     "assets/nodemin.js": "535a54d78d60493b91d9cf1cf5c6b9acd04521b0eaeac7059343823f479c9cf5",
     "assets/recorder.js": "e703644e9645bd4897826ccd7cf6359b361430d65482dfb8316476dff08f0e4f",
     "assets/system-status.js": "3688133ca5292f2f92b15e0fa0f374535fe7e79649f659d4101aeccd78d05924",
