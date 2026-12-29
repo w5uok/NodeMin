@@ -525,3 +525,20 @@ does not mean a node is still keyed. Highlights clear on the next idle report
 or an unavailable/stale report. Shared two-second snapshots stop in hidden
 tabs and use no new background service. Transmissions shorter than a sampling
 interval may be missed.
+
+### Display themes
+
+W5UOK edit 2026-12-29: Settings offers **Midnight**, **Dusk**, and **Daylight**.
+Dusk uses muted gray surfaces and teal accents to soften bright whites while
+keeping dark readable body text. The header theme button cycles through all
+presets plus Custom. The preference stays in this browser and follows NodeMin pages,
+including System Manager, Announcement Manager and the login screen. Existing
+Midnight and Daylight preferences are preserved. This is CSS and a small
+browser preference only; it adds no polling or server service.
+
+Open **Settings → Customize colors** for native color pickers covering the page,
+panels, fields, text, borders, sidebar and accent. Edits preview immediately;
+**Save custom theme** keeps a separate Custom theme in this browser.
+**Reset to Dusk** clears custom colors and restores Dusk. Unsaved edits are
+not kept after navigation. Only validated six-digit hexadecimal colors are
+applied. No color choices or credentials are sent to the server.

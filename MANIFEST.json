@@ -1,5 +1,5 @@
 {
-    "announcement-manager.php": "cbebf24356fd52555f543cf7796936309e46282622a5ab96bd9e4cdddedeae74",
+    "announcement-manager.php": "d33820f973b6ef297e5eeb9b0cf8c27330a03d9008ff7c3cdc97cb4cddad3182",
     "app/AccountService.php": "794d0575cd2bc80fd4dbac564f7fe9df378811ea2356dd33e7cab9d318fc0aa8",
     "app/Admin.php": "579e674c410db8458c73f6caa53e9f37bd9e1c405623ee218c2c85f2f13d30c5",
     "app/AdminPanel.php": "d4462ae57231d2d2419787d61c0173939d42ee0825062b3d5083bdffbf78e174",
@@ -18,19 +18,19 @@
     "app/WireGuard.php": "c31040280b2b25024706f7c940b3fe420e839a53541c28d20c82f09eb68b3208",
     "app/WireGuardPanel.php": "0c47426aa70cbd5631829e25b63afbe3dc1e54ad747ca24bbb68e409043cec1a",
     "app/core.php": "eaafa735d7c11c20f4e8d6f21484f788d541e48b57d2a475dea519eecea846f9",
-    "app/layout.php": "dfffe17cdd3bd775a72a90ef69f9639ead225984a035c349a22e85388e24d17b",
-    "app/login.php": "2066c8c277980ccd4c47917874f771440bb691beef0b9cb5a1c48ee91f013344",
+    "app/layout.php": "b4877095e9a4ce03476a16cf34b2ab34f957db6c1ece2ad62d0b0cdaeb4c6f6c",
+    "app/login.php": "a77bf64b48f52611fc6b7cb80a1999adae8d35424cd620f2b43e3960ca2d6893",
     "app/settings.php": "3992c78ada2a7bfbb9d62f79460b7452b7142c4f44fae12c817d7e5f7bcba42b",
     "assets/node-control.js": "e4333f5e3547135d9ddae861b7cad33424e84b6ffb6258b67f593521e69a40f7",
-    "assets/nodemin.css": "7f0433fd8abf1659145e0a1db30710385b02c247bafae5f9e9b37bccda99deec",
-    "assets/nodemin.js": "7089fe46af18cbdcd1efc7e3b69d9dcad8088479aa9442e930ca858e03e772e8",
+    "assets/nodemin.css": "5b630c36c7bc5dd82db60dba73989961359c822f9354f02196187aa33c9559cf",
+    "assets/nodemin.js": "e031c1e92553f65f1f0d1e2c01f93b7a6b561aacd4335fcdc24c71593b42b073",
     "assets/overview.js": "7a4f959569c529876cf69f236221e723da7029ff87914676792de79df269ae80",
     "assets/recorder.js": "e703644e9645bd4897826ccd7cf6359b361430d65482dfb8316476dff08f0e4f",
     "assets/system-status.js": "3688133ca5292f2f92b15e0fa0f374535fe7e79649f659d4101aeccd78d05924",
     "assets/wireguard.js": "cade8baf15541bb96ea0b8be67a2c06da0662c45a67507ff706f81d133ce5ce1",
     "index.php": "416f64dc29b1f1e3f459aad6faef139d7d73828a7afd5b40914a439f63a56977",
     "node-control.php": "e65bccd4b732349375155d092a1af762f268ced003af5093894df8fc96fa5bad",
-    "system-login-history.php": "81ca38458ccf10f1169f83a3c962df7d8dc8b2fab1c007af763e67271da65dca",
-    "system-manager.php": "1b53243314b3420210aaa5623ff20036d936baf858e032540e7c0783b0e2038e",
-    "system-status.php": "d5d00b74008d2df5854dc0ccaa4259f7b5c1b6f13c9a8874cfc0b52bdef78b84"
+    "system-login-history.php": "c5af5c7cae0fced3535f6df05efebddef97a8b61b66ea9f77f3af3b5221ebefc",
+    "system-manager.php": "ea4328fcba84331732b0ce3739fd57deec2b43f5b2076171e581388803493999",
+    "system-status.php": "0ecc6408aa04af476fff48096ddcb37de480c8d32a53cfe3be233d5b3560be52"
 }

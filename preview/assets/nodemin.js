@@ -15,10 +15,26 @@
   const byId=id=>document.getElementById(id),preview=document.body.dataset.preview==='true';
   function set(id,value){const el=byId(id);if(el)el.textContent=value;}
   function message(value){const el=byId('dashboard-message');if(el){el.textContent=value;el.hidden=!value;}}
-  function theme(value){if(!['light','dark'].includes(value))value='dark';document.documentElement.dataset.theme=value;try{localStorage.setItem('nodemin.theme',value);}catch(_){}}
+  // W5UOK edit 2026-12-29: retain saved themes and add the softer Dusk palette.
+  const themes=['dark','dusk','light','custom'],themeNames={dark:'Midnight',dusk:'Dusk',light:'Daylight',custom:'Custom'};
+  const duskColors={page:'#bdc7c3',surface:'#d6ddd8','surface-raised':'#c8d1cb',text:'#253b3d',muted:'#4a6160',line:'#a1b1a9',sidebar:'#405455',teal:'#356f67'},colorKeys=Object.keys(duskColors);
+  function colors(value){if(!value||typeof value!=='object'||Array.isArray(value))return null;const result={};for(const key of colorKeys){if(typeof value[key]!=='string'||!/^#[a-f0-9]{6}$/i.test(value[key]))return null;result[key]=value[key].toLowerCase();}return result;}
+  let customColors={...duskColors};try{const saved=localStorage.getItem('nodemin.customTheme');if(saved&&saved.length<2048)customColors=colors(JSON.parse(saved))||customColors;}catch(_){}
+  const rgb=hex=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16)),luma=hex=>rgb(hex).map(v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4;}).reduce((s,v,i)=>s+v*[.2126,.7152,.0722][i],0);
+  function ink(hex){const l=luma(hex);return (l+.05)/(.012+.05)>(.91+.05)/(l+.05)?'#182c2d':'#f1f5f1';}
+  function blend(a,b,weight){const x=rgb(a),y=rgb(b);return '#'+x.map((v,i)=>Math.round(v*(1-weight)+y[i]*weight).toString(16).padStart(2,'0')).join('');}
+  function theme(value,persist=true,palette=customColors){if(!themes.includes(value))value='dark';const style=document.documentElement.style;if(style){for(const key of [...colorKeys,'faint','teal-soft','nav-active','side-text','side-muted','on-accent'])style.removeProperty('--'+key);style.removeProperty('color-scheme');if(value==='custom'){const p=colors(palette)||duskColors;for(const key of colorKeys)style.setProperty('--'+key,p[key]);for(const [key,color]of Object.entries({faint:p.muted,'teal-soft':blend(p.surface,p.teal,.18),'nav-active':blend(p.sidebar,p.teal,.25),'side-text':ink(p.sidebar),'side-muted':ink(p.sidebar),'on-accent':ink(p.teal)}))style.setProperty('--'+key,color);style.setProperty('color-scheme',luma(p.page)<.18?'dark':'light');}}document.documentElement.dataset.theme=value;document.querySelectorAll('[data-set-theme]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.setTheme===value)));const toggle=byId('theme-toggle');if(toggle){const next=themes[(themes.indexOf(value)+1)%themes.length];toggle.setAttribute('aria-label','Current theme: '+themeNames[value]+'. Switch to '+themeNames[next]);toggle.title='Switch to '+themeNames[next];}if(persist)try{localStorage.setItem('nodemin.theme',value);}catch(_){}}
   try{theme(localStorage.getItem('nodemin.theme')||'dark');}catch(_){theme('dark');}
-  byId('theme-toggle')?.addEventListener('click',()=>theme(document.documentElement.dataset.theme==='dark'?'light':'dark'));
+  byId('theme-toggle')?.addEventListener('click',()=>theme(themes[(themes.indexOf(document.documentElement.dataset.theme)+1)%themes.length]));
   document.querySelectorAll('[data-set-theme]').forEach(button=>button.addEventListener('click',()=>theme(button.dataset.setTheme)));
+  // W5UOK edit 2026-12-29: native color pickers preview locally; only Save persists custom colors.
+  const colorInputs=[...document.querySelectorAll('[data-theme-color]')];
+  function fillColors(p){for(const input of colorInputs)input.value=p[input.dataset.themeColor];}
+  function draftColors(){return colors(Object.fromEntries(colorInputs.map(input=>[input.dataset.themeColor,input.value])));}
+  fillColors(customColors);
+  for(const input of colorInputs)input.addEventListener('input',()=>{const p=draftColors();if(p){theme('custom',false,p);set('theme-message','Previewing custom colors. Select Save custom theme to keep them.');}});
+  byId('theme-save')?.addEventListener('click',()=>{const p=draftColors();if(!p)return;customColors=p;theme('custom',false,p);try{localStorage.setItem('nodemin.customTheme',JSON.stringify(p));localStorage.setItem('nodemin.theme','custom');set('theme-message','Custom theme saved in this browser.');}catch(_){set('theme-message','Colors are previewed, but this browser is blocking saved preferences.');}});
+  byId('theme-reset')?.addEventListener('click',()=>{customColors={...duskColors};fillColors(customColors);theme('dusk');try{localStorage.removeItem('nodemin.customTheme');set('theme-message','Custom colors reset. Dusk is selected.');}catch(_){set('theme-message','Dusk is selected. This browser is blocking saved preferences.');}});
   const live=byId('live-toggle'),node=document.body.dataset.node||'';let timer=null,request=null,generation=0,failures=0,locked=false;
   function badge(label,kind='neutral'){const el=byId('feed-badge');if(el){el.textContent=label;el.className='badge '+kind;}}
   function cell(tr,value){const el=document.createElement('td');el.textContent=value;tr.append(el);return el;}

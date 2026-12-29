@@ -1,8 +1,8 @@
 <!doctype html><html lang="en" data-theme="dark"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#101c26"><title>Settings / NodeMin</title>
-<link rel="stylesheet" href="assets/nodemin.css?v=radio-activity-1">
-<script src="assets/nodemin.js?v=radio-activity-1" defer></script>
+<link rel="stylesheet" href="assets/nodemin.css?v=dusk-1">
+<script src="assets/nodemin.js?v=dusk-1" defer></script>
 </head><body data-preview="true" data-node="1999" data-view="settings">
 <a class="skip-link" href="#content">Skip to content</a>
 <aside class="sidebar" aria-label="Primary navigation">
@@ -20,13 +20,15 @@
 </aside>
 <div class="workspace">
   <header class="topbar"><div><span class="eyebrow">STATION WORKSPACE</span><p>The station workspace</p></div>
-    <div class="topbar-actions"><span class="session-label"><span class="dot"></span>Layout preview</span><button type="button" id="theme-toggle" class="icon-button" aria-label="Switch light and dark theme"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="10" cy="18" r="2"/></svg></button></div>
+    <div class="topbar-actions"><span class="session-label"><span class="dot"></span>Layout preview</span><button type="button" id="theme-toggle" class="icon-button" aria-label="Cycle Midnight, Dusk and Daylight themes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="10" cy="18" r="2"/></svg></button></div>
   </header>
   <main id="content">
     <div class="preview-notice" role="status"><strong>DESIGN PREVIEW</strong> Sample station and link data. This file is not connected to a node.</div>    <div class="page-heading"><div><p class="eyebrow">NODEMIN / SETTINGS</p><h1>Settings</h1><p class="muted">Display preferences and the configuration behind this dashboard.</p></div>
     </div>
 
-          <div class="radio-grid"><section class="panel"><p class="eyebrow">INTERFACE</p><h2>Make yourself at home.</h2><p class="muted">Choose a display theme. This preference is saved only in this browser.</p><div class="button-row"><button class="button" data-set-theme="dark">Midnight</button><button class="button" data-set-theme="light">Daylight</button></div><dl class="system-list"><div><dt>Version</dt><dd>0.1.0 foundation</dd></div><div><dt>Authentication</dt><dd>Independent NodeMin login</dd></div><div><dt>System refresh</dt><dd>Manual</dd></div><div><dt>Node status feed</dt><dd>Automatic while visible</dd></div></dl></section>
+          <div class="radio-grid"><section class="panel"><p class="eyebrow">INTERFACE</p><h2>Make yourself at home.</h2><p class="muted">Choose a display theme. This preference is saved only in this browser.</p><div class="button-row"><button class="button" data-set-theme="dark">Midnight</button><button class="button" data-set-theme="dusk">Dusk</button><button class="button" data-set-theme="light">Daylight</button><button class="button" data-set-theme="custom">Custom</button></div><dl class="system-list"><div><dt>Version</dt><dd>0.1.0 foundation</dd></div><div><dt>Authentication</dt><dd>Independent NodeMin login</dd></div><div><dt>System refresh</dt><dd>Manual</dd></div><div><dt>Node status feed</dt><dd>Automatic while visible</dd></div></dl><!-- W5UOK edit 2026-12-29: native color chart controls, saved only in this browser. -->
+<details class="theme-editor" id="theme-editor"><summary>Customize colors</summary><p class="caption">Click a color swatch to open the color chart. Changes preview immediately; save to keep them.</p><div class="theme-colors">
+<label>Page background<input type="color" data-theme-color="page" value="#bdc7c3" aria-label="Page background color"></label><label>Panels<input type="color" data-theme-color="surface" value="#d6ddd8" aria-label="Panels color"></label><label>Buttons and fields<input type="color" data-theme-color="surface-raised" value="#c8d1cb" aria-label="Buttons and fields color"></label><label>Main text<input type="color" data-theme-color="text" value="#253b3d" aria-label="Main text color"></label><label>Secondary text<input type="color" data-theme-color="muted" value="#4a6160" aria-label="Secondary text color"></label><label>Borders<input type="color" data-theme-color="line" value="#a1b1a9" aria-label="Borders color"></label><label>Sidebar<input type="color" data-theme-color="sidebar" value="#405455" aria-label="Sidebar color"></label><label>Accent<input type="color" data-theme-color="teal" value="#356f67" aria-label="Accent color"></label></div><div class="button-row"><button type="button" class="button primary" id="theme-save">Save custom theme</button><button type="button" class="button secondary" id="theme-reset">Reset to Dusk</button></div><p class="caption" role="status" id="theme-message">Your custom theme stays in this browser. Preset themes remain available.</p></details></section>
 </div><section class="panel"><h2>Configuration</h2><p>Station, ASL3 connection and user settings are available to a NodeMin administrator.</p></section>        <div id="dashboard-message" class="notice" role="status" hidden></div>
     <footer class="page-footer"><span>NodeMin / Your radio. Your nodes. One dashboard.</span><span>W5UOK <span class="footer-dot">/</span> 0.1.0 foundation</span></footer>
   </main>
