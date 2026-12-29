@@ -3,6 +3,8 @@
 if(!defined('NODEMIN')){http_response_code(404);exit;}
 if(!empty($model['admin_notice'])): ?><p class="notice" role="status"><?= nm_h($model['admin_notice']) ?></p><?php endif;
 if(empty($model['admin'])): ?><section class="panel"><h2>Configuration</h2><p>Station, ASL3 connection and user settings are available to a NodeMin administrator.</p></section><?php return;endif;
+if(($model['settings_module']??'')==='wireguard'){require __DIR__.'/WireGuardPanel.php';return;}
+?><section class="panel compact"><h2>WireGuard / 44Net Connect</h2><p>View tunnel information and manage 44Net setup. Viewing a private key requires your current NodeMin password each time.</p><a class="button" href="index.php?view=settings&amp;module=wireguard">Open WireGuard / 44Net</a></section><?php
 $formStart=static function(string $operation)use($model):void{?><form method="post" action="index.php?view=settings" class="admin-form"><input type="hidden" name="action" value="admin"><input type="hidden" name="operation" value="<?= nm_h($operation) ?>"><input type="hidden" name="csrf" value="<?= nm_h($model['csrf']) ?>"><?php };
 $reauth=static function():void{?><label>Your current NodeMin password<input type="password" name="current_password" autocomplete="current-password" required maxlength="72"></label><?php };
 $select=static function(bool $deleting=false)use($model):void{?><label>User<select name="target" required><?php foreach($model['admin_users']as$name):if($deleting&&$name===$model['user'])continue;?><option value="<?= nm_h($name) ?>"><?= nm_h($name) ?></option><?php endforeach;?></select></label><?php };

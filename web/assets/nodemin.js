@@ -2,13 +2,14 @@
 // W5UOK edit 2026-12-29: standalone ASL3 snapshots; no Supermon requests.
 (() => {
   const text=value=>typeof value==='string'||typeof value==='number'?String(value).replace(/[\u0000-\u001f]/g,' ').slice(0,240):'';
+  function received(row){if(row.active===true)return 'Receiving';if(row.last_key_seconds===-1)return 'Never';const s=row.last_key_seconds;if(typeof s!=='number'||!Number.isFinite(s)||s<0)return 'Unknown';const n=Math.floor(s);return [Math.floor(n/3600),Math.floor(n%3600/60),n%60].map(v=>String(v).padStart(2,'0')).join(':')+' ago';}
   function normalize(raw,node){
     if(typeof raw!=='string'||raw.length>262144||!/^[0-9]{3,10}$/.test(node))throw Error('Invalid report');
     const d=JSON.parse(raw);if(!d||d.node!==node||!Array.isArray(d.links)||!d.sampled_utc)throw Error('Unknown report format');
     return {rx:typeof d.rx==='boolean'?d.rx:null,tx:typeof d.tx==='boolean'?d.tx:null,capped:d.capped||d.links.length>50,sampled:d.sampled_utc,age:typeof d.age_seconds==="number"?d.age_seconds:0,
-      rows:d.links.slice(0,50).map(row=>({number:text(row.number),name:text(row.name),active:typeof row.active==='boolean'?row.active:null,direction:text(row.direction),elapsed:text(row.elapsed),mode:text(row.mode)}))};
+      rows:d.links.slice(0,50).map(row=>({number:text(row.number),name:text(row.name),active:typeof row.active==='boolean'?row.active:null,received:received(row),link:text(row.link_state)||'Unknown',direction:text(row.direction),elapsed:text(row.elapsed),mode:text(row.mode)||'Unknown'})),network:Array.isArray(d.linked_nodes)?d.linked_nodes.slice(0,200).map(row=>({number:text(row.number),name:text(row.name),mode:text(row.mode)})):[]};
   }
-  const model=Object.freeze({text,normalize});if(typeof module!=='undefined'&&module.exports)module.exports=model;if(typeof document==='undefined')return;
+  const model=Object.freeze({text,normalize,received});if(typeof module!=='undefined'&&module.exports)module.exports=model;if(typeof document==='undefined')return;
   const byId=id=>document.getElementById(id),preview=document.body.dataset.preview==='true';
   function set(id,value){const el=byId(id);if(el)el.textContent=value;}
   function message(value){const el=byId('dashboard-message');if(el){el.textContent=value;el.hidden=!value;}}
@@ -16,33 +17,42 @@
   try{theme(localStorage.getItem('nodemin.theme')||'dark');}catch(_){theme('dark');}
   byId('theme-toggle')?.addEventListener('click',()=>theme(document.documentElement.dataset.theme==='dark'?'light':'dark'));
   document.querySelectorAll('[data-set-theme]').forEach(button=>button.addEventListener('click',()=>theme(button.dataset.setTheme)));
-  const live=byId('live-toggle'),node=document.body.dataset.node||'';let started=false,timer=null,request=null,generation=0;
+  const live=byId('live-toggle'),node=document.body.dataset.node||'';let timer=null,request=null,generation=0,failures=0,locked=false;
   function badge(label,kind='neutral'){const el=byId('feed-badge');if(el){el.textContent=label;el.className='badge '+kind;}}
-  function disconnect(reason='Node status paused.',kind='neutral'){
-    generation++;started=false;if(timer!==null)clearTimeout(timer);timer=null;if(request)request.abort();request=null;
-    if(live)live.textContent='Start node status';badge(kind==='stale'?'Status unavailable':'Status paused',kind);set('rx-state','Unknown');set('tx-state','Unknown');set('link-count','\u2014');set('node-state','Current node state is unknown');set('feed-detail',reason);
-    const body=byId('node-links');if(body){body.replaceChildren();const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=5;td.className='empty-state';td.textContent=reason;tr.append(td);body.append(tr);}
+  function cell(tr,value){const el=document.createElement('td');el.textContent=value;tr.append(el);return el;}
+  function unavailable(reason){
+    set('rx-state','Unknown');set('tx-state','Unknown');set('link-count','\u2014');set('node-state','Current node state is unknown');set('node-local-status','Unknown');set('feed-detail',reason);
+    const body=byId('node-links');if(body){body.replaceChildren();const tr=document.createElement('tr');cell(tr,reason).colSpan=7;body.append(tr);}
+    const network=byId('node-network-list');if(network)network.textContent='Current network information unavailable.';
   }
   function render(d){
     const body=byId('node-links');if(!body)return;body.replaceChildren();
-    for(const row of d.rows){const tr=document.createElement('tr'),station=document.createElement('td'),num=document.createElement('strong'),name=document.createElement('small');num.textContent=row.number;name.textContent=row.name;station.append(num,name);tr.append(station);
-      const activity=document.createElement('td'),status=document.createElement('span');status.className='table-state'+(row.active?' active':'');status.textContent=row.active===null?'Unknown':row.active?'Active':'Idle';activity.append(status);tr.append(activity);
-      for(const value of [row.direction,row.elapsed,row.mode]){const cell=document.createElement('td');cell.textContent=value||'\u2014';tr.append(cell);}body.append(tr);}
-    if(!d.rows.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=5;td.className='empty-state';td.textContent='ASL3 reports no connected links.';tr.append(td);body.append(tr);}
-    set('rx-state',d.rx===null?'Unknown':d.rx?'COS detected':'Idle');set('tx-state',d.tx===null?'Unknown':d.tx?'Keyed':'Idle');set('link-count',String(d.rows.length)+(d.capped?'+':''));set('node-state',d.rx===null&&d.tx===null?'Radio flags unavailable':d.tx?'Radio PTT is keyed':d.rx?'Receive signal detected':'Node idle');
-    badge('ASL3 snapshot','available');set('feed-detail','Sampled '+new Date(d.sampled).toLocaleTimeString()+'. Refresh every 5 seconds while enabled.');
+    for(const row of d.rows){const tr=document.createElement('tr');if(row.active)tr.className='link-receiving';const number=cell(tr,'');if(/^[0-9]{3,10}$/.test(row.number)){const a=document.createElement('a');a.href='https://www.allstarlink.org/stats/'+row.number;a.target='_blank';a.rel='noopener noreferrer';a.textContent=row.number;number.append(a);}else number.textContent=row.number;
+      cell(tr,row.name||'Unknown station');cell(tr,row.received);cell(tr,row.link);cell(tr,({Inbound:'IN',Outbound:'OUT'})[row.direction]||row.direction||'Unknown');cell(tr,row.elapsed||'Unknown');cell(tr,row.mode);body.append(tr);}
+    if(!d.rows.length){const tr=document.createElement('tr');cell(tr,'No connected links.').colSpan=7;body.append(tr);}
+    const state=d.rx===null&&d.tx===null?'Unknown':d.tx===true?'Transmitting':d.rx===true?'Receiving':d.rx===false&&d.tx===false?'Idle':'Unknown';
+    set('node-local-status',state);set('rx-state',d.rx===null?'Unknown':d.rx?'COS detected':'Idle');set('tx-state',d.tx===null?'Unknown':d.tx?'Keyed':'Idle');set('link-count',String(d.rows.length)+(d.capped?'+':''));set('node-state',state==='Unknown'?'Radio flags unavailable':state==='Idle'?'Node idle':state);
+    const network=byId('node-network-list');if(network){network.replaceChildren();for(const row of d.network){const p=document.createElement('p');p.textContent=[row.number,row.name,row.mode].filter(Boolean).join(' / ');network.append(p);}if(!d.network.length)network.textContent='No network nodes reported by ASL3.';}
+    badge('Live status','available');set('feed-detail','Updated '+new Date(d.sampled).toLocaleTimeString()+'. Automatic refresh every 5 seconds.');
   }
+  function stop(){generation++;if(timer!==null)clearTimeout(timer);timer=null;if(request)request.abort();request=null;}
   async function poll(){
-    const id=generation;if(!started||document.hidden)return;request=new AbortController();const controller=request,timeout=setTimeout(()=>controller.abort(),8000);
-    try{const response=await fetch('index.php?api=node&node='+encodeURIComponent(node),{credentials:'same-origin',cache:'no-store',signal:controller.signal});const raw=await response.text();if(id!==generation)return;if(!response.ok){let reason='Node status is unavailable.';try{reason=model.text(JSON.parse(raw).error)||reason;}catch(_){}throw Error(reason);}const d=model.normalize(raw,node);if(d.age>20||!Number.isFinite(Date.parse(d.sampled)))throw Error('Node status is stale.');render(d);}
-    catch(error){if(id===generation)disconnect(model.text(error.message)||'Node status unavailable.','stale');}
-    finally{clearTimeout(timeout);if(id===generation){request=null;if(started)timer=setTimeout(poll,5000);}}
+    if(preview||!node||document.hidden||locked)return;const id=generation;request=new AbortController();const controller=request,timeout=setTimeout(()=>controller.abort(),8000);let delay=5000;
+    try{const response=await fetch('index.php?api=node&node='+encodeURIComponent(node),{credentials:'same-origin',cache:'no-store',signal:controller.signal});const raw=await response.text();if(id!==generation)return;if(!response.ok){if(response.status===403)locked=true;let reason='Node status is unavailable.';try{reason=model.text(JSON.parse(raw).error)||reason;}catch(_){}throw Error(reason);}const d=model.normalize(raw,node);if(d.age>20||!Number.isFinite(Date.parse(d.sampled)))throw Error('Node status is stale.');failures=0;render(d);}
+    catch(error){if(id===generation){failures++;delay=Math.min(30000,5000*2**Math.min(failures-1,3));badge(locked?'Sign in required':'Reconnecting','stale');unavailable((model.text(error.message)||'Node status unavailable.')+(locked?' Sign in to resume.':' Retrying automatically.'));}}
+    finally{clearTimeout(timeout);if(id===generation){request=null;if(!locked&&!document.hidden)timer=setTimeout(poll,delay);}}
   }
-  live?.addEventListener('click',()=>{if(preview||!node)return;if(started){disconnect();return;}started=true;generation++;live.textContent='Pause node status';badge('Connecting');set('node-state','Reading ASL3 status...');poll();});
-  document.addEventListener('visibilitychange',()=>{if(document.hidden&&started)disconnect('Paused while this tab is hidden. Start node status when you return.');});window.addEventListener('pagehide',()=>{if(started)disconnect();});
+  function start(){if(preview||!node||!live||document.hidden||locked)return;stop();unavailable('Reading current ASL3 status...');badge('Connecting');set('node-state','Reading ASL3 status...');poll();}
+  live?.addEventListener('click',start);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden){stop();badge('Tab inactive');set('feed-detail','Automatic updates resume when you return to this tab.');}else start();});
+  window.addEventListener('pagehide',stop);window.addEventListener('pageshow',event=>{if(event.persisted)start();});
+  byId('node-links-bubble')?.addEventListener('click',()=>document.querySelector('[data-node-action="bubble"]')?.click());
+  byId('node-lsnodes')?.addEventListener('click',()=>{const details=byId('node-network-panel');if(details)details.open=true;});
+
   byId('refresh-health')?.addEventListener('click',async()=>{
     if(preview)return;const button=byId('refresh-health');button.disabled=true;const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),8000);
     try{const response=await fetch('index.php?api=health',{credentials:'same-origin',cache:'no-store',signal:controller.signal});if(!response.ok)throw Error('Unavailable');const h=await response.json();set('health-host',model.text(h.hostname));const s=h.uptime_seconds;set('health-uptime',typeof s==='number'?`${Math.floor(s/86400)}d ${Math.floor(s%86400/3600)}h ${Math.floor(s%3600/60)}m`:'Unavailable');set('health-memory',typeof h.memory_percent==='number'?h.memory_percent+'%':'Unavailable');set('health-temp',typeof h.temperature_f==='number'?h.temperature_f+'\u00B0F':'Unavailable');set('health-sampled','Updated '+new Date(h.sampled_utc).toLocaleTimeString()+'. Manual refresh.');message('');}
     catch(_){message('System snapshot unavailable. Check your NodeMin login and try again.');}finally{clearTimeout(timeout);button.disabled=false;}
   });
+  start();
 })();

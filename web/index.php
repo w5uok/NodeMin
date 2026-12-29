@@ -11,10 +11,10 @@ try {
     if($method==='POST'){
         if(!$auth->csrf($_POST['csrf']??null)){http_response_code(403);exit('Request expired. Reload NodeMin and try again.');}
         // W5UOK edit 2026-12-29: every settings mutation requires current administrator credentials.
-        if(($_POST['action']??'')==='admin'&&$api===''){
+        if(in_array($_POST['action']??'',['admin','wireguard'],true)&&$api===''){
             if(!$auth->valid()||!nm_admin_allowed(nm_config($settings['private_dir'].'/config.json'),(string)($_SESSION['user']??''))){http_response_code(403);exit('Administrator access required.');}
-            try{$result=nm_admin_update($auth,nm_config($settings['private_dir'].'/config.json'),$_POST);if(!empty($result['signed_out'])){$auth->logout();header('Location: index.php',true,303);exit;}$_SESSION['admin_notice']=$result['message'];}
-            catch(Throwable $e){$_SESSION['admin_notice']=$e instanceof RuntimeException?$e->getMessage():'Administration update failed.';}
+            try{if(($_POST['action']??'')==='wireguard'&&(!is_string($_POST['operation']??null)||!str_starts_with($_POST['operation'],'wireguard-')))throw new RuntimeException('Unknown WireGuard operation.');$result=nm_admin_update($auth,nm_config($settings['private_dir'].'/config.json'),$_POST);if(($_POST['action']??'')==='wireguard'){session_write_close();nm_json($result);}if(!empty($result['signed_out'])){$auth->logout();header('Location: index.php',true,303);exit;}$_SESSION['admin_notice']=$result['message'];}
+            catch(Throwable $e){if(($_POST['action']??'')==='wireguard'){session_write_close();http_response_code(503);nm_json(['error'=>$e instanceof RuntimeException?$e->getMessage():'WireGuard request failed.']);}$_SESSION['admin_notice']=$e instanceof RuntimeException?$e->getMessage():'Administration update failed.';}
             session_write_close();header('Location: index.php?view=settings',true,303);exit;
         }
         if(($_POST['action']??'')==='logout'){if(!empty($_SESSION['nm_manager_audited'])&&$auth->valid()){try{require_once __DIR__.'/app/Manager.php';NmManager::report('audit',['action'=>'append','event'=>'firewall_logout','ip'=>(string)($_SERVER['REMOTE_ADDR']??''),'browser'=>'NodeMin user '.($_SESSION['user']??'')]);}catch(Throwable){error_log('NodeMin manager logout audit unavailable.');}}$auth->logout();header('Location: index.php',true,303);exit;}
@@ -36,6 +36,7 @@ try {
     if($api==='health')nm_json(nm_health());
     $config=nm_config($settings['private_dir'].'/config.json');$nodes=nm_nodes($config);$selected=nm_select_node($nodes,$_GET['node']??null);
     foreach(['station_name','callsign','location']as$key)if(is_string($config['station'][$key]??null))$settings[$key]=$config['station'][$key];
+    if($api==='wireguard'){if(!nm_admin_allowed($config,$user)){http_response_code(403);nm_json(['error'=>'Administrator access required.']);}nm_json(nm_admin_update($auth,$config,['operation'=>'wireguard-status']));}
     if($api==='node'){
         if(!$selected){http_response_code(409);nm_json(['error'=>'No ASL3 node is configured in NodeMin.']);}
         nm_json(nm_asl_snapshot($config,$selected['number'],$settings['state_dir']));
@@ -45,6 +46,7 @@ try {
     $model=['settings'=>$settings,'nodes'=>$nodes,'selected'=>$selected,'health'=>nm_health(),'applications'=>nm_applications(),'preview'=>false,'user'=>$user,'csrf'=>$csrf];
     $model['admin']=nm_admin_allowed($config,$user);$model['admin_notice']=$adminNotice;if($model['admin'])$model['admin_users']=array_keys($auth->users);
     $model['node_operator']=NmNodeControlService::allowed($config,$user);$model['node_controls_enabled']=isset($_SESSION['nm_control_token'])&&($_SESSION['nm_control_expires']??0)>time();
+    $model['settings_module']=($_GET['module']??'')==='wireguard'?'wireguard':'';
     nm_render($model,$view);
 }catch(Throwable $error){
     http_response_code(503);

@@ -37,16 +37,30 @@ final class NmAsl {
         $this->action(['Action'=>'Login','Username'=>$user,'Secret'=>$secret,'Events'=>'off']);
         $x=$this->action(['Action'=>'RptStatus','Command'=>'XStat','Node'=>$node]);
         $stats=$this->action(['Action'=>'RptStatus','Command'=>'NodeStat','Node'=>$node]);
-        return self::normalize($node,$x,$stats);
+        // W5UOK edit 2026-12-29: SawStat supplies real per-link receive history.
+        try{$saw=$this->action(['Action'=>'RptStatus','Command'=>'SawStat','Node'=>$node]);}catch(RuntimeException){$saw=[];}
+        return self::directory(self::normalize($node,$x,$stats,$saw),$this->config);
     }
-    public static function normalize(string $node,array $x,array $stats): array {
+    public static function normalize(string $node,array $x,array $stats,array $saw=[]): array {
         if(($x['node'][0]??'')!==$node)throw new RuntimeException('ASL3 returned another node.');
         $boolean=static fn($v)=>$v==='YES'?true:($v==='NO'?false:null);
+        $modes=[];foreach(array_slice($x['linkednodes']??[],0,1)as$list)foreach(array_slice(explode(',',$list),0,200)as$item)if(preg_match('/^([TRCL])([0-9]{3,10})$/D',trim($item),$m))$modes[$m[2]]=['T'=>'Transceive','R'=>'Monitor','L'=>'Local Monitor','C'=>'Connecting'][$m[1]];
+        // Only a verified SawStat row can establish Never or a last-received time.
+        $receive=[];if(($saw['node'][0]??'')===$node)foreach(array_slice($saw['conn']??[],0,100)as$line)if(preg_match('/^([0-9]{3,10})\s+([01])\s+(-?\d+)\s+(-?\d+)\s*$/D',trim($line),$m))$receive[$m[1]]=['active'=>$m[2]==='1','last_key_seconds'=>(int)$m[3]];
         $rows=[];$raw=$x['conn']??[];
-        foreach(array_slice($raw,0,100)as$conn){$parts=preg_split('/\s+/',trim($conn));if(count($parts)<6)throw new RuntimeException('ASL3 link format is not recognized.');
+        foreach(array_slice($raw,0,100)as$conn){$parts=preg_split('/\s+/',trim($conn));if(count($parts)===5&&in_array($parts[2],['IN','OUT'],true))array_splice($parts,1,0,['']);if(count($parts)<6)throw new RuntimeException('ASL3 link format is not recognized.');
             [$number,$unusedPeer,$unusedReconnects,$direction,$elapsed,$state]=$parts;
-            $rows[]=['number'=>nm_limit($number,24),'name'=>'ASL3 link','active'=>null,'direction'=>$direction==='OUT'?'Outbound':($direction==='IN'?'Inbound':'Unknown'),'elapsed'=>nm_limit($elapsed,24),'mode'=>$state==='ESTABLISHED'?'Connected':nm_limit($state,24)];
+            $rx=$receive[$number]??[];
+            $rows[]=['number'=>nm_limit($number,24),'name'=>'Unknown station','active'=>$rx['active']??null,'last_key_seconds'=>$rx['last_key_seconds']??null,'direction'=>$direction==='OUT'?'Outbound':($direction==='IN'?'Inbound':'Unknown'),'elapsed'=>nm_limit($elapsed,24),'link_state'=>nm_limit($state,24),'mode'=>$modes[$number]??'Unknown'];
         }
-        return ['node'=>$node,'rx'=>$boolean($stats['signaloninput'][0]??null),'tx'=>$boolean($stats['transmitterkeyed'][0]??null),'links'=>$rows,'capped'=>count($raw)>100,'sampled_utc'=>gmdate('c')];
+        $network=[];foreach($modes as$number=>$mode)$network[]=['number'=>(string)$number,'name'=>'Unknown station','mode'=>$mode];
+        return ['node'=>$node,'rx'=>$boolean($stats['signaloninput'][0]??null),'tx'=>$boolean($stats['transmitterkeyed'][0]??null),'links'=>$rows,'linked_nodes'=>$network,'capped'=>count($raw)>100,'sampled_utc'=>gmdate('c')];
+    }
+    // W5UOK edit 2026-12-29: one bounded local directory scan per shared snapshot, never an external request per peer.
+    public static function directory(array $data,array $config,string $path='/var/lib/asterisk/astdb.txt'):array{
+        $wanted=[];foreach([...$data['links'],...($data['linked_nodes']??[])]as$row)if(preg_match('/^[0-9]{3,10}$/D',$row['number']))$wanted[$row['number']]=true;$names=[];
+        if($wanted&&($f=@fopen($path,'rb'))!==false){$bytes=0;$lines=0;try{while(($line=fgets($f,2049))!==false){$bytes+=strlen($line);if($bytes>8388608||++$lines>100000)break;$parts=explode('|',trim($line));$n=$parts[0]??'';if(!isset($wanted[$n]))continue;$call=trim($parts[1]??'');$description=trim($parts[2]??($parts[3]??''));$names[$n]=nm_limit(($call!==''&&stripos($description,$call)!==0?$call.' ':'').$description,160);unset($wanted[$n]);if(!$wanted)break;}}finally{fclose($f);}}
+        foreach($config['nodes']??[]as$n)if(is_string($n['name']??null)&&trim($n['name'])!=='')$names[(string)$n['number']]=nm_limit($n['name'],160);
+        foreach(['links','linked_nodes']as$key)if(isset($data[$key])){foreach($data[$key]as&$row)if(isset($names[$row['number']])&&$names[$row['number']]!=='')$row['name']=$names[$row['number']];unset($row);}return $data;
     }
 }

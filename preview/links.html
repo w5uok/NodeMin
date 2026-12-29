@@ -1,8 +1,8 @@
 <!doctype html><html lang="en" data-theme="dark"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#101c26"><title>Node links / NodeMin</title>
-<link rel="stylesheet" href="assets/nodemin.css?v=0.1.0">
-<script src="assets/nodemin.js?v=0.1.0" defer></script>
+<link rel="stylesheet" href="assets/nodemin.css?v=live-links-3">
+<script src="assets/nodemin.js?v=live-links-3" defer></script>
 <script src="assets/node-control.js?v=controls-1" defer></script></head><body data-preview="true" data-node="1999" data-view="links">
 <a class="skip-link" href="#content">Skip to content</a>
 <aside class="sidebar" aria-label="Primary navigation">
@@ -32,9 +32,15 @@
         <section class="panel node-hero" aria-labelledby="node-title"><div class="panel-top"><span class="eyebrow">ALLSTAR / IAX2 NODE</span><span class="badge neutral" id="feed-badge">Sample data</span></div>
           <div class="hero-content"><div><p class="hero-node-label">LOCAL NODE</p><h2 id="node-title" class="">1999</h2><p class="node-description">Example AllStar node</p><p class="hero-state" id="node-state">Example: node idle</p></div><div class="signal-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div></div>
           <div class="hero-metrics"><div><span>RECEIVE / COS</span><strong id="rx-state">Idle</strong></div><div><span>RADIO PTT</span><strong id="tx-state">Idle</strong></div><div><span>LINKS SHOWN</span><strong id="link-count">2</strong></div></div>
-          <div class="hero-actions"><button id="live-toggle" class="button primary" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h5l3-8 4 16 3-8h5"/></svg>Start node status</button><a class="button secondary" href="#node-controls">Node controls</a></div>
+          <div class="hero-actions"><button id="live-toggle" class="button primary" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h5l3-8 4 16 3-8h5"/></svg>Refresh status</button><a class="button secondary" href="#node-controls">Node controls</a></div>
           <p class="caption" id="feed-detail">Illustrative layout. No transmit commands or network connection.</p>
         </section>
+        <section class="panel node-link-panel" aria-labelledby="links-title"><div class="section-title"><div><p class="eyebrow">LIVE NODE CONNECTIONS</p><h2 id="links-title">Connected links</h2></div><span class="badge available">Automatic</span></div>
+        <div class="table-scroll"><table class="node-links-table"><thead><tr><th colspan="7" class="node-links-heading"><em>Node <a href="https://www.allstarlink.org/stats/1999" target="_blank" rel="noopener noreferrer">1999</a> &rArr; Example AllStar node</em><span><button type="button" class="text-link" id="node-links-bubble" disabled>Bubble Chart</button> <a href="#node-network-panel" id="node-lsnodes">LsNodes</a></span></th></tr><tr><th>Node</th><th>Node Information</th><th>Received</th><th>Link</th><th>Direction</th><th>Connected</th><th>Mode</th></tr></thead>
+        <tbody><tr class="node-local-row"><td><strong>1999</strong></td><td><strong id="node-local-status">Idle</strong></td><td colspan="5"></td></tr></tbody>
+        <tbody id="node-links"><tr><td>1998</td><td>N0CALL Example hub</td><td>Never</td><td>ESTABLISHED</td><td>IN</td><td>00:06:49</td><td>Transceive</td></tr><tr><td>1997</td><td>N0CALL Example repeater</td><td>00:01:12 ago</td><td>ESTABLISHED</td><td>OUT</td><td>01:14:08</td><td>Monitor</td></tr></tbody></table></div>
+        <details id="node-network-panel"><summary>LsNodes / reported network nodes</summary><div id="node-network-list">Waiting for node status...</div><p class="caption">Direct and indirect nodes reported by ASL3, up to 200. The table above shows direct connections.</p></details>
+        <p class="caption">Refreshes automatically while this page is visible. Receive history comes from ASL3; unavailable fields remain Unknown. Up to 50 direct links are displayed.</p></section>
         <section class="panel node-controls" id="node-controls" data-operator="false" data-enabled="false" aria-labelledby="node-controls-title">
 <div class="section-title"><div><p class="eyebrow">LOCAL AND REMOTE</p><h2 id="node-controls-title">Node controls</h2></div><span class="badge neutral">Local 1999</span></div>
 <p class="caption">Commands apply from the selected local node. Monitor and Local Monitor use ASL3 link modes; they do not play audio in this browser.</p>
@@ -48,8 +54,7 @@
 <section id="node-bubble-panel" class="node-tool-panel" hidden><h3>Bubble chart</h3><p class="caption">Direct links reported by the selected local node, up to 50. This is not a full network topology.</p><div id="node-bubble-chart"></div><button class="button" id="node-bubble-refresh" type="button">Refresh chart</button></section>
 <pre id="node-command-output" class="node-command-output" tabindex="0" hidden></pre>
 </section>
-        <section class="panel" aria-labelledby="links-title"><div class="section-title"><div><p class="eyebrow">NODE CONNECTIONS</p><h2 id="links-title">Connected links</h2></div><span class="badge neutral">Read only</span></div><div class="table-scroll"><table><thead><tr><th>Node / station</th><th>Activity</th><th>Direction</th><th>Connected</th><th>Link state</th></tr></thead><tbody id="node-links">
-          <tr><td><strong>1998</strong><small>Example local hub</small></td><td><span class="table-state">Idle</span></td><td>Outbound</td><td>01:14:08</td><td>Connected</td></tr><tr><td><strong>1997</strong><small>Example repeater</small></td><td><span class="table-state">Idle</span></td><td>Inbound</td><td>00:28:31</td><td>Connected</td></tr>        </tbody></table></div><p class="caption">A lost connection is shown as stale, never as a confirmed idle node. Up to 50 links are displayed.</p></section>
+
               </div>
       <aside class="detail-column" aria-label="Station details">
         <section class="panel"><div class="section-title"><div><p class="eyebrow">DEBIAN HOST</p><h2>System snapshot</h2></div><span class="mini-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12h5l3-8 4 16 3-8h5"/></svg></span></div>
@@ -57,7 +62,7 @@
           <p class="caption" id="health-sampled">Sample values for layout review.</p><button id="refresh-health" class="button full-width" disabled>Refresh snapshot</button>
         </section>
         <section class="panel"><p class="eyebrow">WORKSPACE SHORTCUTS</p><h2>Station tools</h2><a class="shortcut" href="applications.html"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Applications</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5"/></svg></a><a class="shortcut" href="radio.html"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8"/></svg>Web Radio</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5"/></svg></a><a class="shortcut" href="settings.html"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="10" cy="18" r="2"/></svg>Settings</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5"/></svg></a></section>
-        <div class="quiet-note"><strong>Built to stay light.</strong><p>Small PHP pages. Local assets. Manual system refresh. Optional node snapshots with a shared 5-second cache.</p></div>
+        <div class="quiet-note"><strong>Built to stay light.</strong><p>Small PHP pages. Local assets. Manual system refresh. Automatic visible-page node updates with a shared 5-second cache.</p></div>
       </aside>
     </div>
         <div id="dashboard-message" class="notice" role="status" hidden></div>

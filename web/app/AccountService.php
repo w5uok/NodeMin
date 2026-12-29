@@ -29,7 +29,7 @@ final class NmAccountService {
     }
     public function handle(array $r): array{
         foreach($r as$key=>$value)self::need(is_string($key)&&is_string($value),'Invalid administration request.');
-        $operation=$r['operation']??'';self::need(in_array($operation,['create','reset','delete','settings','ami-create'],true),'Unknown administration operation.');
+        $operation=$r['operation']??'';self::need(in_array($operation,['create','reset','delete','settings','ami-create','wireguard-status','wireguard-key','wireguard-configure','wireguard-zone','wireguard-mode','wireguard-start','wireguard-confirm','wireguard-stop','wireguard-migrate','wireguard-remove'],true),'Unknown administration operation.');
         $actor=$r['actor']??'';$target=$r['target']??'';self::need(preg_match('/^[A-Za-z0-9_-]{3,32}$/D',$actor)===1,'Invalid administrator identity.');
         self::regular($this->private.'/accounts.lock');$lock=fopen($this->private.'/accounts.lock','c');self::need($lock!==false,'Account storage unavailable.');if(!flock($lock,LOCK_EX|LOCK_NB)){fclose($lock);throw new RuntimeException('Another account update is running. Try again.');}
         try{
@@ -37,6 +37,8 @@ final class NmAccountService {
             foreach([$usersPath,$configPath]as$path)if(PHP_OS_FAMILY!=='Windows')self::need(fileowner($path)===0,'Administration files must remain root-owned.');
             $data=json_decode($this->read($usersPath,131072),true,32,JSON_THROW_ON_ERROR);$config=json_decode($this->read($configPath),true,32,JSON_THROW_ON_ERROR);
             self::need(is_array($data['users']??null)&&is_array($config['user_admin_users']??null)&&in_array($actor,$config['user_admin_users'],true)&&isset($data['users'][$actor]),'This account is not a user administrator.');
+            // W5UOK edit 2026-12-29: status is safe without secrets; all changes and each key reveal require the password below.
+            if($operation==='wireguard-status'){self::need($this->prefix==='','Live WireGuard access is disabled in test fixtures.');self::need(is_string($data['users'][$actor]['version']??null)&&hash_equals($data['users'][$actor]['version'],$r['actor_version']??''),'Your session has expired.');require_once __DIR__.'/WireGuard.php';return NmWireGuard::execute($operation,[],$actor);}
             $ratePath=$this->state.'/admin-rate.json';self::regular($ratePath);$rates=is_file($ratePath)?json_decode($this->read($ratePath,16384),true,16,JSON_THROW_ON_ERROR):[];self::need(is_array($rates),'Administrator verification unavailable.');$now=time();foreach($rates as$name=>$rate)if($now-($rate['since']??0)>=900)unset($rates[$name]);
             self::need(($rates[$actor]['count']??0)<5,'Too many incorrect administrator passwords. Try again in 15 minutes.');
             $password=$r['current_password']??'';$entry=$data['users'][$actor];$verified=strlen($password)<=72&&is_string($entry['hash']??null)&&password_verify($password,$entry['hash'])&&is_string($entry['version']??null)&&hash_equals($entry['version'],$r['actor_version']??'');
@@ -44,6 +46,7 @@ final class NmAccountService {
             unset($rates[$actor]);$this->write($ratePath,self::json($rates),0600,0);unset($password,$r['current_password']);
             if(in_array($operation,['create','reset','delete'],true))self::need(preg_match('/^[A-Za-z0-9_-]{3,32}$/D',$target)===1,'Use a username of 3-32 letters, numbers, hyphens or underscores.');
             $this->audit($actor,$operation,$target,'requested');
+            if(str_starts_with($operation,'wireguard-')){self::need($this->prefix==='','Live WireGuard access is disabled in test fixtures.');require_once __DIR__.'/WireGuard.php';$result=NmWireGuard::execute($operation,$r,$actor);$this->audit($actor,$operation,'44net','completed');return $result;}
             if($operation==='ami-create'){$result=$this->newAmi($config);$this->audit($actor,$operation,'local-asl3','completed');return $result;}
             if($operation==='settings'){
                 $station=$config['station']??[];

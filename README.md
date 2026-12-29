@@ -176,11 +176,13 @@ Use the shape in `docs/config.example.json`. Set your node number, local AMI
 port, username, and secret. Keep this file outside the web directory. The supplied
 sample has placeholders and must not be used as a working credential.
 
-Then select **Start node status** on Overview. This requests snapshots while the
-   page is visible. It stops on an error or when the tab is hidden. Restart it
-   manually when you return. NodeMin does not auto-start repeated reconnects.
+Overview and Node Links start status automatically while visible, refresh every
+five seconds using a shared cache, and resume when you return to the tab. Use
+**Refresh status** for an immediate read. Temporary failures mark fields Unknown
+and retry with a delay capped at 30 seconds. Expired login stops polling until
+you sign in and reload. Background status does not extend the login idle timeout.
 
-The PHP adapter sends only AMI `Login` and `RptStatus` (`XStat`/`NodeStat`)
+The PHP adapter sends only AMI `Login` and `RptStatus` (`XStat`/`NodeStat`/`SawStat`)
 requests. It does not expose a general AMI action or CLI command endpoint. Each
 refresh is bounded to about four seconds and 256 KiB per AMI frame. Only configured
 node numbers can be requested. The first version supports local AMI loopback
@@ -189,9 +191,47 @@ connections, not remote AMI servers.
 The display updates about every five seconds after each completed request, with
 a shared five-second cache across viewers. This is a status snapshot, not a
 continuous RF activity recorder; brief transmissions can occur between samples.
-Remote per-link activity and callsign descriptions are not supplied by this
-first adapter and are shown as unknown/generic instead of invented. Live ASL3
-version compatibility, AMI privileges, and timing need real-node verification.
+The link table separates Node, Node Information, Received, Link, Direction,
+Connected and Mode. A local row shows receive/transmit/idle status. `SawStat`
+supplies receive history (`Never` is shown only for ASL3's -1 value), `XStat`
+supplies link state/direction/duration and reported link modes, and the local
+ASL3 directory supplies station descriptions in one bounded scan per shared
+snapshot. Missing fields remain Unknown. LsNodes lists the network nodes ASL3
+reports, including indirect links, capped at 200; the main table shows direct
+links, capped at 50. The title links to public statistics and a native Bubble
+Chart. Supermon and its CGI scripts are not required.
+
+## Settings: WireGuard / 44Net Connect
+
+Administrators can open **Settings → WireGuard / 44Net Connect**. This is a PHP
+interface to the already-installed ASL Web UI 44Net privileged backend, tested
+with `asl-web-ui` 1.1. It does not install a new Python service or duplicate
+NetworkManager's routing/rollback logic. The ASL3 44Net backend must be installed,
+available and authorized by its existing polkit rules. NodeMin does not loosen
+those rules or modify the original ASL3 pages.
+
+The module shows the tunnel's address, state, mode, endpoint, handshake, transfer
+counters, public keys and firewall services/ports. It supports firewall-zone
+setup, portal configuration import, split/full routing, guarded start with a
+120-second confirmation window, confirm/autostart, stop, migration and explicitly
+confirmed removal. Each change requires the current NodeMin administrator password
+and CSRF token. No network operation runs automatically. Read-only status refresh
+does not require repeated password entry. Use the installed backend's supported
+configuration format; stop an active tunnel before replacing it. Firewall controls
+show standard ports; verify custom IAX2/RTCM/AMI ports before saving a zone.
+
+**Reveal private key** opens a fresh password form. Every reveal is independently
+reauthenticated on the server; there is no remembered key-view authorization.
+The key is read only from the recognized root-owned 44Net NetworkManager profile
+or legacy `/etc/wireguard/wg44net.conf`. It never appears in initial HTML, public
+status, session storage, browser storage or audit messages. The HTTPS response is
+`no-store`, and the visible key is cleared after 60 seconds, on Hide, tab hiding,
+focus loss and navigation. Revealing while a request is pending cannot resurface
+the key after focus loss. The site's audit records the attempt/result, not the key
+or password. Setup configuration and override fields are also cleared after submit.
+
+Live tests read status and verify rejected key requests with a temporary account.
+They do not reveal a real key, alter a tunnel, change a firewall zone or transmit.
 
 ## Overview node controls
 
@@ -416,6 +456,9 @@ sudo php tests/run.php
 sudo php tests/administration.php
 sudo php tests/node-controls.php
 node tests/node-controls.cjs
+sudo php tests/wireguard.php
+node tests/wireguard.cjs
+node tests/live-status.cjs
 node tests/status.cjs
 node tests/recording.cjs
 node tests/standalone.cjs
