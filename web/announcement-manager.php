@@ -18,6 +18,14 @@ try{
     if(!NmAnnouncements::allowed($config,$_SESSION['user'])){http_response_code(403);exit('Your NodeMin account is not authorized for Announcement Manager. Ask the administrator to update announcement_manager_users in /etc/nodemin/config.json.');}
     if($method==='POST'&&!$auth->csrf($_SERVER['HTTP_X_NODEMIN_CSRF']??null)){http_response_code(403);exit('Request expired. Refresh Announcement Manager and try again.');}
     $csrf=$_SESSION['csrf'];session_write_close();
+    // W5UOK edit 2026-12-29: generate a WAV with installed Piper, not obsolete asl-tts -F flags.
+    if($action==='piper_generate'){
+        header('Content-Type: text/plain; charset=utf-8');
+        try{echo NmAnnouncements::generate($_POST,$settings['state_dir']);}
+        catch(InvalidArgumentException $e){http_response_code(422);echo $e->getMessage();}
+        catch(RuntimeException $e){http_response_code(503);echo $e->getMessage();}
+        exit;
+    }
     if($action==='jquery'){$path=NmAnnouncements::jquery();if(!$path)throw new RuntimeException('Install Debian libjs-jquery first.');header('Content-Type: application/javascript; charset=utf-8');readfile($path);exit;}
     if($action!==''){
         $path=NmAnnouncements::DIRECTORY.'/'.$action.'.php';
@@ -36,8 +44,9 @@ try{
 <!doctype html><html lang="en" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Announcement Manager / NodeMin</title><link rel="stylesheet" href="assets/nodemin.css?v=announcements-1"><script src="assets/nodemin.js?v=announcements-1" defer></script><script src="announcement-manager.php?action=jquery"></script>
 <script nonce="<?= nm_h($nonce) ?>">
 'use strict';
-jQuery.ajaxSetup({beforeSend:function(xhr,settings){const target=new URL(settings.url,location.href);if(target.origin===location.origin&&target.pathname==='/nodemin/announcement-manager.php')xhr.setRequestHeader('X-NodeMin-CSRF',<?= json_encode($csrf,JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT) ?>);}});
-jQuery(document).ajaxError(function(event,xhr){if(xhr.status===403){const note=document.getElementById('announcement-session-note');note.hidden=false;note.textContent='Your NodeMin session expired or access changed. Sign in to NodeMin, then refresh this page before trying again.';}});
+jQuery.ajaxSetup({beforeSend:function(xhr,settings){const target=new URL(settings.url,location.href);if(target.origin===location.origin&&target.pathname==='/nodemin/announcement-manager.php'){xhr.setRequestHeader('X-NodeMin-CSRF',<?= json_encode($csrf,JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT) ?>);if(target.searchParams.get('action')==='piper_generate')document.getElementById('generate_tts').disabled=true;}}});
+jQuery(document).ajaxComplete(function(event,xhr,settings){if(new URL(settings.url,location.href).searchParams.get('action')==='piper_generate')document.getElementById('generate_tts').disabled=false;});
+jQuery(document).ajaxError(function(event,xhr,settings){if(xhr.status===403){const note=document.getElementById('announcement-session-note');note.hidden=false;note.textContent='Your NodeMin session expired or access changed. Sign in to NodeMin, then refresh this page before trying again.';}if(new URL(settings.url,location.href).searchParams.get('action')==='piper_generate'){const status=document.getElementById('tts_status');status.textContent=xhr.responseText||'Speech generation failed. Try again.';status.style.color='var(--danger)';}});
 </script></head><body class="nm-manager nm-announcements"><div class="nm-manager-brand"><a href="index.php">NodeMin <span>STATION CONSOLE</span></a><!-- W5UOK edit 2026-12-29: header credit for Announcement Manager. --><strong>Announcement Manager / By N5AD</strong><button type="button" id="theme-toggle" aria-label="Switch light and dark theme">Switch theme</button></div><main>
 <header><h1>Announcement Manager</h1><p>Generate, upload, schedule and play station announcements using the installed announcement tools.</p><nav><a class="button" href="index.php?view=applications">Applications</a><a class="button" href="index.php">NodeMin overview</a></nav><p class="subtle">Playback can transmit on your selected radio node. Global playback can also reach its connected nodes. NodeMin login is required for every operation.</p></header>
 <div id="announcement-session-note" class="notice error" hidden></div>

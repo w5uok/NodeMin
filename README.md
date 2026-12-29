@@ -184,6 +184,17 @@ The page uses Debian's local jQuery rather than downloading a CDN script; if it
 is missing, run `sudo apt install libjs-jquery`. NodeMin does not add audio sudo
 permissions, install voices or change schedules automatically. Source interface
 credit belongs to N5AD; the installed interface is reused, not bundled here.
+
+WAV generation uses the installed `/usr/bin/piper` directly as the web account,
+with model names limited to readable installed voices in `/var/lib/piper-tts/`.
+It avoids legacy handlers that pass unsupported `asl-tts -F` flags or discard the
+WAV after making a UL file. Only installed models appear in the dropdown.
+Generation accepts up to 2,000 UTF-8 bytes of text, runs one job at a time, and is
+limited to 60 seconds and 8 MiB output. Files are validated as WAV and saved to
+`/mp3/` without overwriting an existing filename. Generation only saves a file;
+it never calls Asterisk or transmits audio. The existing announcement installer
+can subsequently convert the saved WAV for playback when the operator requests it.
+
 Tests verify the interface, lists, authorization and rejected unsafe requests;
 they do not transmit audio or alter station schedules.
 
