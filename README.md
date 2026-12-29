@@ -170,6 +170,21 @@ NodeMin does not yet install that backend automatically or give the web server
 new sudo privileges. Its original Supermon pages retain their original
 authentication. NodeMin's main dashboard does not require this optional backend.
 
+For the **Inbound and outbound connections / Kernel-tracked flows** table,
+install Debian's small `conntrack` reader on the Pi:
+
+```bash
+sudo apt install --no-install-recommends conntrack
+```
+
+Then click **Refresh now** on System Status. The helper detects it automatically;
+no web-server restart, new service, firewall rule change, or open port is needed.
+If it is absent, CPU, memory, disks, interfaces, processes and host sockets still
+work, but kernel flow directions may be unavailable. Socket direction estimates
+are distinct from the kernel's original flow tuples. These are live samples,
+not a historical record of every connection. Installing the reader does not
+flush the existing connection-tracking table.
+
 Root/sudo controls which NodeMin accounts may access the manager. Edit the
 existing `/etc/nodemin/config.json` and add this top-level setting, keeping the
 existing nodes and AMI settings:
