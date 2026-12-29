@@ -1,0 +1,3 @@
+<?php
+// W5UOK edit 2026-12-29: optional PHP-only IAX2 audio bridge installation and removal.
+declare(strict_types=1);if(PHP_SAPI!=='cli')exit;try{if(!function_exists('posix_geteuid')||posix_geteuid()!==0)throw new RuntimeException('Run sudo sh radio-install.sh');require __DIR__.'/lib/Installer.php';require __DIR__.'/lib/RadioInstall.php';$option=$argv[1]??'';if(count($argv)>2||!in_array($option,['','--check','--uninstall'],true))throw new RuntimeException('Use --check or --uninstall.');umask(0077);if($option==='--uninstall')NodeMin\RadioInstall::remove();else NodeMin\RadioInstall::install(__DIR__,$option==='--check');}catch(Throwable $e){fwrite(STDERR,'Stopped: '.$e->getMessage()."\n");exit(1);}

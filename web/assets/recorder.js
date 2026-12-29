@@ -6,7 +6,7 @@
   const maximumSeconds = 60, maximumBytes = 4 * 1024 * 1024;
   let state = 'idle', stream = null, recorder = null, audioContext = null;
   let chunks = [], size = 0, objectUrl = null, tick = null, meterFrame = null;
-  let started = 0, generation = 0, lastMeter = 0, locked = false;
+  let started = 0, generation = 0, lastMeter = 0, locked = false, radioConnected = false;
   const supported = window.isSecureContext && !!navigator.mediaDevices?.getUserMedia && typeof MediaRecorder !== 'undefined';
 
   function notice(message, error = false) {
@@ -14,7 +14,7 @@
     controls.notice.classList.toggle('error', error);
   }
   function buttons() {
-    controls.record.disabled = !supported || locked || state !== 'idle';
+    controls.record.disabled = !supported || locked || radioConnected || state !== 'idle';
     controls.stop.disabled = !['requesting', 'recording'].includes(state);
     controls.discard.disabled = !objectUrl || state !== 'idle';
     controls.microphone.disabled = state !== 'idle' || locked;
@@ -87,7 +87,7 @@
     } catch (_) { /* Recording still works if the optional level meter fails. */ }
   }
   async function record() {
-    if (!supported || locked || state !== 'idle') return;
+    if (!supported || locked || radioConnected || state !== 'idle') return;
     const request = ++generation;
     discard(); controls.elapsed.textContent = '00:00 / 01:00'; state = 'requesting'; buttons();
     controls['record-status'].textContent = 'Waiting for microphone permission...';
@@ -136,7 +136,7 @@
       stream.getTracks().forEach(track => track.addEventListener('ended', () => stop('Microphone disconnected.')));
       recorder.start(1000); started = performance.now(); state = 'recording';
       controls['record-status'].textContent = 'Recording locally. Nothing is being transmitted.';
-      notice('Recording is local to your browser. ASL3 transmission is not connected.');
+      notice('Recording is local to your browser. This recording is not transmitted.');
       buttons(); meter(); devices();
       tick = setInterval(() => {
         const seconds = Math.min(maximumSeconds, Math.floor((performance.now() - started) / 1000));
@@ -166,6 +166,9 @@
       buttons();
     } finally { clearTimeout(timeout); }
   }
+  // W5UOK edit 2026-12-29: keep local recording separate from live radio microphone use.
+  document.addEventListener('nodemin-radio-connected',()=>{radioConnected=true;generation++;stop('Recording stopped for the live radio connection.');discard();buttons();});
+  document.addEventListener('nodemin-radio-disconnected',()=>{radioConnected=false;buttons();});
   controls.record.addEventListener('click', record);
   controls.stop.addEventListener('click', () => stop());
   controls.discard.addEventListener('click', discard);
@@ -176,6 +179,6 @@
   window.addEventListener('pagehide', () => { generation++; stop(); discard(); });
   window.addEventListener('beforeunload', () => { generation++; releaseMicrophone(); });
   setInterval(session, 30000);
-  notice(supported ? 'Ready to record. ASL3 transmission is not connected.' : 'Microphone recording needs HTTPS (or localhost) and a browser that supports MediaRecorder.', !supported);
+  notice(supported ? 'Ready to record. This recording is not transmitted.' : 'Microphone recording needs HTTPS (or localhost) and a browser that supports MediaRecorder.', !supported);
   buttons();
 })();

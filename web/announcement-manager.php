@@ -49,7 +49,7 @@ try{
     header("Content-Security-Policy: default-src 'none'; script-src 'self' 'nonce-".$nonce."'; style-src 'self' 'unsafe-inline'; connect-src 'self'; media-src 'self' blob:; base-uri 'none'; frame-ancestors 'self'; form-action 'self'");
 }catch(Throwable $e){http_response_code(503);exit('Announcement Manager is unavailable. Check its installation and the NodeMin configuration.');}
 ?>
-<!doctype html><html lang="en" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Announcement Manager / NodeMin</title><link rel="stylesheet" href="assets/nodemin.css?v=dusk-1"><script src="assets/nodemin.js?v=dusk-1" defer></script><script src="announcement-manager.php?action=jquery"></script>
+<!doctype html><html lang="en" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Announcement Manager / NodeMin</title><link rel="stylesheet" href="assets/nodemin.css?v=audio-devices-1"><script src="assets/nodemin.js?v=dusk-1" defer></script><script src="announcement-manager.php?action=jquery"></script>
 <script nonce="<?= nm_h($nonce) ?>">
 'use strict';
 jQuery.ajaxSetup({beforeSend:function(xhr,settings){const target=new URL(settings.url,location.href);if(target.origin===location.origin&&target.pathname==='/nodemin/announcement-manager.php'){xhr.setRequestHeader('X-NodeMin-CSRF',<?= json_encode($csrf,JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT) ?>);if(target.searchParams.get('action')==='piper_generate')document.getElementById('generate_tts').disabled=true;}}});

@@ -14,7 +14,7 @@ An optional link to another installed dashboard is simply a shortcut.
 Open **`preview/index.html`** from the extracted package to review the original
 NodeMin design. Overview, Node Links, Web Radio, Applications, and Settings have
 offline preview pages. They are clearly labelled as sample data and do not
-connect to a node. Midnight and Daylight themes are available.
+connect to a node. Midnight, Dusk, Daylight and browser-local Custom themes are available.
 
 The supplied reference dashboard ZIP was used only to understand the requested
 layout direction. Its screenshots, branding, storefront assets, and source code
@@ -38,14 +38,14 @@ are not included in NodeMin.
   N5AD announcement interface and backend with request-token checks.
 - Isolated installer, private backups, update guards, and uninstaller.
 
-**Not implemented:** live receive audio, live IAX2
-transmission through Web Radio, recorded-message transmission through Web Radio,
+**Not implemented:** recorded-message transmission through Web Radio,
 USB PTT, automatic installation of optional application backends,
 and multi-network voice gateways. Those controls are
 disabled or absent. This is not a finished replacement for all station tools.
 
-AMI supplies node status. **IAX2 is the planned voice connection** for the next
-Web Radio stage. They have different roles. Authorized Node Link/Controls and
+AMI supplies node status. **IAX2 carries live Web Radio audio into ASL3** when
+the optional bridge below is installed. Browser audio uses a secure WebSocket
+bridge because browsers cannot directly send IAX2 UDP packets. Authorized Node Link/Controls and
 Announcement Manager actions can affect the radio and connected nodes. There is
 no general shell/AMI command endpoint. Settings can create a
 dedicated local AMI account, as described below.
@@ -56,7 +56,9 @@ Use a test node first. Requires Debian, PHP CLI/web PHP 8.2+, the `www-data`
 account, `/var/www/html`, and a functioning **trusted HTTPS** website. ASL3 is
 needed for radio status; login and the host dashboard can run before AMI is set
 up. The installer does not install packages, obtain certificates, change firewall
-rules, or restart services. HTTPS is enforced for login and browser microphone
+rules, or restart services during a standard dashboard-only install. The optional
+Web Radio setup reloads Asterisk configuration and Apache and starts its own
+small PHP audio bridge. It does not restart Asterisk. HTTPS is enforced for login and browser microphone
 access. Reverse-proxy deployments must set PHP's HTTPS status through trusted
 server configuration; NodeMin does not trust client-supplied forwarding headers.
 
@@ -542,3 +544,139 @@ panels, fields, text, borders, sidebar and accent. Edits preview immediately;
 **Reset to Dusk** clears custom colors and restores Dusk. Unsaved edits are
 not kept after navigation. Only validated six-digit hexadecimal colors are
 applied. No color choices or credentials are sent to the server.
+
+## Live IAX2 Web Radio (experimental)
+
+W5UOK edit 2026-12-29. **Development-node testing is still required before
+unattended or production use.** This first version allows one active browser
+audio session per server. Phone/tablet testing and USB PTT remain future work.
+
+The audio path is:
+
+**Browser microphone/speaker → HTTPS WebSocket → PHP audio bridge → Asterisk
+media channel → authenticated local IAX2 call → app_rpt / configured node.**
+
+The IAX2 call uses the server's actual bind port (4569 by default), its IAX2
+configuration, and the node already configured in rpt.conf. Existing IAX2
+accounts are preserved. A dedicated localhost-only account is included from
+`/etc/asterisk/iax-nodemin-radio.conf`; its secret never goes to the browser.
+No SIP endpoint, cloud service, Python service, TURN server, new public UDP
+port, or browser plug-in is required. The Asterisk WebSocket media driver
+serves only as a local audio adapter; the call into app_rpt is IAX2.
+
+### Install and remove
+
+Requires a running ASL3 with chan_websocket (Asterisk 22.8+ recommended),
+PHP CLI, systemd, Apache proxy modules, and an existing trusted HTTPS NodeMin
+installation. It uses the Asterisk modules supplied by ASL3 and aborts if a
+required module is missing or another application already uses Asterisk HTTP.
+
+From the complete extracted NodeMin package:
+
+```bash
+sudo sh install.sh
+sudo sh radio-install.sh --check
+sudo sh radio-install.sh
+```
+
+Alternatively use `sudo sh install.sh --with-radio`. Future full package
+updates refresh an already-installed radio bridge. Changing the configured
+node list or the IAX2 port requires rerunning the radio installer.
+
+To remove only browser radio and retain NodeMin, all other IAX2 users, and
+rpt.conf:
+
+```bash
+sudo sh radio-install.sh --uninstall
+```
+
+A full `sudo sh install.sh --uninstall` removes the optional bridge first.
+Private recovery copies are under `/var/backups/nodemin/radio-*`. The radio
+installer adds separate include files to modules.conf, http.conf, manager.conf,
+iax.conf and extensions.conf. Uninstall restores unmodified originals or
+removes only its include when another edit has been made. rpt.conf is read for
+compatibility checks and is never rewritten. Native modules loaded during
+setup may remain loaded until the next Asterisk restart after removal.
+
+### Use
+
+1. Sign into NodeMin and open **Web Radio**.
+2. Choose **Connect receive audio**. This starts an IAX2 call with PTT off.
+   Station telemetry may announce the new connection.
+3. Choose **Enable microphone** and grant microphone permission.
+4. Hold **HOLD TO TALK** to transmit. Release it to listen. Receive speaker
+   audio is muted while transmitting to reduce acoustic feedback. A focused
+   PTT button also supports holding Space.
+5. Choose **Disconnect** when finished. Leaving/hiding the tab disconnects
+   audio and stops the microphone; returning does not silently reconnect it.
+
+The browser uploads only 8 kHz G.711 mu-law frames while PTT is acknowledged.
+Audio is decoded/resampled on the user's device. The PHP service relays bytes
+and does not archive recordings. Its buffers are bounded; delayed network
+audio disconnects instead of building a long transmission queue. Local
+recording is disabled while live radio is connected. Use a headset for testing.
+
+### Access and PTT protection
+
+The bridge binds only to 127.0.0.1:9077; Asterisk media HTTP binds only to
+127.0.0.1:8088. Apache exposes only the same-origin HTTPS radio socket. The
+broker validates the existing NodeMin session, password version, one-hour
+inactivity limit, origin, CSRF token and configured node before creating a
+call. Password changes, account deletion, logout, or expired login disconnect
+audio. No IAX2/AMI secret or general shell/AMI command endpoint is exposed.
+
+PTT uses ASL3 simplex phone-control mode through IAX2, with fixed * to key and
+# to release. Custom function/end characters are refused during setup. The
+PHP broker has an independent **60-second transmit limit** and a **two-second
+PTT heartbeat deadline**, releases on disconnect and closes its call on failure.
+Repeated PTT-down messages do not toggle a keyed call. A server timeout
+requires release before keying again. No other DTMF commands are accepted
+by this audio endpoint. Activity metadata (not audio or secrets) is written to
+`/var/lib/nodemin/install/web-radio.jsonl` with bounded rotation.
+
+Diagnostics:
+
+```bash
+sudo systemctl status nodemin-radio
+sudo journalctl -u nodemin-radio -n 30 --no-pager
+sudo asterisk -rx 'iax2 show channels'
+```
+
+Browser DSP, socket framing and failure handling have fixture tests; these
+do not replace hearing an actual receive/transmit test on the intended node.
+Official references: [ASL3 app_rpt modes](https://allstarlink.github.io/adv-topics/apprpt-dialplan/),
+[Asterisk media WebSocket](https://docs.asterisk.org/Configuration/Channel-Drivers/WebSocket/),
+and [AMI PlayDTMF](https://docs.asterisk.org/Asterisk_22_Documentation/API_Documentation/AMI_Actions/PlayDTMF/).
+
+### Web Radio audio devices
+
+W5UOK edit 2026-12-29: Web Radio has separate **Microphone** and
+**Speakers / audio output** dropdowns. **System default microphone** and
+**System default speakers** are always included. Preferences and volume stay
+in this browser; device IDs are not sent to the Pi.
+
+Use **Allow audio device access** if names are missing. This explicitly requests
+browser permission, lists devices and stops its temporary microphone stream.
+It does not connect to the node or transmit. **Refresh devices** updates the
+list without opening the microphone. USB/Bluetooth changes update the lists
+through the browser's device-change event.
+
+Select a microphone before enabling it or change it while connected. Changing
+an enabled microphone releases PTT, stops the previous input, and opens the
+selected input with its transmit gate off. If a microphone disappears, PTT
+is disabled and receive audio stays connected.
+
+Speaker selection uses the browser's AudioContext.setSinkId support. A native
+**Choose speakers** permission button is shown when selectAudioOutput is
+available. If the browser cannot route to a specific speaker, it uses System
+default and the page directs users to their operating-system/browser sound
+settings. Failed live speaker changes keep the previous working route.
+
+**Test speakers** plays a short quiet tone on the selected output. This works
+without a radio connection, never requests microphone permission, and sends
+no test audio to ASL3. Speaker volume is independent of the computer's system
+volume. Microphone and speaker choices belong to the phone/tablet/computer
+running the browser, not the Pi's USB radio interface.
+
+References: [AudioContext output selection](https://developer.chrome.com/blog/audiocontext-setsinkid)
+and [speaker permission API](https://developer.mozilla.org/en-US/docs/Web/API/MediaDevices/selectAudioOutput).

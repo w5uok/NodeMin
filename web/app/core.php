@@ -9,8 +9,11 @@ function nm_headers(): void {
     header('Cache-Control: no-store, private, max-age=0');
     header('X-Content-Type-Options: nosniff');
     header('Referrer-Policy: same-origin');
-    header('Permissions-Policy: microphone=(self), camera=()');
-    header("Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; media-src 'self' blob:; base-uri 'none'; frame-ancestors 'self'; form-action 'self'");
+    // W5UOK edit 2026-12-29: speaker selection is limited to this website.
+    header('Permissions-Policy: microphone=(self), speaker-selection=(self), camera=()');
+    // W5UOK edit 2026-12-29: allow only this HTTPS host's secure radio socket and local audio worklet.
+    $host=$_SERVER['HTTP_HOST']??'';$socket=preg_match('/^(?:[A-Za-z0-9.-]+|\[[a-fA-F0-9:]+\])(?::[0-9]{1,5})?$/D',$host)?' wss://'.$host:'';
+    header("Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'$socket; worker-src 'self'; media-src 'self' blob:; base-uri 'none'; frame-ancestors 'self'; form-action 'self'");
 }
 function nm_json(array $data): never { header('Content-Type: application/json; charset=utf-8'); echo json_encode($data, JSON_THROW_ON_ERROR | JSON_INVALID_UTF8_SUBSTITUTE); exit; }
 function nm_read(string $path, int $limit = 1048576): string {
