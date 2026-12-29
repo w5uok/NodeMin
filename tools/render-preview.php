@@ -15,10 +15,10 @@ $model = [
 ];
 foreach ($model['applications'] as &$application) $application['available'] = in_array($application['name'], ['Supermon (optional)','System Manager','Freeloader'], true);
 unset($application);
-foreach (['overview','links','diagnostics','radio','applications','settings'] as $view) {
+foreach (['overview','links','diagnostics','lsnodes','radio','applications','settings'] as $view) {
     ob_start(); nm_render($model, $view); $html = ob_get_clean();
     $name = ($view === 'overview' ? 'index' : $view) . '.html';
     if (file_put_contents($target . '/' . $name, $html) === false) throw new RuntimeException('Cannot export preview.');
 }
 foreach (['nodemin.css','nodemin.js','node-control.js'] as $asset) copy(dirname(__DIR__) . '/web/assets/' . $asset, $target . '/assets/' . $asset);
-echo "Six offline layout previews exported. All node data is illustrative.\n";
+echo "Seven offline layout previews exported. All node data is illustrative.\n";

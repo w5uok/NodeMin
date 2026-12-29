@@ -745,3 +745,25 @@ The sidebar Diagnostics page now contains Rpt Stats and the Control catalog.
 Both remain available to signed-in NodeMin users with the existing request-token
 and fixed-command validation. The page uses the selected local node and the
 existing NodeMin theme. No additional background polling is added.
+
+
+### Native LsNodes page
+
+W5UOK edit 2026-12-29: the LsNodes link under Connected links opens a separate,
+authenticated NodeMin tab. It shows node statistics, local/direct/indirect
+network entries, callsign, frequency/description, location, direct connection
+details, HTTP/RPT registrations and IAX2 registrations. Diagnostics also links
+to this page. Missing directory details and unavailable reports stay explicit.
+
+The PHP implementation is independent of Supermon and its Perl CGI script.
+It runs only the fixed read-only commands `rpt nodes`, `rpt stats`, `rpt lstats`,
+`rpt show registrations` and `iax2 show registry`, for a configured local node.
+It adds no command or transmit controls. Reports have time and size limits,
+share a fifteen-second server cache, and refresh every thirty seconds while
+the page is visible. Hiding the tab pauses polling. There are no reverse-DNS
+lookups, external public-IP calls or external directory requests in this page.
+The local ASL3 directory is read once per report to resolve up to 200 entries.
+Detailed local reports include peer and registration addresses and require a
+current NodeMin login.
+
+Checks: `php -n tests/lsnodes.php` and `node tests/lsnodes.cjs`.

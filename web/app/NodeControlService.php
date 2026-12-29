@@ -88,6 +88,18 @@ final class NmNodeControlService {
         self::need(is_file($path),'Sign in to NodeMin again.');if($this->prefix===''&&PHP_OS_FAMILY!=='Windows')self::need(fileowner($path)===(posix_getpwnam('www-data')['uid']??-1),'Invalid NodeMin session ownership.');
         $f=@fopen($path,'rb');self::need($f!==false,'Sign in to NodeMin again.');try{self::need(flock($f,LOCK_SH|LOCK_NB),'NodeMin session is busy. Try again.');$raw=stream_get_contents($f,16385);flock($f,LOCK_UN);}finally{fclose($f);}self::need(is_string($raw),'Cannot read NodeMin session.');return self::sessionValues($raw);
     }
+    // W5UOK edit 2026-12-29: fixed read-only LsNodes reports, shared across viewers for fifteen seconds.
+    public static function lsnodesCommands(string $node,array $config):array{
+        self::plan(['node'=>$node,'operation'=>'control','control'=>'stats'],$config);
+        return ['nodes'=>'rpt nodes '.$node,'stats'=>'rpt stats '.$node,'links'=>'rpt lstats '.$node,'registrations'=>'rpt show registrations','iax_registry'=>'iax2 show registry'];
+    }
+    private function lsnodesReport(string $node,array $config):array{
+        $commands=self::lsnodesCommands($node,$config);$path=$this->path('/var/lib/nodemin/install/lsnodes-'.$node.'.json');self::regular($path);$mtime=@filemtime($path);
+        if($mtime!==false&&time()-$mtime>=0&&time()-$mtime<15){$cached=$this->read($path,131072);if(($cached['node']??'')===$node&&is_array($cached['reports']??null))return [...$cached,'cached'=>true];}
+        $reports=[];$deadline=microtime(true)+7;
+        foreach($commands as$key=>$command){try{$left=$deadline-microtime(true);self::need($left>.1,'LsNodes refresh time limit reached.');$reports[$key]=['ok'=>true,'output'=>$this->run($command,min(1.3,$left),8192)];}catch(RuntimeException $e){$reports[$key]=['ok'=>false,'error'=>$e->getMessage()];}}
+        $result=['ok'=>true,'node'=>$node,'sampled_utc'=>gmdate('c'),'reports'=>$reports,'cached'=>false];$this->write($path,$result);return$result;
+    }
     public function handle(array $r):array{
         foreach($r as$k=>$v)self::need(is_string($k)&&is_string($v),'Invalid control request.');$actor=$r['actor']??'';self::need(preg_match('/^[A-Za-z0-9_-]{3,32}$/D',$actor)===1,'Invalid operator.');
         $state=$this->path('/var/lib/nodemin/install');$lockPath=$state.'/radio.lock';self::regular($lockPath);$lock=fopen($lockPath,'c');self::need($lock!==false,'Control storage unavailable.');if(!flock($lock,LOCK_EX|LOCK_NB)){fclose($lock);throw new RuntimeException('Another node request is running. Try again.');}
@@ -98,6 +110,7 @@ final class NmNodeControlService {
             $session=$this->loginSession($r['session_id']??'');$now=time();
             self::need(($session['user']??null)===$actor&&is_string($session['version']??null)&&hash_equals($entry['version'],$session['version'])&&hash_equals($entry['version'],$r['actor_version']??'')&&is_int($session['active']??null)&&$session['active']<=$now+60&&$now-$session['active']<3600,'Sign in to NodeMin again.');
             if(($r['operation']??'')==='host-info'){self::need($this->prefix==='','Live host information is disabled in test fixtures.');require_once __DIR__.'/Station.php';return ['ok'=>true,'ports'=>NmStation::ports($config)];}
+            if(($r['operation']??'')==='lsnodes-report')return $this->lsnodesReport($r['node']??'',$config);
             $tokenPath=$state.'/radio-sessions.json';$tokens=is_file($tokenPath)?$this->read($tokenPath,262144):[];foreach($tokens as$key=>$record)if(($record['expires']??0)<=$now)unset($tokens[$key]);
             $key=hash('sha256',$r['session_id']);self::need(isset($tokens[$key])||count($tokens)<64,'Too many active node sessions. Try again later.');
             $t=$tokens[$key]??['ids'=>[],'times'=>[]];$t['expires']=$session['active']+3600;$tokens[$key]=$t;
@@ -117,10 +130,10 @@ final class NmNodeControlService {
             catch(Throwable $e){$this->audit($actor,$node,$plan['label'],'failed-or-unconfirmed');throw $e;}
         }finally{flock($lock,LOCK_UN);fclose($lock);}
     }
-    private function run(string $command):string{
+    private function run(string $command,float $seconds=6,int $maximumBytes=49152):string{
         self::need($this->prefix==='','Live commands are disabled in test fixtures.');
         $p=proc_open(['/usr/sbin/asterisk','-rx',$command],[0=>['file','/dev/null','r'],1=>['pipe','w'],2=>['redirect',1]],$pipes);self::need(is_resource($p),'ASL3 command service unavailable.');$out='';$code=-1;$done=false;
-        try{stream_set_blocking($pipes[1],false);$end=microtime(true)+6;while(true){$out.=(string)stream_get_contents($pipes[1],8192);self::need(strlen($out)<=49152,'ASL3 report exceeded its limit.');$s=proc_get_status($p);if(!$s['running']){if($s['exitcode']>=0)$code=$s['exitcode'];if(feof($pipes[1])){$done=true;break;}}self::need(microtime(true)<$end,'ASL3 did not confirm completion. Check node status before trying again.');usleep(10000);}}
+        try{stream_set_blocking($pipes[1],false);$end=microtime(true)+$seconds;while(true){$out.=(string)stream_get_contents($pipes[1],8192);self::need(strlen($out)<=$maximumBytes,'ASL3 report exceeded its limit.');$s=proc_get_status($p);if(!$s['running']){if($s['exitcode']>=0)$code=$s['exitcode'];if(feof($pipes[1])){$done=true;break;}}self::need(microtime(true)<$end,'ASL3 did not confirm completion. Check node status before trying again.');usleep(10000);}}
         finally{if(!$done)proc_terminate($p);fclose($pipes[1]);$closed=proc_close($p);}
         self::need(($code>=0?$code:$closed)===0&&!preg_match('/No such command|Unable to connect|Usage:|No such node|not found|does not exist/i',$out),'ASL3 rejected the command or is unavailable.');
         // Never return an AMI secret accidentally printed by a local configuration variable.

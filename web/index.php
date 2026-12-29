@@ -35,6 +35,10 @@ try {
     if($api==='station'){require_once __DIR__.'/app/Station.php';$r=NmNodeControls::backend(['operation'=>'host-info','actor'=>$user,'actor_version'=>$_SESSION['version'],'session_id'=>session_id()]);nm_json(NmStation::report($settings['state_dir'],$r['ports']??[]));}
     $config=nm_config($settings['private_dir'].'/config.json');$nodes=nm_nodes($config);$selected=nm_select_node($nodes,$_GET['node']??null);
     foreach(['station_name','callsign','location','weather_zip','weather_label']as$key)if(is_string($config['station'][$key]??null))$settings[$key]=$config['station'][$key];
+    if($api==='lsnodes'){
+        if(!$selected){http_response_code(409);nm_json(['error'=>'Configure a local node first.']);}
+        require_once __DIR__.'/app/LsNodes.php';$r=NmNodeControls::backend(['operation'=>'lsnodes-report','node'=>$selected['number'],'actor'=>$user,'actor_version'=>$_SESSION['version'],'session_id'=>session_id()]);nm_json(NmLsNodes::normalize($r,$config));
+    }
     if($api==='weather'){require_once __DIR__.'/app/Weather.php';nm_json(NmWeather::report($config,$settings['state_dir']));}
     if($api==='wireguard'){if(!nm_admin_allowed($config,$user)){http_response_code(403);nm_json(['error'=>'Administrator access required.']);}nm_json(nm_admin_update($auth,$config,['operation'=>'wireguard-status']));}
     if($api==='node'){
@@ -42,7 +46,7 @@ try {
         nm_json(nm_asl_snapshot($config,$selected['number'],$settings['state_dir']));
     }
     if($api!==''){http_response_code(404);nm_json(['error'=>'Unknown endpoint.']);}
-    $view=$_GET['view']??'overview';if(!is_string($view)||!in_array($view,['overview','links','diagnostics','radio','applications','settings','terminal'],true)){http_response_code(404);exit('Page not found.');}
+    $view=$_GET['view']??'overview';if(!is_string($view)||!in_array($view,['overview','links','diagnostics','lsnodes','radio','applications','settings','terminal'],true)){http_response_code(404);exit('Page not found.');}
     $model=['settings'=>$settings,'nodes'=>$nodes,'selected'=>$selected,'health'=>nm_health(),'applications'=>nm_applications(),'preview'=>false,'user'=>$user,'csrf'=>$csrf];
     $model['admin']=nm_admin_allowed($config,$user);$model['admin_notice']=$adminNotice;if($model['admin'])$model['admin_users']=array_keys($auth->users);
     $model['settings_module']=($_GET['module']??'')==='wireguard'?'wireguard':'';

@@ -5,14 +5,15 @@ require_once __DIR__.'/NodeControls.php';
 $preview = $model['preview']; $selected = $model['selected']; $health = $model['health'];
 // W5UOK edit 2026-12-29: identify the node operations page in navigation.
 $pages = ['overview' => ['Overview','grid'], 'links' => ['Node Link/Controls','nodes'], 'diagnostics' => ['Diagnostics','activity'], 'radio' => ['Web Radio','mic'], 'applications' => ['Applications','activity'], 'settings' => ['Settings','settings']];
-$navigation=$pages;$pages['terminal']=['SSH Terminal','settings'];
+$navigation=$pages;$pages['terminal']=['SSH Terminal','settings'];$pages['lsnodes']=['LsNodes','nodes'];
 $legacy = null; foreach ($model['applications'] as $app) if ($app['name'] === 'Supermon (optional)' && $app['available']) $legacy = $app['url'];
 ?>
 <!doctype html><html lang="en" data-theme="dark"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#101c26"><title><?= nm_h($pages[$view][0]) ?> / NodeMin</title>
-<link rel="stylesheet" href="assets/nodemin.css?v=audio-devices-1">
-<script src="assets/nodemin.js?v=dusk-1" defer></script>
+<link rel="stylesheet" href="assets/nodemin.css?v=lsnodes-1">
+<script src="assets/nodemin.js?v=lsnodes-2" defer></script>
+<?php if($view==='lsnodes'&&!$preview):?><script src="assets/lsnodes.js?v=1" defer></script><?php endif;?>
 <?php if($view==='overview'&&!$preview):?><script src="assets/overview.js?v=1" defer></script><?php endif;?>
 <?php if(($model['settings_module']??'')==='wireguard'&&!$preview):?><script src="assets/wireguard.js?v=1" defer></script><?php endif;?>
 <?php if(in_array($view,['links','diagnostics'],true)):?><script src="assets/node-control.js?v=ini-favorites-1" defer></script><?php endif;?>
@@ -37,8 +38,8 @@ $legacy = null; foreach ($model['applications'] as $app) if ($app['name'] === 'S
   <?php if (!$preview): ?><form method="post" action="index.php" class="logout-form"><input type="hidden" name="action" value="logout"><input type="hidden" name="csrf" value="<?= nm_h($model['csrf']) ?>"><button class="button secondary" type="submit">Sign out</button></form><?php endif; ?></header>
   <main id="content">
     <?php if ($preview): ?><div class="preview-notice" role="status"><strong>DESIGN PREVIEW</strong> Sample station and link data. This file is not connected to a node.</div><?php endif; ?>
-    <div class="page-heading"><div><p class="eyebrow"><?= $view === 'radio' ? 'BROWSER AUDIO WORKSPACE' : 'NODEMIN / ' . strtoupper(nm_h($pages[$view][0])) ?></p><h1><?= $view === 'overview' ? 'Your station, at a glance.' : nm_h($pages[$view][0]) ?></h1><p class="muted"><?= ['overview'=>'A clear view of your node, its links, and the tools you use.', 'links'=>'Live connections and operating controls for your local node.', 'diagnostics'=>'ASL3 reports, Rpt Stats and named system controls for your local node.', 'radio'=>'Record in your browser. Receive and transmit through an authenticated IAX2 bridge.', 'applications'=>'Your installed station tools, together in one place.', 'settings'=>'Display preferences and the configuration behind this dashboard.', 'terminal'=>'A Linux terminal in your browser.'][$view] ?></p></div>
-    <?php if (in_array($view, ['overview','links','diagnostics'], true)): ?>
+    <div class="page-heading"><div><p class="eyebrow"><?= $view === 'radio' ? 'BROWSER AUDIO WORKSPACE' : 'NODEMIN / ' . strtoupper(nm_h($pages[$view][0])) ?></p><h1><?= $view === 'overview' ? 'Your station, at a glance.' : nm_h($pages[$view][0]) ?></h1><p class="muted"><?= ['overview'=>'A clear view of your node, its links, and the tools you use.', 'links'=>'Live connections and operating controls for your local node.', 'diagnostics'=>'ASL3 reports, Rpt Stats and named system controls for your local node.', 'radio'=>'Record in your browser. Receive and transmit through an authenticated IAX2 bridge.', 'applications'=>'Your installed station tools, together in one place.', 'settings'=>'Display preferences and the configuration behind this dashboard.', 'lsnodes'=>'Detailed local node statistics, reported network connections and ASL3 registrations.', 'terminal'=>'A Linux terminal in your browser.'][$view] ?></p></div>
+    <?php if (in_array($view, ['overview','links','diagnostics','lsnodes'], true)): ?>
       <form class="node-select" action="<?= $preview ? 'index.html' : 'index.php' ?>" method="get"><input type="hidden" name="view" value="<?= nm_h($view) ?>"><label for="node-select">SELECT NODE</label><div><select id="node-select" name="node" <?= $preview || !$model['nodes'] ? 'disabled' : '' ?>><?php foreach ($model['nodes'] as $node): ?><option value="<?= nm_h($node['number']) ?>" <?= $selected && $node['number'] === $selected['number'] ? 'selected' : '' ?>><?= nm_h($node['number']) ?></option><?php endforeach; ?><?php if (!$model['nodes']): ?><option>No configured nodes</option><?php endif; ?></select><button class="button" <?= $preview || !$model['nodes'] ? 'disabled' : '' ?>>View</button></div></form>
     <?php endif; ?></div>
 
@@ -59,13 +60,21 @@ $legacy = null; foreach ($model['applications'] as $app) if ($app['name'] === 'S
       </div>
 
     </div>
+    <?php elseif ($view === 'lsnodes'): ?>
+    <!-- W5UOK edit 2026-12-29: independent PHP LsNodes report; no calls to Supermon CGI. -->
+    <section class="panel"><div class="section-title"><h2>Status for node <?= nm_h($selected['number']??'Not configured') ?></h2><button id="lsnodes-refresh" class="button primary" <?= $preview||!$selected?'disabled':'' ?>>Refresh LsNodes</button></div><p id="lsnodes-message" class="notice" role="status"><?= $preview?'Offline layout preview.':'Reading current ASL3 reports...' ?></p><div class="button-row"><a class="button secondary" href="<?= nm_h(nm_route('links',$model)) ?>">Node Link/Controls</a><a class="button secondary" href="<?= nm_h(nm_route('diagnostics',$model)) ?>">Diagnostics</a><a class="button secondary" href="https://stats.allstarlink.org/getstatus.cgi?<?= nm_h($selected['number']??'') ?>" target="_blank" rel="noopener noreferrer">Bubble Chart</a></div></section>
+    <div class="radio-grid lsnodes-grid"><section class="panel"><h2>Node statistics</h2><div class="table-scroll"><table class="node-links-table" id="lsnodes-statistics-table"><thead><tr><th>Statistic</th><th>Value</th></tr></thead><tbody id="lsnodes-statistics"><tr><td colspan="2">Waiting for node statistics...</td></tr></tbody></table></div></section>
+    <section class="panel"><h2>Reported network nodes</h2><p class="caption">Local node plus direct and indirect nodes reported by ASL3. Direct links are marked with *. Frequency / Description comes from the local ASL3 directory; missing entries are shown as Unknown. Up to 200 network entries.</p><div class="table-scroll"><table class="node-links-table"><thead><tr><th>Node</th><th>Callsign</th><th>Frequency / Description</th><th>Location</th><th>Connection</th><th>Mode</th></tr></thead><tbody id="lsnodes-network"><tr><td colspan="6">Waiting for the network report...</td></tr></tbody></table></div></section></div>
+    <section class="panel"><h2>Direct connection details</h2><div class="table-scroll"><table class="node-links-table"><thead><tr><th>Node / User</th><th>Peer</th><th>Reconnects</th><th>Direction</th><th>Connect time</th><th>State</th></tr></thead><tbody id="lsnodes-direct"><tr><td colspan="6">Waiting for direct links...</td></tr></tbody></table></div></section>
+    <section class="panel"><h2>HTTP / RPT registrations</h2><pre id="lsnodes-registrations" class="node-command-output">Reading registration status...</pre></section><section class="panel"><h2>IAX2 registrations</h2><pre id="lsnodes-iax_registry" class="node-command-output">Reading registration status...</pre></section>
+    <section class="panel"><details><summary>ASL3 report details</summary><pre id="lsnodes-raw" class="node-command-output">Waiting for reports...</pre></details><p class="caption">Read-only. Refreshes every 30 seconds while visible; server results are shared for 15 seconds. This page does not transmit, connect nodes, perform external directory requests or reverse-DNS lookups.</p></section>
     <?php elseif ($view === 'diagnostics'): ?>
     <!-- W5UOK edit 2026-12-29: move Rpt Stats and Control from Node Links to Diagnostics. -->
     <section class="panel node-controls" id="node-controls" data-operator="<?= $preview?'false':'true' ?>" aria-labelledby="diagnostics-title">
       <div class="section-title"><h2 id="diagnostics-title">Node diagnostics</h2><span class="badge neutral">Local <?= nm_h($selected['number']??'not configured') ?></span></div>
       <input type="hidden" id="node-control-csrf" value="<?= nm_h($model['csrf']??'') ?>">
       <label for="remote-node">Remote node for public stats (optional)<input id="remote-node" inputmode="numeric" pattern="[0-9]{3,10}" maxlength="10" placeholder="Leave blank for local Rpt Stats"></label>
-      <div class="button-row"><button type="button" class="button primary" data-node-action="stats" <?= $preview||!$selected?'disabled':'' ?>>Rpt Stats</button></div>
+      <div class="button-row"><button type="button" class="button primary" data-node-action="stats" <?= $preview||!$selected?'disabled':'' ?>>Rpt Stats</button><a class="button secondary" href="<?= nm_h(nm_route('lsnodes',$model)) ?>" target="_blank" rel="noopener noreferrer">LsNodes</a></div>
       <p class="caption">With the remote field blank, Rpt Stats shows a local ASL3 report below. Enter a remote node to open its public statistics in a new tab.</p>
       <section id="node-control-panel" class="node-tool-panel"><h3>Control</h3><p class="caption">Select a named report or control. Items marked radio change can affect the repeater or linked nodes.</p><form id="node-control-form"><label>ASL3 control<select id="node-control-choice"><?php foreach(NmNodeControlService::controls()as$key=>$entry):?><option value="<?= nm_h($key) ?>"><?= nm_h($entry[0]).($entry[2]?' - radio change':' - report') ?></option><?php endforeach;?></select></label><button class="button" type="submit" <?= $preview||!$selected?'disabled':'' ?>>Run selected control</button></form></section>
       <p id="node-command-message" class="notice" role="status" hidden></p><pre id="node-command-output" class="node-command-output" tabindex="0" hidden></pre>

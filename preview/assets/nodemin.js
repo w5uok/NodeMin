@@ -67,7 +67,6 @@
   document.addEventListener('visibilitychange',()=>{if(document.hidden){stop();badge('Tab inactive');set('feed-detail','Automatic updates resume when you return to this tab.');}else start();});
   window.addEventListener('pagehide',stop);window.addEventListener('pageshow',event=>{if(event.persisted)start();});
   byId('node-links-bubble')?.addEventListener('click',event=>{if(event.ctrlKey||event.metaKey||event.shiftKey)return;if(!/^[0-9]{3,10}$/.test(node))return;event.preventDefault();window.open('https://stats.allstarlink.org/getstatus.cgi?'+encodeURIComponent(node),'NodeMinBubble'+node,'popup=yes,width=1200,height=850,resizable=yes,scrollbars=yes,noopener,noreferrer');});
-  byId('node-lsnodes')?.addEventListener('click',()=>{const details=byId('node-network-panel');if(details)details.open=true;});
 
   byId('refresh-health')?.addEventListener('click',async()=>{
     if(preview)return;const button=byId('refresh-health');button.disabled=true;const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),8000);
