@@ -51,6 +51,7 @@ final class NmAccountService {
             if($operation==='settings'){
                 $station=$config['station']??[];
                 foreach(['station_name'=>120,'callsign'=>32,'location'=>160]as$key=>$limit){$value=trim($r[$key]??'');self::need(strlen($value)<=$limit&&!preg_match('/[\x00-\x1f\x7f]/',$value)&&preg_match('//u',$value)===1,'A station field is too long or contains invalid characters.');if($key!=='location')self::need($value!=='','Station name and callsign are required.');$station[$key]=$value;}
+                if(array_key_exists('weather_zip',$r)){$zip=trim($r['weather_zip']);$label=trim($r['weather_label']??'');self::need($zip===''||preg_match('/^[0-9]{5}$/D',$zip)===1,'Weather ZIP must be five digits or blank.');self::need(strlen($label)<=100&&!preg_match('/[\x00-\x1f\x7f]/',$label)&&preg_match('//u',$label)===1,'Weather location label is invalid.');$station['weather_zip']=$zip;$station['weather_label']=$label;}
                 $config['station']=$station;$config['nodes']=self::nodes($r['nodes']??'');$this->write($configPath,self::json($config));$this->audit($actor,$operation,'station','completed');return ['ok'=>true,'message'=>'Station information and node list saved.'];
             }
             if($operation==='delete'){

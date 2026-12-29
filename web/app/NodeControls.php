@@ -11,11 +11,6 @@ final class NmNodeControls {
         finally{if(!$done)proc_terminate($p);foreach($pipes as$pipe)if(is_resource($pipe))fclose($pipe);proc_close($p);}
         $data=json_decode($out,true);if(!is_array($data)||empty($data['ok']))throw new RuntimeException(is_string($data['error']??null)?$data['error']:'Node control service unavailable. Install the latest NodeMin package.');return $data;
     }
-    public static function authorize(string $password):void{
-        $r=self::backend(['operation'=>'authorize','actor'=>$_SESSION['user'],'actor_version'=>$_SESSION['version'],'current_password'=>$password]);
-        if(!is_string($r['token']??null)||preg_match('/^[a-f0-9]{64}$/D',$r['token'])!==1||!is_int($r['expires']??null))throw new RuntimeException('Invalid operator authorization response.');
-        $_SESSION['nm_control_token']=$r['token'];$_SESSION['nm_control_expires']=$r['expires'];
-    }
     public static function lookup(string $node,string $path='/var/lib/asterisk/astdb.txt'):array{
         if(preg_match('/^[0-9]{3,10}$/D',$node)!==1)throw new InvalidArgumentException('Enter a numeric node number.');
         $f=@fopen($path,'rb');if(!$f)throw new RuntimeException('The local ASL3 node directory is unavailable.');$bytes=0;$lines=0;

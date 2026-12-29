@@ -5,7 +5,6 @@ if(PHP_SAPI!=='cli'&&!defined('NODEMIN')){http_response_code(404);exit;}
 final class NmNodeControlService {
     public function __construct(public string $prefix=''){}
     private static function need(bool $ok,string $message):void{if(!$ok)throw new RuntimeException($message);}
-    public static function allowed(array $config,string $actor):bool{foreach(['user_admin_users','radio_control_users']as$key)if(is_array($config[$key]??null)&&in_array($actor,$config[$key],true))return true;return false;}
     public static function controls():array{return [
         'stats'=>['Node statistics','rpt stats %node%',false], 'links'=>['Link statistics','rpt lstats %node%',false],
         'version'=>['Asterisk version','core show version',false], 'uptime'=>['Asterisk uptime','core show uptime',false],
@@ -41,20 +40,35 @@ final class NmNodeControlService {
     private function read(string $path,int $limit=131072):array{self::regular($path);$f=fopen($path,'rb');self::need($f!==false,'Control storage unavailable.');try{$s=stream_get_contents($f,$limit+1);}finally{fclose($f);}self::need(is_string($s)&&strlen($s)<=$limit,'Control storage exceeded its limit.');$a=json_decode($s,true,32,JSON_THROW_ON_ERROR);self::need(is_array($a),'Invalid control storage.');return $a;}
     private function write(string $path,array $data,int $mode=0600):void{self::regular($path);$t=tempnam(dirname($path),'.nm-control-');self::need($t!==false,'Cannot prepare control storage.');try{$s=json_encode($data,JSON_THROW_ON_ERROR|JSON_PRETTY_PRINT)."\n";self::need(strlen($s)<=262144,'Control storage exceeded its limit.');self::need(file_put_contents($t,$s)===strlen($s)&&chmod($t,$mode),'Cannot save controls.');if(PHP_OS_FAMILY!=='Windows')self::need(chown($t,0)&&chgrp($t,$mode===0640?posix_getpwnam('www-data')['gid']:0),'Cannot protect controls.');self::need(rename($t,$path),'Cannot commit controls.');}finally{if(is_file($t))unlink($t);}}
     private function audit(string $actor,string $node,string $operation,string $result):void{$p=$this->path('/var/lib/nodemin/install/node-commands.jsonl');self::regular($p);if(is_file($p)&&filesize($p)>1048576){self::regular($p.'.1');if(is_file($p.'.1'))unlink($p.'.1');self::need(rename($p,$p.'.1'),'Cannot rotate command audit.');}$s=json_encode(['utc'=>gmdate('c'),'actor'=>$actor,'node'=>$node,'operation'=>$operation,'result'=>$result],JSON_THROW_ON_ERROR)."\n";self::need(file_put_contents($p,$s,FILE_APPEND)===strlen($s)&&chmod($p,0600),'Command audit unavailable.');}
+    // W5UOK edit 2026-12-29: parse scalar PHP session records without unserializing objects or executing session contents.
+    public static function sessionValues(string $raw):array{
+        self::need(strlen($raw)<=16384,'NodeMin session exceeded its limit.');$out=[];$pos=0;$end=strlen($raw);
+        while($pos<$end){self::need(preg_match('/\G([A-Za-z_][A-Za-z0-9_]{0,63})\|/',$raw,$m,0,$pos)===1,'Invalid NodeMin session format.');$name=$m[1];self::need(!array_key_exists($name,$out),'Duplicate NodeMin session field.');$pos+=strlen($m[0]);
+            if(preg_match('/\Gs:([0-9]{1,5}):"/',$raw,$m,0,$pos)===1){$pos+=strlen($m[0]);$length=(int)$m[1];self::need($length<=16384&&substr($raw,$pos+$length,2)==='";','Invalid NodeMin session string.');$out[$name]=substr($raw,$pos,$length);$pos+=$length+2;}
+            elseif(preg_match('/\Gi:([0-9]{1,12});/',$raw,$m,0,$pos)===1){$out[$name]=(int)$m[1];$pos+=strlen($m[0]);}
+            elseif(preg_match('/\Gb:([01]);/',$raw,$m,0,$pos)===1){$out[$name]=$m[1]==='1';$pos+=strlen($m[0]);}
+            elseif(substr($raw,$pos,2)==='N;'){$out[$name]=null;$pos+=2;}
+            else throw new RuntimeException('Unsupported NodeMin session value. Sign in again.');
+        }return $out;
+    }
+    private function loginSession(string $id):array{
+        self::need(preg_match('/^[A-Za-z0-9,-]{16,128}$/D',$id)===1,'Sign in to NodeMin again.');$path=$this->path('/var/lib/nodemin/web/sessions/sess_'.$id);self::regular($path);
+        self::need(is_file($path),'Sign in to NodeMin again.');if($this->prefix===''&&PHP_OS_FAMILY!=='Windows')self::need(fileowner($path)===(posix_getpwnam('www-data')['uid']??-1),'Invalid NodeMin session ownership.');
+        $f=@fopen($path,'rb');self::need($f!==false,'Sign in to NodeMin again.');try{self::need(flock($f,LOCK_SH|LOCK_NB),'NodeMin session is busy. Try again.');$raw=stream_get_contents($f,16385);flock($f,LOCK_UN);}finally{fclose($f);}self::need(is_string($raw),'Cannot read NodeMin session.');return self::sessionValues($raw);
+    }
     public function handle(array $r):array{
         foreach($r as$k=>$v)self::need(is_string($k)&&is_string($v),'Invalid control request.');$actor=$r['actor']??'';self::need(preg_match('/^[A-Za-z0-9_-]{3,32}$/D',$actor)===1,'Invalid operator.');
         $state=$this->path('/var/lib/nodemin/install');$lockPath=$state.'/radio.lock';self::regular($lockPath);$lock=fopen($lockPath,'c');self::need($lock!==false,'Control storage unavailable.');if(!flock($lock,LOCK_EX|LOCK_NB)){fclose($lock);throw new RuntimeException('Another node request is running. Try again.');}
         try{
             $configPath=$this->path('/etc/nodemin/config.json');$usersPath=$this->path('/etc/nodemin/users.json');foreach([$configPath,$usersPath]as$p)if(PHP_OS_FAMILY!=='Windows')self::need(fileowner($p)===0,'Operator configuration must be root-owned.');
             $config=$this->read($configPath,262144);$users=$this->read($usersPath)['users']??[];$entry=$users[$actor]??null;
-            self::need(self::allowed($config,$actor)&&is_array($entry)&&is_string($entry['version']??null)&&hash_equals($entry['version'],$r['actor_version']??''),'Node control access is not authorized.');
-            $tokenPath=$state.'/radio-tokens.json';$tokens=is_file($tokenPath)?$this->read($tokenPath,262144):[];$now=time();foreach($tokens as$key=>$t)if(($t['expires']??0)<=$now)unset($tokens[$key]);
-            if(($r['operation']??'')==='authorize'){
-                $ratePath=$state.'/radio-login-rate.json';$rates=is_file($ratePath)?$this->read($ratePath):[];foreach($rates as$key=>$v)if($now-($v['since']??0)>=900)unset($rates[$key]);self::need(($rates[$actor]['count']??0)<5,'Too many incorrect passwords. Try again in 15 minutes.');
-                $password=$r['current_password']??'';if(strlen($password)>72||!password_verify($password,$entry['hash'])){$rates[$actor]=['since'=>$rates[$actor]['since']??$now,'count'=>($rates[$actor]['count']??0)+1];$this->write($ratePath,$rates);$this->audit($actor,'','authorize','password-rejected');throw new RuntimeException('Current NodeMin password is incorrect.');}
-                unset($rates[$actor]);$this->write($ratePath,$rates);self::need(count($tokens)<64,'Too many active operator sessions. Try again after they expire.');$token=bin2hex(random_bytes(32));$tokens[hash('sha256',$token)]=['actor'=>$actor,'version'=>$entry['version'],'expires'=>$now+1800,'ids'=>[],'times'=>[]];$this->write($tokenPath,$tokens);$this->audit($actor,'','authorize','authorized');return ['ok'=>true,'token'=>$token,'expires'=>$now+1800];
-            }
-            $key=hash('sha256',$r['token']??'');$t=$tokens[$key]??null;self::need(is_array($t)&&$t['actor']===$actor&&hash_equals($t['version'],$entry['version']),'Enable node controls again with your current NodeMin password.');
+            self::need(is_array($entry)&&is_string($entry['version']??null),'NodeMin account no longer exists.');
+            $session=$this->loginSession($r['session_id']??'');$now=time();
+            self::need(($session['user']??null)===$actor&&is_string($session['version']??null)&&hash_equals($entry['version'],$session['version'])&&hash_equals($entry['version'],$r['actor_version']??'')&&is_int($session['active']??null)&&$session['active']<=$now+60&&$now-$session['active']<3600,'Sign in to NodeMin again.');
+            if(($r['operation']??'')==='host-info'){self::need($this->prefix==='','Live host information is disabled in test fixtures.');require_once __DIR__.'/Station.php';return ['ok'=>true,'ports'=>NmStation::ports($config)];}
+            $tokenPath=$state.'/radio-sessions.json';$tokens=is_file($tokenPath)?$this->read($tokenPath,262144):[];foreach($tokens as$key=>$record)if(($record['expires']??0)<=$now)unset($tokens[$key]);
+            $key=hash('sha256',$r['session_id']);self::need(isset($tokens[$key])||count($tokens)<64,'Too many active node sessions. Try again later.');
+            $t=$tokens[$key]??['ids'=>[],'times'=>[]];$t['expires']=$session['active']+3600;$tokens[$key]=$t;
             $node=$r['node']??'';$operation=$r['operation']??'';
             if(in_array($operation,['favorite-save','favorite-delete'],true)){
                 self::plan(['operation'=>'connect','node'=>$node,'target'=>$r['target']??''],$config);$p=$this->path('/etc/nodemin/node-favorites.json');$f=is_file($p)?$this->read($p,262144):[];$list=$f[$node]??[];$target=$r['target'];

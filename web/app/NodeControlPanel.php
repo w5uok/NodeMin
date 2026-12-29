@@ -1,14 +1,13 @@
 <?php
 // W5UOK edit 2026-12-29: native Overview operator controls; no Supermon routes or dependencies.
 if(!defined('NODEMIN')){http_response_code(404);exit;}
-$operator=!empty($model['node_operator']);$enabled=!empty($model['node_controls_enabled']);
+$operator=!$model['preview'];
 ?>
-<section class="panel node-controls" id="node-controls" data-operator="<?= $operator?'true':'false' ?>" data-enabled="<?= $enabled?'true':'false' ?>" aria-labelledby="node-controls-title">
+<section class="panel node-controls" id="node-controls" data-operator="<?= $operator?'true':'false' ?>" aria-labelledby="node-controls-title">
 <div class="section-title"><div><p class="eyebrow">LOCAL AND REMOTE</p><h2 id="node-controls-title">Node controls</h2></div><span class="badge neutral">Local <?= nm_h($selected['number']??'not configured') ?></span></div>
 <p class="caption">Commands apply from the selected local node. Monitor and Local Monitor use ASL3 link modes; they do not play audio in this browser.</p>
 <div class="node-command-target"><label for="remote-node">Remote node / lookup<input id="remote-node" inputmode="numeric" pattern="[0-9]{3,10}" maxlength="10" placeholder="Enter node number" autocomplete="off"></label><label class="node-permanent"><input id="permanent-link" type="checkbox">Permanent</label></div>
 <div class="button-row node-command-buttons"><?php foreach(['connect'=>'Connect','disconnect'=>'Disconnect','monitor'=>'Monitor','local-monitor'=>'Local Monitor','dtmf'=>'DTMF','lookup'=>'Lookup','stats'=>'Rpt Stats','bubble'=>'Bubble Chart','control'=>'Control','favorites'=>'Favorites']as$key=>$label):?><button type="button" class="button <?= $key==='connect'?'primary':'secondary' ?>" data-node-action="<?= $key ?>" <?= $preview||!$selected?'disabled':'' ?>><?= $label ?></button><?php endforeach;?></div>
-<?php if(!$preview&&$operator):?><form id="node-unlock" class="node-unlock" <?= $enabled?'hidden':'' ?>><label>Current NodeMin password<input type="password" name="current_password" maxlength="72" required autocomplete="current-password"></label><button class="button" type="submit">Enable node controls</button><p class="caption">Normally enabled at sign-in. Re-enter your password here when the operator session expires.</p></form><?php elseif(!$preview):?><p class="caption">Lookup, Favorites and Bubble Chart are available. Radio commands require an authorized operator account.</p><?php endif;?>
 <input type="hidden" id="node-control-csrf" value="<?= nm_h($model['csrf']??'') ?>">
 <p id="node-command-message" class="notice" role="status" hidden></p>
 <section id="node-dtmf-panel" class="node-tool-panel" hidden><h3>DTMF commands</h3><p class="caption">Runs the selected node's configured DTMF functions. These may key the radio or affect linked nodes.</p><form id="node-dtmf-form"><label>Digits<input id="node-dtmf" maxlength="64" pattern="[0-9A-Da-d*#]{1,64}" required autocomplete="off" placeholder="* followed by your command"></label><button class="button" type="submit">Send DTMF</button></form></section>

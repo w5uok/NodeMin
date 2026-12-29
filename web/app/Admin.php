@@ -7,7 +7,8 @@ function nm_admin_update(NmAuth $auth,array $config,array $post): array{
     $actor=$_SESSION['user']??'';
     if(!$auth->valid()||!is_string($actor)||!nm_admin_allowed($config,$actor))throw new RuntimeException('Administrator access required.');
     $request=['actor'=>$actor,'actor_version'=>$_SESSION['version']];
-    foreach(['operation','current_password','target','password','confirm_password','confirm_delete','station_name','callsign','location','nodes','wg_config','wg_private_key','wg_mode','wg_iax_port','wg_rtcm_port','wg_ami_port','wg_echolink','wg_rtcm','wg_ami','wg_http','wg_https','wg_cockpit','wg_ssh','wg_confirm','wg_delete_zone']as$key){$value=$post[$key]??'';if(!is_string($value))throw new RuntimeException('Invalid form input.');$request[$key]=$value;}
+    foreach(['operation','current_password','target','password','confirm_password','confirm_delete','station_name','callsign','location','nodes','wg_config','wg_private_key','wg_mode','wg_iax_port','wg_rtcm_port','wg_ami_port','wg_echolink','wg_rtcm','wg_ami','wg_http','wg_https','wg_cockpit','wg_ssh','wg_confirm','wg_delete_zone','weather_zip','weather_label']as$key){$value=$post[$key]??'';if(!is_string($value))throw new RuntimeException('Invalid form input.');$request[$key]=$value;}
+    if(!array_key_exists('weather_zip',$post))unset($request['weather_zip'],$request['weather_label']);
     $bytes=json_encode($request,JSON_THROW_ON_ERROR);if(strlen($bytes)>32768)throw new RuntimeException('Form input is too large.');
     $p=proc_open(['/usr/bin/sudo','-n','/usr/bin/php','/var/www/html/nodemin/app/AccountService.php'],[0=>['pipe','r'],1=>['pipe','w'],2=>['file','/dev/null','w']],$pipes);
     if(!is_resource($p))throw new RuntimeException('Administration service unavailable.');$done=false;$output='';

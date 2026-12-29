@@ -3,6 +3,8 @@
 declare(strict_types=1);
 if (!defined('NODEMIN')) { http_response_code(404); exit; }
 final class NmAuth {
+    // W5UOK edit 2026-12-29: one-hour inactivity timeout across all NodeMin pages.
+    public const IDLE_SECONDS=3600;
     public array $users;
     public function __construct(public string $private, public string $state) {
         $raw=nm_read($private.'/users.json',131072);$data=json_decode($raw,true);
@@ -14,12 +16,12 @@ final class NmAuth {
         $secure=($_SERVER['HTTPS']??'')==='on'||($_SERVER['SERVER_PORT']??'')==='443';
         if(!$secure)throw new RuntimeException('Use a trusted HTTPS address for NodeMin login and audio.');
         session_save_path($this->state.'/sessions');session_name('nodemin1');
-        session_start(['use_strict_mode'=>1,'cookie_httponly'=>true,'cookie_secure'=>true,'cookie_samesite'=>'Lax','cookie_path'=>'/nodemin/','gc_probability'=>1,'gc_divisor'=>100,'gc_maxlifetime'=>1800]);
+        session_start(['use_strict_mode'=>1,'serialize_handler'=>'php','cookie_httponly'=>true,'cookie_secure'=>true,'cookie_samesite'=>'Lax','cookie_path'=>'/nodemin/','gc_probability'=>1,'gc_divisor'=>100,'gc_maxlifetime'=>self::IDLE_SECONDS]);
         $_SESSION['csrf']??=bin2hex(random_bytes(24));
     }
     public function valid(bool $touch=false): bool {
         $user=$_SESSION['user']??'';$entry=is_string($user)?($this->users[$user]??null):null;
-        $valid=is_array($entry)&&is_string($entry['version']??null)&&is_string($_SESSION['version']??null)&&hash_equals($entry['version'],$_SESSION['version'])&&time()-(int)($_SESSION['active']??0)<1800;
+        $valid=is_array($entry)&&is_string($entry['version']??null)&&is_string($_SESSION['version']??null)&&hash_equals($entry['version'],$_SESSION['version'])&&time()-(int)($_SESSION['active']??0)<self::IDLE_SECONDS;
         if($valid&&$touch)$_SESSION['active']=time();return $valid;
     }
     public function csrf(mixed $token): bool {return is_string($token)&&isset($_SESSION['csrf'])&&hash_equals($_SESSION['csrf'],$token);}

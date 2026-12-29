@@ -1,15 +1,21 @@
 {
   "nodes": [
-    { "number": "1999", "name": "Replace with your ASL3 node" }
+    {
+      "number": "1999",
+      "name": "Replace with your ASL3 node"
+    }
   ],
   "system_manager_users": [],
   "announcement_manager_users": [],
   "user_admin_users": [],
-  "radio_control_users": [],
   "ami": {
     "host": "127.0.0.1",
     "port": 5038,
     "username": "nodemin-monitor",
     "secret": "REPLACE_ON_YOUR_NODE"
+  },
+  "station": {
+    "weather_zip": "",
+    "weather_label": ""
   }
 }

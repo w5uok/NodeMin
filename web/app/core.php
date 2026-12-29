@@ -43,6 +43,7 @@ function nm_health(): array {
 }
 function nm_applications(string $parent = '/var/www/html'): array {
     return [
+        ['name'=>'SSH Terminal','category'=>'Linux administration','detail'=>'Open the installed Cockpit browser terminal using your Linux account.','url'=>'/nodemin/index.php?view=terminal','available'=>is_file('/usr/share/cockpit/systemd/terminal.html')||is_file('/usr/share/cockpit/system/terminal.html'),'icon'=>'settings'],
         ['name'=>'Supermon (optional)','category'=>'Other dashboards','detail'=>'Open a separately installed Supermon dashboard. NodeMin does not depend on it.','url'=>'/supermon/','available'=>is_file($parent.'/supermon/index.php'),'icon'=>'nodes'],
         ['name'=>'System Manager','category'=>'NodeMin tools','detail'=>'Firewall, system status and login history in a new tab. Uses your NodeMin login; administrator authorization is required.','url'=>'/nodemin/system-manager.php','available'=>is_file('/usr/local/sbin/supermon-firewall-readonly')&&is_file('/usr/local/sbin/supermon-system-readonly')&&is_file('/usr/local/sbin/supermon-firewall-editor')&&is_file('/usr/local/sbin/supermon-firewall-audit'),'icon'=>'shield'],
         ['name'=>'Announcement Manager','category'=>'Station audio','detail'=>'Generate, upload, schedule and play announcements in a new tab. Uses your authorized NodeMin login and installed announcement tools.','url'=>'/nodemin/announcement-manager.php','available'=>is_file('/usr/local/share/announcement-manager/announcement.inc'),'icon'=>'speaker'],

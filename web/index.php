@@ -20,8 +20,6 @@ try {
         if(($_POST['action']??'')==='logout'){if(!empty($_SESSION['nm_manager_audited'])&&$auth->valid()){try{require_once __DIR__.'/app/Manager.php';NmManager::report('audit',['action'=>'append','event'=>'firewall_logout','ip'=>(string)($_SERVER['REMOTE_ADDR']??''),'browser'=>'NodeMin user '.($_SESSION['user']??'')]);}catch(Throwable){error_log('NodeMin manager logout audit unavailable.');}}$auth->logout();header('Location: index.php',true,303);exit;}
         if(($_POST['action']??'')!=='login'||$api!==''){http_response_code(405);exit;}
         if($auth->login($_POST['username']??null,$_POST['password']??null)){
-            // W5UOK edit 2026-12-29: same login authorizes bounded radio operations; no password is saved in the session.
-            try{if(NmNodeControlService::allowed(nm_config($settings['private_dir'].'/config.json'),$_SESSION['user']))NmNodeControls::authorize($_POST['password']);}catch(Throwable){error_log('NodeMin operator authorization unavailable; dashboard login succeeded.');}
             session_write_close();header('Location: index.php',true,303);exit;
         }
         $loginError='Login failed or temporarily limited. Check your credentials or try again in 15 minutes.';http_response_code(403);
@@ -34,18 +32,19 @@ try {
     if($method==='HEAD')exit;
     if($api==='session')nm_json(['authorized'=>true]);
     if($api==='health')nm_json(nm_health());
+    if($api==='station'){require_once __DIR__.'/app/Station.php';$r=NmNodeControls::backend(['operation'=>'host-info','actor'=>$user,'actor_version'=>$_SESSION['version'],'session_id'=>session_id()]);nm_json(NmStation::report($settings['state_dir'],$r['ports']??[]));}
     $config=nm_config($settings['private_dir'].'/config.json');$nodes=nm_nodes($config);$selected=nm_select_node($nodes,$_GET['node']??null);
-    foreach(['station_name','callsign','location']as$key)if(is_string($config['station'][$key]??null))$settings[$key]=$config['station'][$key];
+    foreach(['station_name','callsign','location','weather_zip','weather_label']as$key)if(is_string($config['station'][$key]??null))$settings[$key]=$config['station'][$key];
+    if($api==='weather'){require_once __DIR__.'/app/Weather.php';nm_json(NmWeather::report($config,$settings['state_dir']));}
     if($api==='wireguard'){if(!nm_admin_allowed($config,$user)){http_response_code(403);nm_json(['error'=>'Administrator access required.']);}nm_json(nm_admin_update($auth,$config,['operation'=>'wireguard-status']));}
     if($api==='node'){
         if(!$selected){http_response_code(409);nm_json(['error'=>'No ASL3 node is configured in NodeMin.']);}
         nm_json(nm_asl_snapshot($config,$selected['number'],$settings['state_dir']));
     }
     if($api!==''){http_response_code(404);nm_json(['error'=>'Unknown endpoint.']);}
-    $view=$_GET['view']??'overview';if(!is_string($view)||!in_array($view,['overview','links','radio','applications','settings'],true)){http_response_code(404);exit('Page not found.');}
+    $view=$_GET['view']??'overview';if(!is_string($view)||!in_array($view,['overview','links','radio','applications','settings','terminal'],true)){http_response_code(404);exit('Page not found.');}
     $model=['settings'=>$settings,'nodes'=>$nodes,'selected'=>$selected,'health'=>nm_health(),'applications'=>nm_applications(),'preview'=>false,'user'=>$user,'csrf'=>$csrf];
     $model['admin']=nm_admin_allowed($config,$user);$model['admin_notice']=$adminNotice;if($model['admin'])$model['admin_users']=array_keys($auth->users);
-    $model['node_operator']=NmNodeControlService::allowed($config,$user);$model['node_controls_enabled']=isset($_SESSION['nm_control_token'])&&($_SESSION['nm_control_expires']??0)>time();
     $model['settings_module']=($_GET['module']??'')==='wireguard'?'wireguard':'';
     nm_render($model,$view);
 }catch(Throwable $error){

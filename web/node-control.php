@@ -14,11 +14,7 @@ try{
         http_response_code(405);nm_json(['error'=>'Commands require POST.']);
     }
     if(!$auth->csrf($_POST['csrf']??null)){http_response_code(403);nm_json(['error'=>'Request expired. Refresh the page.']);}
-    if(!NmNodeControlService::allowed($config,$_SESSION['user'])){http_response_code(403);nm_json(['error'=>'Your NodeMin account is not authorized for node controls.']);}
-    if(($_POST['operation']??'')==='authorize'){
-        $password=$_POST['current_password']??null;if(!is_string($password)||strlen($password)>72)throw new InvalidArgumentException('Enter your current NodeMin password.');NmNodeControls::authorize($password);unset($password);session_write_close();nm_json(['ok'=>true,'message'=>'Node controls enabled for up to 30 minutes.']);
-    }
-    $request=['actor'=>$_SESSION['user'],'actor_version'=>$_SESSION['version'],'token'=>$_SESSION['nm_control_token']??''];
+    $request=['actor'=>$_SESSION['user'],'actor_version'=>$_SESSION['version'],'session_id'=>session_id()];
     foreach(['operation','node','target','permanent','digits','control','request_id','label']as$key){$v=$_POST[$key]??'';if(!is_string($v))throw new InvalidArgumentException('Invalid form input.');$request[$key]=$v;}
     session_write_close();$r=NmNodeControls::backend($request);unset($r['token']);nm_json($r);
 }catch(InvalidArgumentException $e){http_response_code(400);nm_json(['error'=>$e->getMessage()]);}

@@ -27,7 +27,7 @@ are not included in NodeMin.
 - Actual host uptime, memory usage, and thermal sensor temperature in Fahrenheit.
 - Direct, read-only ASL3 AMI snapshots for configured local nodes: RX/COS, radio
   PTT state, linked node numbers, direction, connection duration, and link state.
-- Overview controls: Connect, Disconnect, Monitor, Local Monitor, Permanent,
+- Node Link/Controls: Connect, Disconnect, Monitor, Local Monitor, Permanent,
   DTMF, Lookup, Rpt Stats, Bubble Chart, Control and Favorites.
 - Browser microphone recording, local review, and save, capped at 60 seconds and
   4 MiB. Recordings are not uploaded to the node.
@@ -45,7 +45,7 @@ and multi-network voice gateways. Those controls are
 disabled or absent. This is not a finished replacement for all station tools.
 
 AMI supplies node status. **IAX2 is the planned voice connection** for the next
-Web Radio stage. They have different roles. Authorized Overview controls and
+Web Radio stage. They have different roles. Authorized Node Link/Controls and
 Announcement Manager actions can affect the radio and connected nodes. There is
 no general shell/AMI command endpoint. Settings can create a
 dedicated local AMI account, as described below.
@@ -115,7 +115,7 @@ user's existing NodeMin sessions on their next request.
 **Settings** now contains station information, node descriptions, new local AMI
 setup, and add/reset/remove user forms. Every change requires the current
 administrator's password and a valid request token. Passwords use 12-72 UTF-8
-bytes. Passwords and AMI secrets are never displayed. New users receive dashboard
+bytes. Passwords and AMI secrets are never displayed. New users receive dashboard and node-control
 access; System Manager and Announcement Manager still require their explicit
 root-controlled access lists. Removing a user also removes their tool roles.
 The current account and the last administrator cannot be deleted.
@@ -139,7 +139,7 @@ root-only audit records are kept in `/var/lib/nodemin/install/user-administratio
 Uninstall removes that exact sudo rule along with the website; private accounts,
 configuration and recovery copies remain.
 
-Idle sessions expire after 30 minutes; background status requests do not extend
+Idle sessions expire after one hour; background status requests do not extend
 the activity timer. Five failed logins per client address within a 15-minute window block further
 attempts until that window expires. Reverse-proxy clients share an address unless a trusted deployment
 is configured; do not loosen this using untrusted HTTP headers.
@@ -233,7 +233,7 @@ or password. Setup configuration and override fields are also cleared after subm
 Live tests read status and verify rejected key requests with a temporary account.
 They do not reveal a real key, alter a tunnel, change a firewall zone or transmit.
 
-## Overview node controls
+## Node Link/Controls
 
 The selected local node is the source for every command. Enter a remote node
 number and select Connect, Disconnect, Monitor or Local Monitor. **Permanent**
@@ -253,22 +253,15 @@ Other buttons:
 | Control | Select a named, fixed ASL3 report or repeater control and explicitly run it. Radio-changing choices are labelled. |
 | Favorites | Save/remove named remote nodes per local node in private server storage. Selecting a favorite fills the remote field; it never connects automatically. |
 
-Administrators in `user_admin_users` can operate these controls. Root may also
-grant a separate operator role in the private configuration:
-
-```json
-"radio_control_users": ["YOUR_NODEMIN_USERNAME"]
-```
-
-New accounts do not receive operator access automatically. Logged-in viewers can
-use Lookup, read Favorites and open a Bubble Chart. For operators, the normal
-NodeMin sign-in also enables controls. Existing or expired operator sessions
-show an **Enable node controls** form requesting the current NodeMin password.
-Authorization lasts up to 30 minutes; passwords are never saved in sessions.
-The separate random authorization value stays server-side, with only its hash
-in root-owned storage. The backend rechecks account version, role and expiry
-on every operation. Logout drops the website's authorization value; password
-changes and role revocation invalidate access.
+Every signed-in NodeMin account can use node commands and edit favorites. There
+is no separate node-control password, unlock form, operator role or expiring
+control authorization. The root helper independently checks the actual website
+session file, account identity, password version and one-hour inactivity limit.
+It parses only scalar session records and never unserializes session objects.
+Logout, session removal and password changes revoke node-control access. PHP
+session identifiers are never returned by the control API. Older
+`radio_control_users` entries are no longer used. WireGuard key reveals, account
+management and other administrator changes retain their password checks.
 
 AMI status permissions are unchanged. A second exact sudo rule runs the installed
 root-owned `NodeControlService.php`, which validates configured local nodes,
@@ -292,6 +285,31 @@ changes live connections.
 Command semantics reference: https://allstarlink.github.io/adv-topics/permanentnode/
 and https://allstarlink.github.io/config/rpt_conf/ . The implementation is original
 and independent of Supermon source and sessions.
+
+## Overview, weather and browser terminal
+
+Overview is the station summary: public/WAN IP, LAN/interface addresses, web,
+IAX2, AMI and SSH ports, local date/time, uptime, Linux login-session count, load
+averages, memory, temperature and disk use. Host details refresh every 30 seconds
+while visible; the clock updates in the browser. WAN IP is checked through
+AllStarLink's fixed HTTPS address service and cached for 15 minutes. Both Overview
+and Node Link/Controls show live connections. Operating controls appear only on
+Node Link/Controls; Overview keeps the station information and weather above its
+connection table.
+
+Set **Weather ZIP code** and **Weather location label** in Settings. Leave ZIP
+blank to disable weather. Open-Meteo supplies current weather estimates with
+Fahrenheit/Celsius, humidity, conditions, wind direction/speed and gusts. Its
+GeoNames-based location lookup is cached by ZIP and readings are shared for 15
+minutes. Weather failures do not stop station status; old readings are labelled.
+The free endpoint is intended for non-commercial use and retains source attribution.
+
+The **SSH Terminal** link on Overview and Applications opens the installed
+Cockpit browser terminal. It uses the Linux account's own authentication and
+sudo permissions. No additional terminal daemon or PHP shell is installed.
+Cockpit must be available on HTTPS port 9090 from the browser. This link leaves
+Cockpit's existing login and frame-security rules intact; it does not embed or
+proxy an operating-system shell through PHP.
 
 ## Resource approach
 
@@ -324,7 +342,7 @@ Access is denied by default and is checked on every page, list and operation.
 The existing installer-managed announcement node list and file/cron validators
 remain in use. Playback, generation, uploads, deletion and scheduling require
 POST plus the current NodeMin request token. Unknown backend operations are
-refused. NodeMin logout and the 30-minute idle timeout also lock this workspace.
+refused. NodeMin logout and the one-hour idle timeout also lock this workspace.
 
 The existing announcement backend and audio helpers must already be installed.
 The page uses Debian's local jQuery rather than downloading a CDN script; if it
@@ -364,7 +382,7 @@ Applications opens `system-manager.php` in a new tab. The firewall, system-statu
 and login-history pages now live under `/nodemin/` and use the same NodeMin
 session and account password. No Supermon web session or second manager password
 is needed on these NodeMin pages. Logout, account password resets, and the
-30-minute idle timeout invalidate access; background snapshots do not keep the
+one-hour idle timeout invalidate access; background snapshots do not keep the
 session unlocked. CSRF validation and the backend's preview, temporary apply,
 two-minute rollback, and explicit confirmation remain in force.
 

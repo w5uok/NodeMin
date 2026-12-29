@@ -3,16 +3,19 @@
 if (!defined('NODEMIN')) { http_response_code(404); exit; }
 require_once __DIR__.'/NodeControls.php';
 $preview = $model['preview']; $selected = $model['selected']; $health = $model['health'];
-$pages = ['overview' => ['Overview','grid'], 'links' => ['Node links','nodes'], 'radio' => ['Web Radio','mic'], 'applications' => ['Applications','activity'], 'settings' => ['Settings','settings']];
+// W5UOK edit 2026-12-29: identify the node operations page in navigation.
+$pages = ['overview' => ['Overview','grid'], 'links' => ['Node Link/Controls','nodes'], 'radio' => ['Web Radio','mic'], 'applications' => ['Applications','activity'], 'settings' => ['Settings','settings']];
+$navigation=$pages;$pages['terminal']=['SSH Terminal','settings'];
 $legacy = null; foreach ($model['applications'] as $app) if ($app['name'] === 'Supermon (optional)' && $app['available']) $legacy = $app['url'];
 ?>
 <!doctype html><html lang="en" data-theme="dark"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#101c26"><title><?= nm_h($pages[$view][0]) ?> / NodeMin</title>
-<link rel="stylesheet" href="assets/nodemin.css?v=live-links-3">
-<script src="assets/nodemin.js?v=bubble-popup-2" defer></script>
+<link rel="stylesheet" href="assets/nodemin.css?v=station-layout-1">
+<script src="assets/nodemin.js?v=station-layout-2" defer></script>
+<?php if($view==='overview'&&!$preview):?><script src="assets/overview.js?v=1" defer></script><?php endif;?>
 <?php if(($model['settings_module']??'')==='wireguard'&&!$preview):?><script src="assets/wireguard.js?v=1" defer></script><?php endif;?>
-<?php if(in_array($view,['overview','links'],true)):?><script src="assets/node-control.js?v=bubble-popup-2" defer></script><?php endif;?>
+<?php if($view==='links'):?><script src="assets/node-control.js?v=login-controls-2" defer></script><?php endif;?>
 <?php if ($view === 'radio' && !$preview): ?><script src="assets/recorder.js?v=<?= NM_VERSION ?>" defer></script><?php endif; ?>
 </head><body data-preview="<?= $preview ? 'true' : 'false' ?>" data-node="<?= nm_h($selected['number'] ?? '') ?>" data-view="<?= nm_h($view) ?>">
 <a class="skip-link" href="#content">Skip to content</a>
@@ -20,7 +23,7 @@ $legacy = null; foreach ($model['applications'] as $app) if ($app['name'] === 'S
   <a class="brand" href="<?= nm_h(nm_route('overview', $model)) ?>"><span class="brand-mark">N<span></span></span><span>NodeMin<small>STATION CONSOLE</small></span></a>
   <div class="station-mini"><span class="station-label">YOUR STATION</span><strong><?= nm_h($model['settings']['callsign']) ?></strong><span><?= nm_h($model['settings']['location']) ?></span></div>
   <nav class="main-nav">
-    <?php foreach ($pages as $key => [$label,$icon]): ?>
+    <?php foreach ($navigation as $key => [$label,$icon]): ?>
     <a href="<?= nm_h(nm_route($key, $model)) ?>" <?= $key === $view ? 'aria-current="page"' : '' ?>><?= nm_icon($icon) ?><span><?= nm_h($label) ?></span><?php if ($key === 'radio'): ?><span class="nav-tag">LAB</span><?php endif; ?></a>
     <?php endforeach; ?>
   </nav>
@@ -34,13 +37,14 @@ $legacy = null; foreach ($model['applications'] as $app) if ($app['name'] === 'S
   <?php if (!$preview): ?><form method="post" action="index.php" class="logout-form"><input type="hidden" name="action" value="logout"><input type="hidden" name="csrf" value="<?= nm_h($model['csrf']) ?>"><button class="button secondary" type="submit">Sign out</button></form><?php endif; ?></header>
   <main id="content">
     <?php if ($preview): ?><div class="preview-notice" role="status"><strong>DESIGN PREVIEW</strong> Sample station and link data. This file is not connected to a node.</div><?php endif; ?>
-    <div class="page-heading"><div><p class="eyebrow"><?= $view === 'radio' ? 'BROWSER AUDIO WORKSPACE' : 'NODEMIN / ' . strtoupper(nm_h($pages[$view][0])) ?></p><h1><?= $view === 'overview' ? 'Your station, at a glance.' : nm_h($pages[$view][0]) ?></h1><p class="muted"><?= ['overview'=>'A clear view of your node, its links, and the tools you use.', 'links'=>'Read-only connection details directly from the ASL3 manager interface.', 'radio'=>'Record in your browser. Live IAX2 audio is the next development stage.', 'applications'=>'Your installed station tools, together in one place.', 'settings'=>'Display preferences and the configuration behind this dashboard.'][$view] ?></p></div>
+    <div class="page-heading"><div><p class="eyebrow"><?= $view === 'radio' ? 'BROWSER AUDIO WORKSPACE' : 'NODEMIN / ' . strtoupper(nm_h($pages[$view][0])) ?></p><h1><?= $view === 'overview' ? 'Your station, at a glance.' : nm_h($pages[$view][0]) ?></h1><p class="muted"><?= ['overview'=>'A clear view of your node, its links, and the tools you use.', 'links'=>'Read-only connection details directly from the ASL3 manager interface.', 'radio'=>'Record in your browser. Live IAX2 audio is the next development stage.', 'applications'=>'Your installed station tools, together in one place.', 'settings'=>'Display preferences and the configuration behind this dashboard.', 'terminal'=>'A Linux terminal in your browser.'][$view] ?></p></div>
     <?php if (in_array($view, ['overview','links'], true)): ?>
       <form class="node-select" action="<?= $preview ? 'index.html' : 'index.php' ?>" method="get"><input type="hidden" name="view" value="<?= nm_h($view) ?>"><label for="node-select">SELECT NODE</label><div><select id="node-select" name="node" <?= $preview || !$model['nodes'] ? 'disabled' : '' ?>><?php foreach ($model['nodes'] as $node): ?><option value="<?= nm_h($node['number']) ?>" <?= $selected && $node['number'] === $selected['number'] ? 'selected' : '' ?>><?= nm_h($node['number']) ?></option><?php endforeach; ?><?php if (!$model['nodes']): ?><option>No configured nodes</option><?php endif; ?></select><button class="button" <?= $preview || !$model['nodes'] ? 'disabled' : '' ?>>View</button></div></form>
     <?php endif; ?></div>
 
-    <?php if (in_array($view, ['overview','links'], true)): ?>
-    <div class="overview-grid">
+    <?php if ($view === 'overview'): require __DIR__.'/Overview.php'; ?>
+    <?php elseif ($view === 'links'): ?>
+    <div class="overview-grid node-links-workspace">
       <div class="main-column">
         <section class="panel node-hero" aria-labelledby="node-title"><div class="panel-top"><span class="eyebrow">ALLSTAR / IAX2 NODE</span><span class="badge neutral" id="feed-badge"><?= $preview ? 'Sample data' : 'Connecting' ?></span></div>
           <div class="hero-content"><div><p class="hero-node-label">LOCAL NODE</p><h2 id="node-title" class="<?= $selected ? '' : 'setup-title' ?>"><?= nm_h($selected['number'] ?? 'Not configured') ?></h2><p class="node-description"><?= nm_h($selected['name'] ?? 'Add your ASL3 node to NodeMin configuration.') ?></p><p class="hero-state" id="node-state"><?= $preview ? 'Example: node idle' : 'Waiting for a status connection' ?></p></div><div class="signal-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div></div>
@@ -48,25 +52,14 @@ $legacy = null; foreach ($model['applications'] as $app) if ($app['name'] === 'S
           <div class="hero-actions"><button id="live-toggle" class="button primary" <?= $preview || !$selected ? 'disabled' : '' ?>><?= nm_icon('activity') ?>Refresh status</button><a class="button secondary" href="#node-controls">Node controls</a></div>
           <p class="caption" id="feed-detail"><?= $preview ? 'Illustrative layout. No transmit commands or network connection.' : 'Node status and connected links update automatically while this page is open.' ?></p>
         </section>
-        <section class="panel node-link-panel" aria-labelledby="links-title"><div class="section-title"><div><p class="eyebrow">LIVE NODE CONNECTIONS</p><h2 id="links-title">Connected links</h2></div><span class="badge available">Automatic</span></div>
-        <div class="table-scroll"><table class="node-links-table"><thead><tr><th colspan="7" class="node-links-heading"><em>Node <a href="https://www.allstarlink.org/stats/<?= nm_h($selected['number']??'') ?>" target="_blank" rel="noopener noreferrer"><?= nm_h($selected['number']??'Not configured') ?></a> &rArr; <?= nm_h($selected['name']??'Configure your local node') ?></em><span><a class="text-link" id="node-links-bubble" href="<?= $preview?'#':'https://stats.allstarlink.org/getstatus.cgi?'.nm_h($selected['number']??'') ?>" target="_blank" rel="noopener noreferrer">Bubble Chart</a> <a href="#node-network-panel" id="node-lsnodes">LsNodes</a></span></th></tr><tr><th>Node</th><th>Node Information</th><th>Received</th><th>Link</th><th>Direction</th><th>Connected</th><th>Mode</th></tr></thead>
-        <tbody><tr class="node-local-row"><td><strong><?= nm_h($selected['number']??'&mdash;') ?></strong></td><td><strong id="node-local-status"><?= $preview?'Idle':'Connecting...' ?></strong></td><td colspan="5"></td></tr></tbody>
-        <tbody id="node-links"><?php if($preview):?><tr><td>1998</td><td>N0CALL Example hub</td><td>Never</td><td>ESTABLISHED</td><td>IN</td><td>00:06:49</td><td>Transceive</td></tr><tr><td>1997</td><td>N0CALL Example repeater</td><td>00:01:12 ago</td><td>ESTABLISHED</td><td>OUT</td><td>01:14:08</td><td>Monitor</td></tr><?php else:?><tr><td colspan="7">Reading live node connections...</td></tr><?php endif;?></tbody></table></div>
-        <details id="node-network-panel"><summary>LsNodes / reported network nodes</summary><div id="node-network-list">Waiting for node status...</div><p class="caption">Direct and indirect nodes reported by ASL3, up to 200. The table above shows direct connections.</p></details>
-        <p class="caption">Refreshes automatically while this page is visible. Receive history comes from ASL3; unavailable fields remain Unknown. Up to 50 direct links are displayed.</p></section>
+        <?php require __DIR__.'/Connections.php'; ?>
         <?php require __DIR__.'/NodeControlPanel.php'; ?>
 
-        <?php if ($view === 'overview'): ?><section class="panel next-step"><span class="feature-icon"><?= nm_icon('mic') ?></span><div><p class="eyebrow">YOUR NEXT WORKSPACE</p><h2>Radio, from your browser.</h2><p class="muted">Microphone recording is ready to try. Live receive, IAX2 transmit, and USB PTT are on the roadmap.</p><a class="text-link" href="<?= nm_h(nm_route('radio', $model)) ?>">Open Web Radio <?= nm_icon('arrow') ?></a></div></section><?php endif; ?>
+
       </div>
-      <aside class="detail-column" aria-label="Station details">
-        <section class="panel"><div class="section-title"><div><p class="eyebrow">DEBIAN HOST</p><h2>System snapshot</h2></div><span class="mini-icon"><?= nm_icon('activity') ?></span></div>
-          <dl class="system-list"><div><dt>Host</dt><dd id="health-host"><?= nm_h($health['hostname']) ?></dd></div><div><dt>Uptime</dt><dd id="health-uptime"><?= nm_h(nm_uptime($health['uptime_seconds'])) ?></dd></div><div><dt>Memory used</dt><dd id="health-memory"><?= $health['memory_percent'] !== null ? nm_h($health['memory_percent']) . '%' : 'Unavailable' ?></dd></div><div><dt>CPU temperature</dt><dd id="health-temp"><?= $health['temperature_f'] !== null ? nm_h($health['temperature_f']) . '&deg;F' : 'Unavailable' ?></dd></div></dl>
-          <p class="caption" id="health-sampled"><?= $preview ? 'Sample values for layout review.' : 'Snapshot at page load. Refresh manually when needed.' ?></p><button id="refresh-health" class="button full-width" <?= $preview ? 'disabled' : '' ?>>Refresh snapshot</button>
-        </section>
-        <section class="panel"><p class="eyebrow">WORKSPACE SHORTCUTS</p><h2>Station tools</h2><a class="shortcut" href="<?= nm_h(nm_route('applications', $model)) ?>"><span><?= nm_icon('grid') ?>Applications</span><?= nm_icon('arrow') ?></a><a class="shortcut" href="<?= nm_h(nm_route('radio', $model)) ?>"><span><?= nm_icon('mic') ?>Web Radio</span><?= nm_icon('arrow') ?></a><a class="shortcut" href="<?= nm_h(nm_route('settings', $model)) ?>"><span><?= nm_icon('settings') ?>Settings</span><?= nm_icon('arrow') ?></a></section>
-        <div class="quiet-note"><strong>Built to stay light.</strong><p>Small PHP pages. Local assets. Manual system refresh. Automatic visible-page node updates with a shared 5-second cache.</p></div>
-      </aside>
+
     </div>
+    <?php elseif ($view === 'terminal'): require __DIR__.'/Terminal.php'; ?>
     <?php elseif ($view === 'radio'): ?>
       <div class="notice" id="notice" role="status"><?= $preview ? 'Microphone controls become available after installing the standalone NodeMin website.' : 'Checking browser microphone support...' ?></div>
       <div class="radio-grid"><section class="panel"><div class="section-title"><div><p class="eyebrow">MICROPHONE / LOCAL AUDIO</p><h2>Record and review</h2></div><span class="badge neutral">Browser only</span></div><p class="muted">Capture up to 60 seconds. Listen back or save a copy. Audio is not uploaded to the Pi.</p>

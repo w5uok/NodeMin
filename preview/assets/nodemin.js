@@ -26,10 +26,11 @@
     const network=byId('node-network-list');if(network)network.textContent='Current network information unavailable.';
   }
   function render(d){
-    const body=byId('node-links');if(!body)return;body.replaceChildren();
+    const body=byId('node-links');if(body){body.replaceChildren();
     for(const row of d.rows){const tr=document.createElement('tr');if(row.active)tr.className='link-receiving';const number=cell(tr,'');if(/^[0-9]{3,10}$/.test(row.number)){const a=document.createElement('a');a.href='https://www.allstarlink.org/stats/'+row.number;a.target='_blank';a.rel='noopener noreferrer';a.textContent=row.number;number.append(a);}else number.textContent=row.number;
       cell(tr,row.name||'Unknown station');cell(tr,row.received);cell(tr,row.link);cell(tr,({Inbound:'IN',Outbound:'OUT'})[row.direction]||row.direction||'Unknown');cell(tr,row.elapsed||'Unknown');cell(tr,row.mode);body.append(tr);}
     if(!d.rows.length){const tr=document.createElement('tr');cell(tr,'No connected links.').colSpan=7;body.append(tr);}
+    }
     const state=d.rx===null&&d.tx===null?'Unknown':d.tx===true?'Transmitting':d.rx===true?'Receiving':d.rx===false&&d.tx===false?'Idle':'Unknown';
     set('node-local-status',state);set('rx-state',d.rx===null?'Unknown':d.rx?'COS detected':'Idle');set('tx-state',d.tx===null?'Unknown':d.tx?'Keyed':'Idle');set('link-count',String(d.rows.length)+(d.capped?'+':''));set('node-state',state==='Unknown'?'Radio flags unavailable':state==='Idle'?'Node idle':state);
     const network=byId('node-network-list');if(network){network.replaceChildren();for(const row of d.network){const p=document.createElement('p');p.textContent=[row.number,row.name,row.mode].filter(Boolean).join(' / ');network.append(p);}if(!d.network.length)network.textContent='No network nodes reported by ASL3.';}
@@ -46,6 +47,7 @@
   live?.addEventListener('click',start);
   document.addEventListener('visibilitychange',()=>{if(document.hidden){stop();badge('Tab inactive');set('feed-detail','Automatic updates resume when you return to this tab.');}else start();});
   window.addEventListener('pagehide',stop);window.addEventListener('pageshow',event=>{if(event.persisted)start();});
+  byId('node-links-bubble')?.addEventListener('click',event=>{if(event.ctrlKey||event.metaKey||event.shiftKey)return;if(!/^[0-9]{3,10}$/.test(node))return;event.preventDefault();window.open('https://stats.allstarlink.org/getstatus.cgi?'+encodeURIComponent(node),'NodeMinBubble'+node,'popup=yes,width=1200,height=850,resizable=yes,scrollbars=yes,noopener,noreferrer');});
   byId('node-lsnodes')?.addEventListener('click',()=>{const details=byId('node-network-panel');if(details)details.open=true;});
 
   byId('refresh-health')?.addEventListener('click',async()=>{
