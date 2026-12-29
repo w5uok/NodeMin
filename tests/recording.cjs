@@ -4,14 +4,18 @@ const vm = require('node:vm');
 const assert = require('node:assert/strict');
 const source = fs.readFileSync(require('node:path').join(__dirname, '../web/assets/recorder.js'), 'utf8');
 const settle = () => new Promise(resolve => setImmediate(resolve));
-function fixture({secure = true, permissionPending = false, picker = true, saveError = null, decodeError = false} = {}) {
+function fixture({secure = true, permissionPending = false, picker = true, saveError = null, decodeError = false, sinkSupport = true, sinkError = false} = {}) {
   const elements = new Map();
   function element() {
     return {disabled:false, hidden:true, value:'', textContent:'', listeners:{}, classList:{toggle(){}},
       addEventListener(name, fn){this.listeners[name]=fn;}, removeAttribute(name){delete this[name];},
-      pause(){}, load(){}, replaceChildren(){}, add(){}, click(){return this.listeners.click?.();}};
+      pause(){this.paused=true;}, load(){}, replaceChildren(){}, add(){}, click(){return this.listeners.click?.();}, setSinkId: sinkSupport ? async function(id){if(sinkError)throw Error('output denied');this.sinkId=id;}:undefined};
   }
   const document = {hidden:false, listeners:{}, getElementById(id){if(!elements.has(id))elements.set(id,element());return elements.get(id);},addEventListener(name,fn){this.listeners[name]=fn;}};
+  document.getElementById('radio-input').value='selected-station-mic';
+  document.getElementById('radio-output').value='';
+  document.getElementById('radio-volume').value='70';
+  const captureOptions=[];
   const intervals = new Map(), timeouts = new Map(), recorders = [], tracks = [];
   let clock = 0, nextId = 0, captureCalls = 0, urls = 0, revoked = 0, resolveCapture, authenticated = true, lastBlob = null;
   const writes=[], picks=[];let writerClosed=0, writerAborted=0;
@@ -27,7 +31,7 @@ function fixture({secure = true, permissionPending = false, picker = true, saveE
   class Audio {constructor(){this.sampleRate=16000;}async decodeAudioData(){if(decodeError)throw Error('bad recording');return{sampleRate:16000,numberOfChannels:1,length:4,getChannelData:()=>new Float32Array([0,.5,-.5,2])};}async close(){} }
   const window = {AudioContext:Audio,isSecureContext:secure, listeners:{},addEventListener(name,fn){this.listeners[name]=fn;}};
   if(picker)window.showSaveFilePicker=async options=>{picks.push(options);if(saveError)throw saveError;return{createWritable:async()=>({write:async blob=>writes.push(blob),close:async()=>{writerClosed++;},abort:async()=>{writerAborted++;}})};};
-  const context = {window, document, navigator:{mediaDevices:{getUserMedia:async()=>{captureCalls++;return permissionPending?pending:stream;},enumerateDevices:async()=>[]}},
+  const context = {window, document, navigator:{mediaDevices:{getUserMedia:async options=>{captureOptions.push(options);captureCalls++;return permissionPending?pending:stream;},enumerateDevices:async()=>[]}},
     MediaRecorder, Blob, Option:class{constructor(label,value){this.label=label;this.value=value;}},
     URL:{createObjectURL(blob){lastBlob=blob;urls++;return 'blob:local-voice';},revokeObjectURL(){revoked++;}},
     AbortController, performance:{now:()=>clock},requestAnimationFrame:()=>++nextId,cancelAnimationFrame(){},
@@ -37,7 +41,7 @@ function fixture({secure = true, permissionPending = false, picker = true, saveE
   vm.runInNewContext(source, context);
   const get=id=>document.getElementById(id);
   return {get, document, window, tracks, recorders, intervals, timeouts,
-    blob:()=>lastBlob,writes,picks,writerClosed:()=>writerClosed,writerAborted:()=>writerAborted,
+    blob:()=>lastBlob,writes,picks,captureOptions,writerClosed:()=>writerClosed,writerAborted:()=>writerAborted,
     captureCalls:()=>captureCalls, urls:()=>urls, revoked:()=>revoked,
     setClock:n=>{clock=n;}, resolve:()=>resolveCapture(stream), denySession:()=>{authenticated=false;},
     poll:()=>[...intervals.values()].find(timer=>timer.delay===30000).fn()};
@@ -98,6 +102,28 @@ function fixture({secure = true, permissionPending = false, picker = true, saveE
   });
   await test('failed WAV decoding never offers a mislabeled compressed recording',async()=>{
     const f=fixture({decodeError:true});await f.get('record').click();f.get('stop').click();await settle();assert.equal(f.urls(),0);assert.match(f.get('notice').textContent,/convert/);assert.equal(f.get('record').disabled,false);
+  });
+  await test('recording captures the microphone selected in Talk with your station',async()=>{
+    const f=fixture();await f.get('record').click();assert.equal(f.captureOptions[0].audio.deviceId.exact,'selected-station-mic');
+  });
+  await test('System default microphone omits an exact device constraint',async()=>{
+    const f=fixture();f.get('radio-input').value='';await f.get('record').click();assert.equal(f.captureOptions[0].audio.deviceId,undefined);
+  });
+  await test('playback follows station speaker and volume changes',async()=>{
+    const f=fixture();f.get('radio-output').value='realtek-speakers';await f.get('radio-output').listeners.change();
+    assert.equal(f.get('playback').sinkId,'realtek-speakers');assert.equal(f.get('playback').volume,.7);
+    f.get('radio-volume').value='35';f.get('radio-volume').listeners.input();assert.equal(f.get('playback').volume,.35);
+    await f.get('record').click();f.get('stop').click();await settle();assert.equal(f.get('playback').sinkId,'realtek-speakers');
+  });
+  await test('a failed output route pauses playback and reports the selected-speaker error',async()=>{
+    const f=fixture({sinkError:true});await settle();f.get('playback').listeners.play();assert.equal(f.get('playback').paused,true);assert.match(f.get('notice').textContent,/speakers/);
+  });
+  await test('a browser without output routing supports default speakers and refuses a different selected output',async()=>{
+    const f=fixture({sinkSupport:false});await settle();f.get('playback').paused=false;f.get('playback').listeners.play();assert.equal(f.get('playback').paused,false);
+    f.get('radio-output').value='other';await f.get('radio-output').listeners.change();f.get('playback').listeners.play();assert.equal(f.get('playback').paused,true);
+  });
+  await test('changing the station microphone stops the current recording',async()=>{
+    const f=fixture();await f.get('record').click();f.get('radio-input').listeners.change();await settle();assert.ok(f.tracks[0].stopped>0);assert.match(f.get('record-status').textContent,/microphone changed/);
   });
   console.log(count+' recording lifecycle checks passed.');
 })().catch(error=>{console.error(error);process.exitCode=1;});

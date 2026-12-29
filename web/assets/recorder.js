@@ -2,7 +2,22 @@
 // W5UOK edit 2026-12-29: bounded browser-local recording; no radio transport.
 (() => {
   const byId = id => document.getElementById(id);
-  const controls = Object.fromEntries(['record', 'stop', 'discard', 'microphone', 'notice', 'elapsed', 'record-status', 'level', 'playback', 'playback-panel', 'download', 'save-wav', 'save-note'].map(id => [id, byId(id)]));
+  const controls = Object.fromEntries(['record', 'stop', 'discard', 'notice', 'elapsed', 'record-status', 'level', 'playback', 'playback-panel', 'download', 'save-wav', 'save-note'].map(id => [id, byId(id)]));
+  // W5UOK edit 2026-12-29: recording and playback share the station's selected devices.
+  const stationInput=byId('radio-input'),stationOutput=byId('radio-output'),stationVolume=byId('radio-volume');
+  let outputReady=false,outputVersion=0,outputQueue=Promise.resolve();
+  function playbackVolume(){const n=Number(stationVolume.value);controls.playback.volume=Number.isFinite(n)?Math.max(0,Math.min(1,n/100)):.7;}
+  function routePlayback(){
+    const version=++outputVersion,id=stationOutput.value||'';outputReady=false;controls.playback.pause();playbackVolume();
+    outputQueue=outputQueue.catch(()=>false).then(async()=>{
+      if(version!==outputVersion)return false;
+      try{
+        if(typeof controls.playback.setSinkId==='function')await controls.playback.setSinkId(id);
+        else if(id)throw Error('Output selection unavailable');
+        if(version!==outputVersion)return false;outputReady=true;return true;
+      }catch(_){if(version===outputVersion)notice('Cannot play through the selected speakers. Choose System default speakers above or allow audio device access.',true);return false;}
+    });return outputQueue;
+  }
   const maximumSeconds = 60, maximumBytes = 4 * 1024 * 1024;
   let state = 'idle', stream = null, recorder = null, audioContext = null;
   let chunks = [], size = 0, objectUrl = null, tick = null, meterFrame = null;
@@ -22,7 +37,6 @@
     controls.discard.disabled = !objectUrl || saving || state !== 'idle';
     controls['save-wav'].hidden = !canPickSave;
     controls['save-wav'].disabled = !savedBlob || saving || locked || state !== 'idle';
-    controls.microphone.disabled = state !== 'idle' || locked;
   }
   function releaseMicrophone() {
     if (tick !== null) clearInterval(tick);
@@ -59,15 +73,6 @@
     }
     releaseMicrophone();
     buttons();
-  }
-  async function devices() {
-    try {
-      const selected = controls.microphone.value;
-      const inputs = (await navigator.mediaDevices.enumerateDevices()).filter(device => device.kind === 'audioinput');
-      controls.microphone.replaceChildren(new Option('Default microphone', ''));
-      inputs.forEach((device, index) => controls.microphone.add(new Option(device.label || `Microphone ${index + 1}`, device.deviceId)));
-      if (inputs.some(device => device.deviceId === selected)) controls.microphone.value = selected;
-    } catch (_) { /* The browser may withhold device labels or enumeration. */ }
   }
   function meter() {
     try {
@@ -131,7 +136,7 @@
     discard(); controls.elapsed.textContent = '00:00 / 01:00'; state = 'requesting'; buttons();
     controls['record-status'].textContent = 'Waiting for microphone permission...';
     try {
-      const selected = controls.microphone.value;
+      const selected = stationInput.value;
       const opened = await navigator.mediaDevices.getUserMedia({video: false, audio: {channelCount: 1, echoCancellation: true, ...(selected ? {deviceId: {exact: selected}} : {})}});
       if (request !== generation || locked || document.hidden) {
         opened.getTracks().forEach(track => track.stop());
@@ -171,7 +176,9 @@
           objectUrl=URL.createObjectURL(blob);controls.playback.src=objectUrl;
           controls.download.href=objectUrl;controls.download.download=savedName;
           controls['playback-panel'].hidden=false;
-          notice('WAV ready. Review your recording, then save a copy.');
+          const routed=await routePlayback();
+          if(request!==generation || locked || radioConnected)return;
+          if(routed)notice('WAV ready. Playback uses the speakers selected in Talk with your station.');
         } catch(_) {if(request===generation)notice('Could not convert this recording to WAV. Please record again.',true);}
         finally {if(request===generation)state='idle';buttons();}
       };
@@ -179,7 +186,7 @@
       recorder.start(1000); started = performance.now(); state = 'recording';
       controls['record-status'].textContent = 'Recording locally. Nothing is being transmitted.';
       notice('Recording is local to your browser. This recording is not transmitted.');
-      buttons(); meter(); devices();
+      buttons(); meter();
       tick = setInterval(() => {
         const seconds = Math.min(maximumSeconds, Math.floor((performance.now() - started) / 1000));
         controls.elapsed.textContent = `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')} / 01:00`;
@@ -213,6 +220,11 @@
   document.addEventListener('nodemin-radio-disconnected',()=>{radioConnected=false;buttons();});
   controls['save-wav'].addEventListener('click',saveWav);
   controls['save-note'].textContent=canPickSave?'Save WAV as... lets you choose a filename and folder on this device.':'Download WAV uses your browser download settings. To choose a folder each time, enable the browser option to ask where to save downloads.';
+  stationOutput.addEventListener('change',routePlayback);
+  stationVolume.addEventListener('input',playbackVolume);
+  stationInput.addEventListener('change',()=>{if(['requesting','recording'].includes(state))stop('Recording stopped because the selected station microphone changed.');});
+  controls.playback.addEventListener('play',()=>{if(!outputReady || locked || radioConnected){controls.playback.pause();if(!outputReady)notice('Playback output is not ready. Select your speakers under Talk with your station.',true);}});
+  controls.playback.addEventListener('error',()=>{if(objectUrl)notice('The browser could not play this WAV recording. Try Download WAV or make another recording.',true);});
   controls.record.addEventListener('click', record);
   controls.stop.addEventListener('click', () => stop());
   controls.discard.addEventListener('click', discard);
@@ -224,5 +236,5 @@
   window.addEventListener('beforeunload', () => { generation++; releaseMicrophone(); });
   setInterval(session, 30000);
   notice(supported ? 'Ready to record. This recording is not transmitted.' : 'Microphone recording needs HTTPS (or localhost) and a browser that supports MediaRecorder.', !supported);
-  buttons();
+  buttons();routePlayback();
 })();

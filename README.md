@@ -35,6 +35,11 @@ are not included in NodeMin.
   and folder picker in supporting browsers. **Download WAV** uses the browser's
   normal download settings; enable "ask where to save" to choose a folder when
   a native save picker is unavailable. Disconnect live radio before recording.
+  Recording uses the microphone selected under **Talk with your station**.
+  Review playback uses that section's selected speakers and speaker volume;
+  there is no separate recorder device selector. The recording section includes
+  a footnote explaining these shared settings. Output-routing failures are shown
+  on the page instead of silently playing through a different device.
 - Optional links to separately installed applications without sharing their logins.
 - Optional System Manager pages sharing the NodeMin session, with root-managed
   access permissions and the installed PHP manager backend.
