@@ -38,7 +38,39 @@ final class NmNodeControlService {
     private function path(string $suffix):string{return $this->prefix.$suffix;}
     private static function regular(string $path):void{for($p=$path;$p!==dirname($p);$p=dirname($p))self::need(!is_link($p),'Linked control storage is not allowed.');}
     private function read(string $path,int $limit=131072):array{self::regular($path);$f=fopen($path,'rb');self::need($f!==false,'Control storage unavailable.');try{$s=stream_get_contents($f,$limit+1);}finally{fclose($f);}self::need(is_string($s)&&strlen($s)<=$limit,'Control storage exceeded its limit.');$a=json_decode($s,true,32,JSON_THROW_ON_ERROR);self::need(is_array($a),'Invalid control storage.');return $a;}
-    private function write(string $path,array $data,int $mode=0600):void{self::regular($path);$t=tempnam(dirname($path),'.nm-control-');self::need($t!==false,'Cannot prepare control storage.');try{$s=json_encode($data,JSON_THROW_ON_ERROR|JSON_PRETTY_PRINT)."\n";self::need(strlen($s)<=262144,'Control storage exceeded its limit.');self::need(file_put_contents($t,$s)===strlen($s)&&chmod($t,$mode),'Cannot save controls.');if(PHP_OS_FAMILY!=='Windows')self::need(chown($t,0)&&chgrp($t,$mode===0640?posix_getpwnam('www-data')['gid']:0),'Cannot protect controls.');self::need(rename($t,$path),'Cannot commit controls.');}finally{if(is_file($t))unlink($t);}}
+    private function write(string $path,array $data,int $mode=0600):void{$this->writeText($path,json_encode($data,JSON_THROW_ON_ERROR|JSON_PRETTY_PRINT)."\n",$mode);}
+    private function writeText(string $path,string $s,int $mode=0600):void{self::regular($path);$t=tempnam(dirname($path),'.nm-control-');self::need($t!==false,'Cannot prepare control storage.');try{self::need(strlen($s)<=262144,'Control storage exceeded its limit.');self::need(file_put_contents($t,$s)===strlen($s)&&chmod($t,$mode),'Cannot save controls.');if(PHP_OS_FAMILY!=='Windows')self::need(chown($t,0)&&chgrp($t,$mode===0640?posix_getpwnam('www-data')['gid']:0),'Cannot protect controls.');self::need(rename($t,$path),'Cannot commit controls.');}finally{if(is_file($t))unlink($t);}}
+    // W5UOK edit 2026-12-29: Supermon-style favorites.ini with shared/general and local-node sections.
+    public static function favoriteRow(string $number,string $label,string $mode='connect',bool $permanent=false):array{
+        $label=trim($label);self::need(preg_match('/^[0-9]{3,10}$/D',$number)===1,'Enter a numeric favorite node.');
+        self::need(strlen($label)>=1&&strlen($label)<=100&&preg_match('//u',$label)===1&&!preg_match('/[\x00-\x1f\x7f]/',$label),'Use a favorite name of 1-100 UTF-8 bytes.');
+        self::need(in_array($mode,['connect','monitor','local-monitor'],true),'Select a listed favorite connection mode.');
+        return ['number'=>$number,'label'=>$label,'mode'=>$mode,'permanent'=>$permanent];
+    }
+    public static function parseFavorites(string $raw):array{
+        self::need(strlen($raw)<=262144,'Favorites storage exceeded its limit.');$ini=@parse_ini_string($raw,true,INI_SCANNER_RAW);self::need(is_array($ini)&&count($ini)<=129,'Invalid favorites INI.');$out=[];
+        $modes=[2=>['monitor',false],3=>['connect',false],8=>['local-monitor',false],12=>['monitor',true],13=>['connect',true],18=>['local-monitor',true]];
+        foreach($ini as$scope=>$section){$scope=(string)$scope;self::need(($scope==='general'||preg_match('/^[0-9]{3,10}$/D',$scope)===1)&&is_array($section),'Invalid favorites section.');
+            $labels=$section['label']??[];$commands=$section['cmd']??[];self::need(is_array($labels)&&is_array($commands)&&count($labels)===count($commands)&&count($labels)<=65,'Invalid favorites list.');$out[$scope]=[];
+            foreach($labels as$i=>$label){$cmd=$commands[$i]??null;self::need(is_string($label)&&is_string($cmd),'Invalid favorite entry.');if(trim($cmd)==='')continue;
+                self::need(preg_match('/^rpt cmd %node% ilink (2|3|8|12|13|18) ([0-9]{3,10})$/D',trim($cmd),$match)===1,'Favorites accept only Connect, Monitor or Local Monitor link commands.');
+                $label=preg_replace_callback('/\\\\(["\\\\])/',static fn($m)=>$m[1],$label);[$mode,$permanent]=$modes[(int)$match[1]];$row=self::favoriteRow($match[2],$label,$mode,$permanent);self::need(!isset($out[$scope][$row['number']]),'Duplicate favorite node in the same section.');$out[$scope][$row['number']]=$row;
+            }self::need(count($out[$scope])<=64,'Use at most 64 favorites per section.');
+        }return$out;
+    }
+    public static function favoriteData(string $directory):array{
+        $path=$directory.'/favorites.ini';self::regular($path);
+        if(is_file($path)){$raw=file_get_contents($path,false,null,0,262145);self::need(is_string($raw),'Cannot read favorites.');return self::parseFavorites($raw);}
+        // Preserve earlier NodeMin JSON favorites; the first save migrates them and retains the original file.
+        $legacy=$directory.'/node-favorites.json';self::regular($legacy);if(!is_file($legacy))return [];$raw=file_get_contents($legacy,false,null,0,262145);self::need(is_string($raw)&&strlen($raw)<=262144,'Favorites storage exceeded its limit.');$old=json_decode($raw,true,16,JSON_THROW_ON_ERROR);self::need(is_array($old)&&count($old)<=128,'Invalid favorites storage.');$out=[];
+        foreach($old as$scope=>$list){self::need(preg_match('/^[0-9]{3,10}$/D',(string)$scope)===1&&is_array($list)&&count($list)<=64,'Invalid legacy favorites.');$out[$scope]=[];foreach($list as$number=>$label){self::need(is_string($label),'Invalid favorite name.');$out[$scope][$number]=self::favoriteRow((string)$number,$label);}}return$out;
+    }
+    public static function favoritesIni(array $data):string{
+        self::need(count($data)<=129,'Too many favorite sections.');$out="; W5UOK edit 2026-12-29: NodeMin favorites. Shared entries use [general].\n; %node% is replaced with the selected local node. Save through NodeMin > Favorites.\n";
+        $data=['general'=>$data['general']??[]]+$data;foreach($data as$scope=>$rows){self::need(($scope==='general'||preg_match('/^[0-9]{3,10}$/D',(string)$scope)===1)&&is_array($rows)&&count($rows)<=64,'Invalid favorites section.');$out.="\n[$scope]\n";
+            foreach($rows as$r){$r=self::favoriteRow($r['number'],$r['label'],$r['mode'],$r['permanent']);$label=str_replace(['\\','"'],['\\\\','\\"'],$r['label']);$code=['connect'=>$r['permanent']?13:3,'monitor'=>$r['permanent']?12:2,'local-monitor'=>$r['permanent']?18:8][$r['mode']];$out.='label[] = "'.$label."\"\n".'cmd[] = "rpt cmd %node% ilink '.$code.' '.$r['number']."\"\n";}
+        }self::need(strlen($out)<=262144,'Favorites storage exceeded its limit.');return$out;
+    }
     private function audit(string $actor,string $node,string $operation,string $result):void{$p=$this->path('/var/lib/nodemin/install/node-commands.jsonl');self::regular($p);if(is_file($p)&&filesize($p)>1048576){self::regular($p.'.1');if(is_file($p.'.1'))unlink($p.'.1');self::need(rename($p,$p.'.1'),'Cannot rotate command audit.');}$s=json_encode(['utc'=>gmdate('c'),'actor'=>$actor,'node'=>$node,'operation'=>$operation,'result'=>$result],JSON_THROW_ON_ERROR)."\n";self::need(file_put_contents($p,$s,FILE_APPEND)===strlen($s)&&chmod($p,0600),'Command audit unavailable.');}
     // W5UOK edit 2026-12-29: parse scalar PHP session records without unserializing objects or executing session contents.
     public static function sessionValues(string $raw):array{
@@ -71,10 +103,10 @@ final class NmNodeControlService {
             $t=$tokens[$key]??['ids'=>[],'times'=>[]];$t['expires']=$session['active']+3600;$tokens[$key]=$t;
             $node=$r['node']??'';$operation=$r['operation']??'';
             if(in_array($operation,['favorite-save','favorite-delete'],true)){
-                self::plan(['operation'=>'connect','node'=>$node,'target'=>$r['target']??''],$config);$p=$this->path('/etc/nodemin/node-favorites.json');$f=is_file($p)?$this->read($p,262144):[];$list=$f[$node]??[];$target=$r['target'];
-                if($operation==='favorite-save'){$label=trim($r['label']??'');self::need(strlen($label)>=1&&strlen($label)<=100&&preg_match('//u',$label)===1&&!preg_match('/[\x00-\x1f\x7f]/',$label),'Use a favorite name of 1-100 UTF-8 bytes.');self::need(isset($list[$target])||count($list)<64,'Use at most 64 favorites per local node.');$list[$target]=$label;}else unset($list[$target]);
+                self::plan(['operation'=>'connect','node'=>$node,'target'=>$r['target']??''],$config);$p=$this->path('/etc/nodemin/favorites.ini');$f=self::favoriteData($this->path('/etc/nodemin'));$scope=$r['scope']??'local';self::need(in_array($scope,['general','local'],true),'Select All local nodes or This local node.');$scope=$scope==='general'?'general':$node;$list=$f[$scope]??[];$target=$r['target'];
+                if($operation==='favorite-save'){self::need(isset($list[$target])||count($list)<64,'Use at most 64 favorites per section.');$list[$target]=self::favoriteRow($target,$r['label']??'',$r['favorite_mode']??'connect',($r['permanent']??'')==='1');}else unset($list[$target]);
                 $times=array_values(array_filter($t['times'],fn($v)=>$now-$v<60));self::need(count($times)<20,'Node request limit reached. Wait one minute.');$times[]=$now;$tokens[$key]['times']=$times;$this->write($tokenPath,$tokens);
-                $f[$node]=$list;$this->audit($actor,$node,$operation,'requested');$this->write($p,$f,0640);return ['ok'=>true,'message'=>'Favorites updated.'];
+                $f[$scope]=$list;$this->audit($actor,$node,$operation,'requested');$this->writeText($p,self::favoritesIni($f),0640);return ['ok'=>true,'message'=>'Favorites saved to this server.'];
             }
             $plan=self::plan($r,$config);
             $id=$r['request_id']??'';self::need(preg_match('/^[a-f0-9]{32}$/D',$id)===1,'Invalid command request identifier.');

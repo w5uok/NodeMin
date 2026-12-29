@@ -15,7 +15,7 @@ try{
     }
     if(!$auth->csrf($_POST['csrf']??null)){http_response_code(403);nm_json(['error'=>'Request expired. Refresh the page.']);}
     $request=['actor'=>$_SESSION['user'],'actor_version'=>$_SESSION['version'],'session_id'=>session_id()];
-    foreach(['operation','node','target','permanent','digits','control','request_id','label']as$key){$v=$_POST[$key]??'';if(!is_string($v))throw new InvalidArgumentException('Invalid form input.');$request[$key]=$v;}
+    foreach(['operation','node','target','permanent','digits','control','request_id','label','scope','favorite_mode']as$key){$v=$_POST[$key]??(['scope'=>'local','favorite_mode'=>'connect'][$key]??'');if(!is_string($v))throw new InvalidArgumentException('Invalid form input.');$request[$key]=$v;}
     session_write_close();$r=NmNodeControls::backend($request);unset($r['token']);nm_json($r);
 }catch(InvalidArgumentException $e){http_response_code(400);nm_json(['error'=>$e->getMessage()]);}
 catch(Throwable $e){http_response_code(503);nm_json(['error'=>$e instanceof RuntimeException?$e->getMessage():'Node operation is temporarily unavailable.']);}

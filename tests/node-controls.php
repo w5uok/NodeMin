@@ -14,8 +14,31 @@ $check('normal and permanent modes retain exact ilink commands',function()use($c
 $check('invalid, injected and self-targeting link commands remain blocked',function()use($config){foreach(['1999',"2000\ncore stop now",'2000;id']as$t)denyControl(fn()=>NmNodeControlService::plan(['operation'=>'connect','node'=>'1999','target'=>$t],$config),'remote node');denyControl(fn()=>NmNodeControlService::plan(['operation'=>'connect','node'=>'9999','target'=>'2000'],$config),'not configured');});
 $check('DTMF remains restricted to valid bounded tone sequences',function()use($config){$r=['node'=>'1999','operation'=>'dtmf','digits'=>'*32000#ABCD'];verifyControl(NmNodeControlService::plan($r,$config)['command']==='rpt fun 1999 *32000#ABCD');foreach(['',str_repeat('1',65),'$(id)']as$d)denyControl(fn()=>NmNodeControlService::plan([...$r,'digits'=>$d],$config),'DTMF accepts');});
 $check('control catalog still refuses arbitrary CLI text',function()use($config){denyControl(fn()=>NmNodeControlService::plan(['node'=>'1999','operation'=>'control','control'=>'core stop now'],$config),'listed control');verifyControl(!NmNodeControlService::plan(['node'=>'1999','operation'=>'control','control'=>'stats'],$config)['mutates']);});
-$check('ordinary logged-in users save favorites without another password or operator role',function()use($service,$actor,$private){$r=$service->handle([...$actor,'operation'=>'favorite-save','node'=>'1999','target'=>'2000','label'=>'Test hub']);verifyControl($r['ok']&&NmNodeControls::favorites('1999',$private)===[['number'=>'2000','label'=>'Test hub']]);});
+$check('ordinary logged-in users save favorites without another password or operator role',function()use($service,$actor,$private){$r=$service->handle([...$actor,'operation'=>'favorite-save','node'=>'1999','target'=>'2000','label'=>'Test hub']);verifyControl($r['ok']&&NmNodeControls::favorites('1999',$private)===[['number'=>'2000','label'=>'Test hub','mode'=>'connect','permanent'=>false,'scope'=>'local']]);});
 $check('favorites can be removed with the same active website login',function()use($service,$actor,$private){$service->handle([...$actor,'operation'=>'favorite-delete','node'=>'1999','target'=>'2000']);verifyControl(NmNodeControls::favorites('1999',$private)===[]);});
+$check('INI favorites preserve labels, modes and numeric local-node sections',function(){
+    $label='Hub "quoted" C:\\radio $HOME';$data=['general'=>['3000'=>NmNodeControlService::favoriteRow('3000',$label,'monitor',true)],'1999'=>['3001'=>NmNodeControlService::favoriteRow('3001','Local hub','local-monitor')]];
+    $ini=NmNodeControlService::favoritesIni($data);verifyControl(str_contains($ini,'[1999]')&&str_contains($ini,'rpt cmd %node% ilink 12 3000'));verifyControl(NmNodeControlService::parseFavorites($ini)===$data);
+});
+$check('Supermon SELECT placeholder is ignored and arbitrary favorite commands are refused',function(){
+    $s="[general]\nlabel[]=\" === SELECT ===\"\ncmd[]=\" \"\nlabel[]=\"Test\"\ncmd[]=\"rpt cmd %node% ilink 3 2000\"\n";verifyControl(count(NmNodeControlService::parseFavorites($s)['general'])===1);
+    denyControl(fn()=>NmNodeControlService::parseFavorites("[general]\nlabel[]=Test\ncmd[]=\"core stop now\"\n"),'only Connect');
+    denyControl(fn()=>NmNodeControlService::parseFavorites("[general]\nlabel[]=Test\n"),'Invalid favorites list');
+});
+$check('shared and local favorite entries save modes separately and survive rereading',function()use($service,$actor,$private){
+    foreach(['general','local']as$scope)$service->handle([...$actor,'operation'=>'favorite-save','node'=>'1999','target'=>'3000','label'=>$scope,'scope'=>$scope,'favorite_mode'=>'monitor','permanent'=>'1']);
+    $rows=NmNodeControls::favorites('1999',$private);verifyControl(count($rows)===2&&$rows[0]['scope']==='general'&&$rows[1]['scope']==='local'&&$rows[0]['mode']==='monitor'&&$rows[0]['permanent']);
+    verifyControl(count(NmNodeControls::favorites('2000',$private))===1);
+    foreach(['general','local']as$scope)$service->handle([...$actor,'operation'=>'favorite-delete','node'=>'1999','target'=>'3000','scope'=>$scope]);
+});
+$check('legacy JSON migrates on save without deleting the original favorites',function()use($service,$actor,$private){
+    $ini=file_get_contents($private.'/favorites.ini');unlink($private.'/favorites.ini');$legacy=json_encode(['1999'=>['3001'=>'Previous favorite']]);file_put_contents($private.'/node-favorites.json',$legacy);
+    $service->handle([...$actor,'operation'=>'favorite-save','node'=>'1999','target'=>'3002','label'=>'New favorite']);$rows=NmNodeControls::favorites('1999',$private);
+    verifyControl(count($rows)===2&&$rows[0]['number']==='3001'&&file_get_contents($private.'/node-favorites.json')===$legacy);file_put_contents($private.'/favorites.ini',$ini);unlink($private.'/node-favorites.json');
+});
+$check('favorite scope, mode and INI-section injection are rejected',function()use($service,$actor){
+    foreach([['scope'=>'../other'],['favorite_mode'=>'core stop now'],['label'=>"bad\n[general]"]]as$bad)denyControl(fn()=>$service->handle([...$actor,'operation'=>'favorite-save','node'=>'1999','target'=>'3001','label'=>'Test',...$bad]),isset($bad['scope'])?'All local':(isset($bad['favorite_mode'])?'listed':'favorite name'));
+});
 $check('root helper requires the actual website session rather than a claimed actor alone',function()use($service,$actor){denyControl(fn()=>$service->handle([...$actor,'session_id'=>'','operation'=>'control']),'Sign in');denyControl(fn()=>$service->handle([...$actor,'session_id'=>'../private','operation'=>'control']),'Sign in');});
 $check('scalar session parser handles delimiter text without interpreting it as authentication',function(){ $notice='user|s:5:"admin";';$r=NmNodeControlService::sessionValues('admin_notice|'.serialize($notice).'user|'.serialize('operator').'active|i:123;');verifyControl($r['admin_notice']===$notice&&$r['user']==='operator');denyControl(fn()=>NmNodeControlService::sessionValues('x|O:8:"stdClass":0:{}'),'Unsupported');denyControl(fn()=>NmNodeControlService::sessionValues('user|s:5:"bad";'),'string');});
 $check('node requests are protected against duplicate execution',function()use($service,$actor){$r=[...$actor,'operation'=>'control','node'=>'1999','control'=>'stats','request_id'=>str_repeat('a',32)];denyControl(fn()=>$service->handle($r),'disabled in test fixtures');verifyControl(str_contains($service->handle($r)['message'],'already submitted'));});

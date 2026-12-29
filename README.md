@@ -259,10 +259,10 @@ Other buttons:
 | --- | --- |
 | DTMF | Open a field for the local node's configured DTMF functions; explicit Send runs the sequence. |
 | Lookup | Read the remote node's callsign, description and location from `/var/lib/asterisk/astdb.txt`. |
-| Rpt Stats | With an empty remote field, read local `rpt stats`; with a remote number, open public AllStar statistics in a new tab. |
+| Rpt Stats (Diagnostics page) | With an empty remote field, read local `rpt stats`; with a remote number, open public AllStar statistics in a new tab. |
 | Bubble Chart | Open AllStarLink's classic public Bubble Chart for the selected local node in a separate 1200×850 resizable popup. The connection-table link also supports a normal new tab. |
-| Control | Select a named, fixed ASL3 report or repeater control and explicitly run it. Radio-changing choices are labelled. |
-| Favorites | Save/remove named remote nodes per local node in private server storage. Selecting a favorite fills the remote field; it never connects automatically. |
+| Control (Diagnostics page) | Select a named, fixed ASL3 report or repeater control and explicitly run it. Radio-changing choices are labelled. |
+| Favorites | Add or update a node number, name, connection mode, Permanent option and shared/local list. Select a saved entry and explicitly click Connect or Monitor; selecting alone never changes a radio link. |
 
 Every signed-in NodeMin account can use node commands and edit favorites. There
 is no separate node-control password, unlock form, operator role or expiring
@@ -284,7 +284,7 @@ protection; the browser never retries a command automatically. An acknowledgemen
 means submitted, not proof that the remote link connected: verify node status.
 Audit records in `/var/lib/nodemin/install/node-commands.jsonl` are bounded and
 omit passwords, authorization values and DTMF contents. Favorites are stored in
-`/etc/nodemin/node-favorites.json`; uninstall retains private data for recovery
+`/etc/nodemin/favorites.ini`, using Supermon-style `[general]` and local-node sections with paired `label[]` and `cmd[]` values. Only the supported ilink connection modes are accepted; no arbitrary CLI commands are loaded from the file. Earlier `node-favorites.json` entries migrate on the first save, retaining the original JSON file. NodeMin uses its own file and needs no Supermon installation. Uninstall retains private data for recovery
 and removes both exact sudo grants with the managed website.
 
 DTMF and radio-changing controls can key the radio, disconnect links or disable
@@ -729,3 +729,19 @@ shorter limit, and the heartbeat watchdog is independent of either timeout.
 W5UOK edit 2026-12-29: the **Maximum transmit time** menu is directly below
 the **PTT — Push to Talk** button. Hold the button to transmit and release it
 to listen. The choices remain 1, 3 and 5 minutes, with a five-minute hard cap.
+
+
+### Favorites and Diagnostics layout
+
+W5UOK edit 2026-12-29: Node Link/Controls places the operating controls above
+Connected links. Open Favorites there to save, update, select, connect or remove
+entries. All local nodes uses the shared `[general]` favorites list; This local
+node only uses the selected node's section. Shared and local entries can coexist.
+To rename the label or update connection settings, select the entry, edit and
+save with the same node number and list. To change its node number or list,
+save a new entry and remove the old one. Save and Remove never connect nodes.
+
+The sidebar Diagnostics page now contains Rpt Stats and the Control catalog.
+Both remain available to signed-in NodeMin users with the existing request-token
+and fixed-command validation. The page uses the selected local node and the
+existing NodeMin theme. No additional background polling is added.

@@ -18,7 +18,7 @@ final class NmNodeControls {
         finally{fclose($f);}return ['number'=>$node,'found'=>false];
     }
     public static function favorites(string $node,string $private):array{
-        $p=$private.'/node-favorites.json';if(!is_file($p))return [];$raw=nm_read($p,262145);if(strlen($raw)>262144)throw new RuntimeException('Favorites storage exceeded its limit.');$f=json_decode($raw,true);if(!is_array($f))throw new RuntimeException('Favorites storage is invalid.');$rows=[];
-        foreach(array_slice($f[$node]??[],0,64,true)as$number=>$label)if(preg_match('/^[0-9]{3,10}$/D',(string)$number)&&is_string($label))$rows[]=['number'=>(string)$number,'label'=>nm_limit($label,100)];return $rows;
+        $data=NmNodeControlService::favoriteData($private);$rows=[];
+        foreach(['general'=>$data['general']??[],'local'=>$data[$node]??[]]as$scope=>$list)foreach($list as$row)if($row['number']!==$node)$rows[]=$row+['scope'=>$scope];return$rows;
     }
 }
