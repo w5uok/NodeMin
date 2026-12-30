@@ -1,10 +1,10 @@
-# NodeMin 0.2.0-beta.1
+# NodeMin 0.2.0-beta.2
 
 Released for community beta testing on December 30, 2026. Maintainer: W5UOK.
 
 ## Complete package
 
-Download [nodemin-0.2.0-beta.1.zip](../downloads/nodemin-0.2.0-beta.1.zip).
+Download [nodemin-0.2.0-beta.2.zip](../downloads/nodemin-0.2.0-beta.2.zip).
 Extract it outside the website directory and run `sudo sh install.sh --check`,
 then `sudo sh install.sh`. Use `--install-deps` when Debian prerequisites are
 missing. Git and a custom Python application are not required by NodeMin.
@@ -16,7 +16,21 @@ and Terminal services are bundled; enable them with `--with-radio` and
 `--with-terminal`. SkywarnPlus-NG is a separately installed upstream application
 with its own optional installer and login.
 
-## Changes in this beta
+## Updates in beta 2
+
+- Web Radio opens in its own reusable tab. Other NodeMin tools share the main
+  dashboard tab, while third-party tools and external references open separately.
+- Clicking Web Radio again focuses its existing matching-node tab without
+  reconnecting audio. Links from that radio tab return to the main dashboard tab.
+- Receive audio stays connected when switching tabs. Returning checks the selected
+  microphone; a previously disabled microphone is prepared again with its transmit
+  gate muted. Browser-denied access still needs the manual permission controls.
+- Switching tabs releases PTT. Closing or reloading the radio tab disconnects audio;
+  mobile browser suspension can also pause it. No hidden-page workspace is used.
+- Automated tab, microphone, playback, status and HTTP checks run without live RF.
+  This update did not run a local or global transmission test.
+
+## Included beta features
 
 - Native Voice Announcements retains the compact centered layout and now uses
   NodeMin-owned PHP templates and helpers. No separate Announcement Manager,

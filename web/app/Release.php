@@ -3,6 +3,6 @@
 declare(strict_types=1);
 if(!defined('NODEMIN')&&PHP_SAPI!=='cli'){http_response_code(404);exit;}
 final class NmRelease {
-    public const VERSION='0.2.0-beta.1';
+    public const VERSION='0.2.0-beta.2';
     public const CHANNEL='beta';
 }

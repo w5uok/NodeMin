@@ -108,3 +108,31 @@
   });
   start();
 })();
+
+// W5UOK edit 2026-12-30: dedicated radio tab; other NodeMin tools share the dashboard tab.
+(() => {
+  if(typeof document==='undefined'||typeof location==='undefined'||typeof window==='undefined'||document.body.dataset.preview==='true')return;
+  const station=location.host.replace(/[^a-zA-Z0-9]/g,'_');
+  const radio=document.body.dataset.view==='radio',dashboardName='NodeMinDashboard_'+station,radioName='NodeMinWebRadio_'+station;
+  const pages=new Set(['','index.php','announcement-manager.php','file-editor.php','system-manager.php','system-firewall.php','system-status.php','system-login-history.php','backup.php']);
+  window.name=radio?radioName:dashboardName;
+  for(const link of document.querySelectorAll('a[href]')){
+    let url;try{url=new URL(link.href,location.href);}catch(_){continue;}
+    if(url.origin!==location.origin||!url.pathname.startsWith('/nodemin/')||!pages.has(url.pathname.slice(9))||['api','action','download'].some(key=>url.searchParams.has(key))||link.hasAttribute('download')||link.getAttribute('href')?.startsWith('#'))continue;
+    const toRadio=url.searchParams.get('view')==='radio';
+    if(!toRadio&&!radio)continue;
+    if(toRadio&&radio){link.removeAttribute('target');link.removeAttribute('rel');continue;}
+    const target=toRadio?radioName:dashboardName;
+    // Both named destinations are this same-origin NodeMin application, never an external site.
+    link.target=target;link.rel='opener';
+    link.addEventListener('click',event=>{
+      if(event.defaultPrevented||event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+      const tab=window.open('',target);if(!tab)return;
+      event.preventDefault();
+      let reuseRadio=false;
+      try{const current=new URL(tab.location.href);reuseRadio=toRadio&&current.origin===url.origin&&current.pathname.startsWith('/nodemin/')&&current.searchParams.get('view')==='radio'&&current.searchParams.get('node')===url.searchParams.get('node');}catch(_){}
+      if(!reuseRadio)tab.location.href=url.href;
+      tab.focus();
+    });
+  }
+})();

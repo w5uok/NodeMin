@@ -2,7 +2,7 @@
 
 **Your radio. Your nodes. One dashboard.**
 
-W5UOK / **v0.2.0-beta.1** / December 30, 2026.
+W5UOK / **v0.2.0-beta.2** / December 30, 2026.
 
 **Beta release:** the bundled tools are ready for community testing. Review
 [release notes](docs/RELEASE_NOTES.md) and keep a station backup before updating.
@@ -563,11 +563,11 @@ See `docs/ROADMAP.md` for the independent NodeMin development plan.
 Source repository: https://github.com/w5uok/NodeMin
 
 For installation without Git, download the complete
-[nodemin-0.2.0-beta.1.zip](downloads/nodemin-0.2.0-beta.1.zip), extract it outside
+[nodemin-0.2.0-beta.2.zip](downloads/nodemin-0.2.0-beta.2.zip), extract it outside
 the web root, then run the included shell installer:
 
 ```bash
-unzip nodemin-0.2.0-beta.1.zip
+unzip nodemin-0.2.0-beta.2.zip
 cd nodemin
 sudo sh install.sh --check
 sudo sh install.sh
@@ -728,9 +728,11 @@ setup may remain loaded until the next Asterisk restart after removal.
    audio is muted while transmitting to reduce acoustic feedback. A focused
    PTT button also supports holding Space.
 5. Switching tabs keeps receive audio and the prepared microphone connected;
-   PTT releases immediately. NodeMin sidebar links open another tab while the
-   radio is connected. Keep the original radio tab open; closing or reloading
-   it disconnects audio. **Disable microphone** stops the microphone explicitly.
+   PTT releases immediately. Web Radio opens in a dedicated tab; keep it open
+   while other NodeMin pages use the main dashboard tab. Returning to Web Radio
+   checks the selected microphone and prepares it if needed; PTT is still required
+   to transmit. Closing or reloading the radio tab disconnects audio. Third-party
+   applications and external links open separately. **Disable microphone** stops the microphone explicitly.
    **Disconnect** stops automatic reconnection until you choose Connect or open
    the page again. Web Radio recording can capture the live connection; the
    Voice Announcements recorder stays separate and microphone-only.

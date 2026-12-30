@@ -2,7 +2,7 @@
 
 <!-- W5UOK edit 2026-12-29: independent PHP Asterisk administration workspace. -->
 
-Open **Asterisk** in the sidebar, or **NodeMin Asterisk Service View** under Applications. Applications opens it in a new tab. The page uses the current NodeMin theme and login, with no ASL Web UI, Cockpit or Supermon dependency. The bundled PHP System Manager backend installs its native helper automatically.
+Open **Asterisk** in the sidebar, or **NodeMin Asterisk Service View** under Applications. Applications opens it in the current tab. The page uses the current NodeMin theme and login, with no ASL Web UI, Cockpit or Supermon dependency. The bundled PHP System Manager backend installs its native helper automatically.
 
 ## Status
 

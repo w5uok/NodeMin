@@ -1,6 +1,6 @@
 # NodeMin development plan
 
-W5UOK / 0.2.0-beta.1 / December 30, 2026.
+W5UOK / 0.2.0-beta.2 / December 30, 2026.
 
 ## Current beta
 
