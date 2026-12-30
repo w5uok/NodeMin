@@ -13,6 +13,22 @@
   }
   const model=Object.freeze({text,normalize,received,radioState});if(typeof module!=='undefined'&&module.exports)module.exports=model;if(typeof document==='undefined')return;
   const byId=id=>document.getElementById(id),preview=document.body.dataset.preview==='true';
+  // W5UOK edit 2026-12-29: hide/show navigation without reloading or interrupting radio audio.
+  const sidebar=byId('primary-sidebar'),sidebarToggle=byId('sidebar-toggle');
+  if(sidebar&&sidebarToggle){
+    function sidebarVisible(visible,persist=true){
+      if(!visible&&sidebar.contains(document.activeElement))sidebarToggle.focus();
+      sidebar.hidden=!visible;document.body.classList.toggle('sidebar-collapsed',!visible);
+      sidebarToggle.setAttribute('aria-expanded',String(visible));
+      sidebarToggle.setAttribute('aria-label',visible?'Hide sidebar':'Show sidebar');
+      sidebarToggle.title=visible?'Hide sidebar':'Show sidebar';
+      if(persist)try{localStorage.setItem('nodemin.sidebarCollapsed',String(!visible));}catch(_){}
+      window.dispatchEvent(new Event('resize'));
+    }
+    sidebarToggle.hidden=false;
+    try{sidebarVisible(localStorage.getItem('nodemin.sidebarCollapsed')!=='true',false);}catch(_){sidebarVisible(true,false);}
+    sidebarToggle.addEventListener('click',()=>sidebarVisible(sidebar.hidden));
+  }
   function set(id,value){const el=byId(id);if(el)el.textContent=value;}
   function message(value){const el=byId('dashboard-message');if(el){el.textContent=value;el.hidden=!value;}}
   // W5UOK edit 2026-12-29: retain saved themes and add the softer Dusk palette.
