@@ -620,10 +620,10 @@ setup may remain loaded until the next Asterisk restart after removal.
 
 1. Sign into NodeMin and open **Web Radio**.
 2. Receive audio connects automatically while the page is visible, with the
-   microphone and PTT off. If browser autoplay is blocked, choose **Start
+   microphone prepared automatically after receive connects and PTT off. If browser autoplay is blocked, choose **Start
    listening** once to allow sound. **Connect receive audio** can retry a failed
    connection. Station telemetry may announce the new connection.
-3. Choose **Enable microphone** and grant microphone permission.
+3. Allow microphone permission if asked. The selected microphone enables automatically; **Enable microphone** remains available if your browser needs a retry.
 4. Hold **PTT — Push to Talk** to transmit. Release it to listen. Receive speaker
    audio is muted while transmitting to reduce acoustic feedback. A focused
    PTT button also supports holding Space.
@@ -817,7 +817,7 @@ uses PHP and the Pi's standard OpenSSH client. Checks: `php tests/terminal.php`.
 
 W5UOK edit 2026-12-29: switching tabs or applications releases PTT immediately
 while keeping receive audio, the selected speakers and the prepared microphone
-connected. Enable the microphone once; it remains ready until Disable microphone,
+connected. The microphone enables automatically after receive connects and remains ready until Disable microphone,
 Disconnect, a device removal or the radio document closes. The microphone track
 and transmit gate remain muted outside held, server-acknowledged PTT. The existing
 two-second transmit watchdog and 1/3/5-minute limits still apply.
@@ -856,3 +856,19 @@ NM-prefixed sessions must disconnect before the new identity takes effect.
 No changes are made to rpt.conf, other clients, voice links, or the ASL3 module.
 
 Source reviewed for client-name handling: [ASL3 app_rpt 3.10.9](https://github.com/AllStarLink/app_rpt/tree/3.10.9), especially `apps/app_rpt.c` and `apps/app_rpt/rpt_telemetry.c`. Automated checks validate the command scope, fixed sound paths, configured nodes, default/reset behavior, and PTT separation. An on-air playback comparison requires an operator-led test.
+
+### Automatic microphone preparation
+
+W5UOK edit 2026-12-29: opening Web Radio automatically connects receive audio
+and then requests the selected microphone. With existing browser permission,
+no Enable microphone click is needed. A first permission request or browser
+autoplay restriction still needs the user's normal approval. A denied or
+missing microphone leaves receive connected and PTT unavailable, with a manual
+retry control. Selecting another microphone retries that chosen device.
+
+Microphone audio stays muted and no microphone packets are sent until held PTT
+is acknowledged by the server. Explicit Disable microphone is respected while
+that connection remains open. Disconnect/navigation cancels a pending permission
+request and stops any stream returned later. A new page or explicit receive
+connection prepares the microphone again. No passwords, permissions or device
+choices are changed on the server.
