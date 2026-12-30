@@ -4,15 +4,16 @@ if (!defined('NODEMIN')) { http_response_code(404); exit; }
 require_once __DIR__.'/NodeControls.php';
 $preview = $model['preview']; $selected = $model['selected']; $health = $model['health'];
 // W5UOK edit 2026-12-29: identify the node operations page in navigation.
-$pages = ['overview' => ['Overview','grid'], 'links' => ['Node Link/Controls','nodes'], 'diagnostics' => ['Diagnostics','activity'], 'radio' => ['Web Radio','mic'], 'asterisk' => ['Asterisk','activity'], 'terminal' => ['Terminal','settings'], 'applications' => ['Applications','activity'], 'settings' => ['Settings','settings']];
+$pages = ['overview' => ['Overview','grid'], 'links' => ['Node Link/Controls','nodes'], 'diagnostics' => ['Diagnostics','activity'], 'radio' => ['Web Radio','mic'], 'asterisk' => ['Asterisk','activity'], 'terminal' => ['Terminal','settings'], 'applications' => ['Applications','activity'], 'settings' => ['Settings','settings'], 'help' => ['Help','search']];
 $navigation=$pages;$pages['lsnodes']=['LsNodes','nodes'];
 $legacy = null; foreach ($model['applications'] as $app) if ($app['name'] === 'Supermon (optional)' && $app['available']) $legacy = $app['url'];
 ?>
 <!doctype html><html lang="en" data-theme="dark"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#101c26"><title><?= nm_h($pages[$view][0]) ?> / NodeMin</title>
-<link rel="stylesheet" href="assets/nodemin.css?v=asterisk-1">
+<link rel="stylesheet" href="assets/nodemin.css?v=help-1">
 <script src="assets/nodemin.js?v=sidebar-1" defer></script>
+<?php if($view==='help'):?><script src="assets/help.js?v=1" defer></script><?php endif;?>
 <?php if($view==='asterisk'&&!$preview):?><script src="assets/asterisk.js?v=1" defer></script><?php endif;?>
 <?php if($view==='lsnodes'&&!$preview):?><script src="assets/lsnodes.js?v=1" defer></script><?php endif;?>
 <?php if($view==='overview'&&!$preview):?><script src="assets/overview.js?v=1" defer></script><?php endif;?>
@@ -49,7 +50,7 @@ $legacy = null; foreach ($model['applications'] as $app) if ($app['name'] === 'S
   <?php if (!$preview): ?><form method="post" action="index.php" class="logout-form"><input type="hidden" name="action" value="logout"><input type="hidden" name="csrf" value="<?= nm_h($model['csrf']) ?>"><button class="button secondary" type="submit">Sign out</button></form><?php endif; ?></header>
   <main id="content">
     <?php if ($preview): ?><div class="preview-notice" role="status"><strong>DESIGN PREVIEW</strong> Sample station and link data. This file is not connected to a node.</div><?php endif; ?>
-    <div class="page-heading"><div><p class="eyebrow"><?= $view === 'radio' ? 'BROWSER AUDIO WORKSPACE' : 'NODEMIN / ' . strtoupper(nm_h($pages[$view][0])) ?></p><h1><?= $view === 'overview' ? 'Your station, at a glance.' : nm_h($pages[$view][0]) ?></h1><p class="muted"><?= ['overview'=>'A clear view of your node, its links, and the tools you use.', 'links'=>'Live connections and operating controls for your local node.', 'diagnostics'=>'ASL3 reports, Rpt Stats and named system controls for your local node.', 'radio'=>'Record in your browser. Receive and transmit through an authenticated IAX2 bridge.', 'applications'=>'Your installed station tools, together in one place.', 'settings'=>'Display preferences and the configuration behind this dashboard.', 'lsnodes'=>'Detailed local node statistics, reported network connections and ASL3 registrations.', 'asterisk'=>'Service status, AllStarLink registrations, configuration and diagnostics.', 'terminal'=>'A Linux terminal in your browser.'][$view] ?></p></div>
+    <div class="page-heading"><div><p class="eyebrow"><?= $view === 'radio' ? 'BROWSER AUDIO WORKSPACE' : 'NODEMIN / ' . strtoupper(nm_h($pages[$view][0])) ?></p><h1><?= $view === 'overview' ? 'Your station, at a glance.' : nm_h($pages[$view][0]) ?></h1><p class="muted"><?= ['overview'=>'A clear view of your node, its links, and the tools you use.', 'links'=>'Live connections and operating controls for your local node.', 'diagnostics'=>'ASL3 reports, Rpt Stats and named system controls for your local node.', 'radio'=>'Record in your browser. Receive and transmit through an authenticated IAX2 bridge.', 'applications'=>'Your installed station tools, together in one place.', 'settings'=>'Display preferences and the configuration behind this dashboard.', 'lsnodes'=>'Detailed local node statistics, reported network connections and ASL3 registrations.', 'help'=>'ASL3 commands, troubleshooting and references, together in one place.', 'asterisk'=>'Service status, AllStarLink registrations, configuration and diagnostics.', 'terminal'=>'A Linux terminal in your browser.'][$view] ?></p></div>
     <?php if (in_array($view, ['overview','links','diagnostics','lsnodes'], true)): ?>
       <form class="node-select" action="<?= $preview ? 'index.html' : 'index.php' ?>" method="get"><input type="hidden" name="view" value="<?= nm_h($view) ?>"><label for="node-select">SELECT NODE</label><div><select id="node-select" name="node" <?= $preview || !$model['nodes'] ? 'disabled' : '' ?>><?php foreach ($model['nodes'] as $node): ?><option value="<?= nm_h($node['number']) ?>" <?= $selected && $node['number'] === $selected['number'] ? 'selected' : '' ?>><?= nm_h($node['number']) ?></option><?php endforeach; ?><?php if (!$model['nodes']): ?><option>No configured nodes</option><?php endif; ?></select><button class="button" <?= $preview || !$model['nodes'] ? 'disabled' : '' ?>>View</button></div></form>
     <?php endif; ?></div>
@@ -90,6 +91,7 @@ $legacy = null; foreach ($model['applications'] as $app) if ($app['name'] === 'S
       <section id="node-control-panel" class="node-tool-panel"><h3>Control</h3><p class="caption">Select a named report or control. Items marked radio change can affect the repeater or linked nodes.</p><form id="node-control-form"><label>ASL3 control<select id="node-control-choice"><?php foreach(NmNodeControlService::controls()as$key=>$entry):?><option value="<?= nm_h($key) ?>"><?= nm_h($entry[0]).($entry[2]?' - radio change':' - report') ?></option><?php endforeach;?></select></label><button class="button" type="submit" <?= $preview||!$selected?'disabled':'' ?>>Run selected control</button></form></section>
       <p id="node-command-message" class="notice" role="status" hidden></p><pre id="node-command-output" class="node-command-output" tabindex="0" hidden></pre>
     </section>
+    <?php elseif ($view === 'help'): require __DIR__.'/HelpPanel.php'; ?>
     <?php elseif ($view === 'asterisk'): require __DIR__.'/AsteriskPanel.php'; ?>
     <?php elseif ($view === 'terminal'): require __DIR__.'/Terminal.php'; ?>
     <?php elseif ($view === 'radio'): ?>

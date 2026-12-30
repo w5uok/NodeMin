@@ -49,6 +49,8 @@ function nm_health(): array {
 function nm_applications(string $parent = '/var/www/html'): array {
     return [
         // W5UOK edit 2026-12-29: native Asterisk workspace under Applications.
+        // W5UOK edit 2026-12-29: Help requires no optional backend or external service.
+        ['name'=>'NodeMin Help','category'=>'Help & reference','detail'=>'Search built-in ASL3 commands, troubleshooting, files and port notes. Open official manuals or optional AI chat separately.','url'=>'/nodemin/index.php?view=help','available'=>true,'icon'=>'search'],
         ['name'=>'NodeMin Asterisk','category'=>'NodeMin tools','detail'=>'View service and registration status, run diagnostic reports and manage Asterisk.','url'=>'/nodemin/index.php?view=asterisk','available'=>is_file('/usr/local/sbin/nodemin-asterisk'),'icon'=>'activity'],
         ['name'=>'Terminal','category'=>'Linux administration','detail'=>'Open the native NodeMin terminal using your Pi Linux account.','url'=>'/nodemin/index.php?view=terminal','available'=>is_file('/etc/nodemin/terminal.json'),'icon'=>'settings'],
         ['name'=>'Supermon (optional)','category'=>'Other dashboards','detail'=>'Open a separately installed Supermon dashboard. NodeMin does not depend on it.','url'=>'/supermon/','available'=>is_file($parent.'/supermon/index.php'),'icon'=>'nodes'],

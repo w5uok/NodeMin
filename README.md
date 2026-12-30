@@ -959,3 +959,8 @@ File Loader & Editor requires your current NodeMin password on every new page. I
 ### NodeMin Asterisk
 
 Open **Asterisk** in the side menu or **NodeMin Asterisk** in Applications. Status shows service state, uptime, HTTP/IAX registrations and local nodes. Settings opens the existing protected configuration tools; Console runs diagnostic reports. Service changes require administrator access, confirmation and the current NodeMin password. The native PHP helper is included in the bundled System Manager installer and uninstall. See [Asterisk](docs/ASTERISK.md).
+
+<!-- W5UOK edit 2026-12-29: original bundled Help workspace. -->
+### Help and ASL3 command reference
+
+**Help** is available in the sidebar and Applications to every signed-in NodeMin user. It includes searchable Linux, Asterisk CLI and DTMF examples, copy buttons, troubleshooting, file/port notes and a glossary. Search runs in the browser with no API or model on the Pi. Official manuals, an explicit online search and optional external ChatGPT open separately; no server configuration or logs are sent automatically. See [Help](docs/HELP.md).
