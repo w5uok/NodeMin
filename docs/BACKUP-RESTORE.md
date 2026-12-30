@@ -4,7 +4,7 @@ Open **Applications → NodeMin System Manager → Backup & Restore**. A NodeMin
 
 ## Create and save a PC copy
 
-1. Choose **Create backup**.
+1. Choose **Create backup**. NodeMin creates its own ZIP, then invokes ASL3’s supported `asl-backup-menu backup --no-prompt` command to create a separate native `.tgz` and upload it to AllStarLink. The destination node is read from ASL3’s `/etc/asterisk/savenode.conf`, not hard-coded. Native upload must be enabled and its registered node must match a configured NodeMin local node.
 2. Choose **Download to PC** beside the new server archive. The browser saves a ZIP in its download location, or asks where to save it according to browser settings.
 3. Keep that PC copy in protected storage. Copies remaining on the Pi cannot protect against an SD-card failure.
 
@@ -20,6 +20,14 @@ Included:
 Excluded in this first version: Debian/Linux accounts, OS images, installed applications or PHP source customizations, voice models, TLS certificates, firewall, Wi-Fi and WireGuard configuration, SkywarnPlus-NG and other third-party packages, cron schedules, temporary recordings, hidden conversion files, logs, browser preferences, sessions and installer history. Unsupported filenames/extensions are outside the allowlist. No previous backup folders are recursively included.
 
 Limits: 128 MiB ZIP and expanded payload, 32 MiB per file, 2,048 files, 20 server archives or 512 MiB server archive storage. NodeMin configuration files have a 256 KiB validation limit. Backups use uncompressed payload entries to keep CPU use low; archive large audio collections on your PC separately. Keep enough disk space for staging, a recovery archive and rollback copies. Older archives are deleted only when you choose **Delete server copy**. Abandoned upload/download transfers are cleared after one hour on the next backup-page operation.
+
+## ASL3 native backup and cloud copy
+
+The Create button uses ASL3’s own utility and existing include list. NodeMin does not replace its implementation, change its include list, or collect its node password. Configure native backup first with `sudo asl-backup-menu` if the page reports it is unavailable. ASL3’s native cloud archive has a 2,000,000-byte limit; the NodeMin ZIP is not uploaded to AllStarLink. Keep a PC copy of the NodeMin ZIP for NodeMin accounts and saved audio.
+
+The page shows the configured destination node and the most recent native result. Local and cloud success are separate: a NodeMin ZIP remains available if ASL3 fails or its cloud upload is not confirmed. Upload success means the native utility exited successfully and reported the completed save. A bounded timeout protects the page; check the native cloud list before retrying an uncertain upload. A recent native archive blocks another native run briefly to avoid overwriting ASL3’s minute-based filename. Pre-restore recovery copies and upload/preview/download operations do not trigger native uploads.
+
+ASL3 native archives and cloud restores remain managed by its own backup tools. NodeMin’s ZIP restore page accepts only NodeMin-format ZIPs. See the [ASL3 backup manual](https://allstarlink.github.io/mans/asl-backup-menu/).
 
 ## Recover after a crash
 
