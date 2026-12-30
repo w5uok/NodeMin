@@ -627,8 +627,10 @@ setup may remain loaded until the next Asterisk restart after removal.
 4. Hold **PTT — Push to Talk** to transmit. Release it to listen. Receive speaker
    audio is muted while transmitting to reduce acoustic feedback. A focused
    PTT button also supports holding Space.
-5. Leaving/hiding the tab disconnects audio and stops the microphone. Returning
-   reconnects receive audio only; enabling the microphone remains a manual action.
+5. Switching tabs keeps receive audio and the prepared microphone connected;
+   PTT releases immediately. NodeMin sidebar links open another tab while the
+   radio is connected. Keep the original radio tab open; closing or reloading
+   it disconnects audio. **Disable microphone** stops the microphone explicitly.
    **Disconnect** stops automatic reconnection until you choose Connect or open
    the page again. Use Disconnect before making a local recording.
 
@@ -810,3 +812,22 @@ licenses in `web/assets/vendor/`. Four style creation sites in xterm.js call
 `NodeMinTerminalStyle` so only generated terminal styles receive the page's
 random CSP nonce; global inline-style permissions remain disabled. The backend
 uses PHP and the Pi's standard OpenSSH client. Checks: `php tests/terminal.php`.
+
+### Background Web Radio audio
+
+W5UOK edit 2026-12-29: switching tabs or applications releases PTT immediately
+while keeping receive audio, the selected speakers and the prepared microphone
+connected. Enable the microphone once; it remains ready until Disable microphone,
+Disconnect, a device removal or the radio document closes. The microphone track
+and transmit gate remain muted outside held, server-acknowledged PTT. The existing
+two-second transmit watchdog and 1/3/5-minute limits still apply.
+
+While the radio is connecting or connected, its NodeMin sidebar links open a
+separate tab. Keep the radio tab open while browsing other NodeMin tools. Closing
+or reloading that radio tab still ends its audio session. This avoids an extra
+radio connection or a permanently running application shell. A suspended mobile
+browser or sleeping device may pause audio; browser autoplay permission still
+applies. Native WebSocket ping/pong monitors receive connectivity separately from
+JavaScript transmit heartbeats, so background timer throttling alone does not
+end receive. Logout, revoked credentials and the one-hour login expiry still
+close the radio connection. No audio is recorded by this change.

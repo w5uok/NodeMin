@@ -50,3 +50,12 @@ final class NmRadioSafety {
     public function up():bool{$was=$this->keyed;$this->keyed=false;$this->mustRelease=false;return$was;}
     public function expired(float $now):bool{if($this->keyed&&($now-$this->beat>2||$now-$this->started>=min($this->limitSeconds,300))){$this->keyed=false;$this->mustRelease=true;return true;}return false;}
 }
+
+// W5UOK edit 2026-12-29: native WebSocket pong liveness is separate from the two-second transmit watchdog.
+final class NmRadioLiveness {
+    private float $pong;private float $ping;
+    public function __construct(float $now){$this->pong=$this->ping=$now;}
+    public function alive(float $now):void{$this->pong=$now;}
+    public function pingDue(float $now):bool{if($now-$this->ping<15)return false;$this->ping=$now;return true;}
+    public function expired(float $now):bool{return $now-$this->pong>60;}
+}
