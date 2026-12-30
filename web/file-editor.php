@@ -4,23 +4,27 @@ declare(strict_types=1);define('NODEMIN',true);require __DIR__.'/app/FileEditor.
 try{
     if(!in_array($_SERVER['REQUEST_METHOD']??'GET',['GET','HEAD','POST'],true)){http_response_code(405);exit;}
     $settings=require __DIR__.'/app/settings.php';$auth=new NmAuth($settings['private_dir'],$settings['state_dir']);$auth->start();
-    if(!$auth->valid(true)){if($post){http_response_code(403);nm_json(['ok'=>false,'error'=>'Sign in to NodeMin again.']);}session_write_close();header('Location: index.php',true,303);exit;}
+    if(!$auth->valid(!$post)){if($post){http_response_code(403);nm_json(['ok'=>false,'error'=>'Sign in to NodeMin again.']);}session_write_close();header('Location: index.php',true,303);exit;}
     $config=nm_config($settings['private_dir'].'/config.json');$user=$_SESSION['user'];
     if(!in_array($user,$config['user_admin_users']??[],true)){http_response_code(403);if($post)nm_json(['ok'=>false,'error'=>'NodeMin administrator access is required.']);exit('NodeMin administrator access is required.');}
     if($post){
         if(!$auth->csrf($_SERVER['HTTP_X_NODEMIN_CSRF']??null)){http_response_code(403);nm_json(['ok'=>false,'error'=>'Request expired. Refresh the page.']);}
+        $pageId=$_SERVER['HTTP_X_NODEMIN_FILE_PAGE']??'';
+        try{$page=nm_file_page($_SESSION,$pageId);}catch(RuntimeException $e){http_response_code(422);nm_json(['ok'=>false,'error'=>$e->getMessage()]);}
         $raw=file_get_contents('php://input',false,null,0,2097153);if(strlen($raw)>2097152)throw new RuntimeException('Request too large.');$r=json_decode($raw,true,32,JSON_THROW_ON_ERROR);if(!is_array($r))throw new RuntimeException('Invalid file request.');
-        $request=['actor'=>$user,'actor_version'=>$_SESSION['version'],'session'=>hash('sha256',$_SESSION['csrf']),'grant'=>$_SESSION['file_editor_grant']??''];foreach(['operation','group','name','text','etag','password']as$key)if(array_key_exists($key,$r))$request[$key]=$r[$key];
-        $result=nm_file_request($request);if(isset($result['grant'])){$_SESSION['file_editor_grant']=$result['grant'];unset($result['grant']);}if(($request['operation']??'')==='lock')unset($_SESSION['file_editor_grant']);
+        $request=['actor'=>$user,'actor_version'=>$_SESSION['version'],'session'=>hash('sha256',$_SESSION['csrf']."\0".$pageId),'grant'=>$page['grant']??''];foreach(['operation','group','name','text','etag','password']as$key)if(array_key_exists($key,$r))$request[$key]=$r[$key];
+        $result=nm_file_request($request);if(isset($result['grant'])){$_SESSION['file_editor_pages'][$pageId]['grant']=$result['grant'];unset($result['grant']);}if(($request['operation']??'')==='lock')unset($_SESSION['file_editor_pages'][$pageId]['grant']);
+        if(!empty($result['ok']))$_SESSION['active']=time();
         if(empty($result['ok']))http_response_code(422);session_write_close();nm_json($result);
     }
-    $csrf=$_SESSION['csrf'];session_write_close();
+    if(($_SERVER['REQUEST_METHOD']??'GET')==='HEAD'){session_write_close();exit;}
+    $csrf=$_SESSION['csrf'];$pageId=nm_file_new_page($_SESSION);session_write_close();
 }catch(Throwable $e){http_response_code(503);if($post)nm_json(['ok'=>false,'error'=>$e->getMessage()]);exit('File Loader & Editor is unavailable. Check the NodeMin installation.');}
 ?>
-<!doctype html><html lang="en" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NodeMin File Loader &amp; Editor</title><link rel="stylesheet" href="assets/nodemin.css?v=file-search-2"><script src="assets/nodemin.js?v=sidebar-1" defer></script><script src="assets/file-editor.js?v=2" defer></script></head>
+<!doctype html><html lang="en" data-theme="dark"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NodeMin File Loader &amp; Editor</title><link rel="stylesheet" href="assets/nodemin.css?v=file-search-2"><script src="assets/nodemin.js?v=sidebar-1" defer></script><script src="assets/file-editor.js?v=page-lock-3" defer></script></head>
 <body class="nm-manager nm-files"><div class="nm-manager-brand"><a href="index.php">NodeMin <span>STATION CONSOLE</span></a><strong>File Loader &amp; Editor</strong><button type="button" class="button" id="theme-toggle">Switch theme</button></div><main>
 <header><h1>NodeMin File Loader &amp; Editor</h1><p>ASL3 configuration and selected website text files, with line numbers and automatic backups.</p><nav><a class="button" href="index.php?view=applications">Applications</a><a class="button" href="system-manager.php">System Manager</a><a class="button" href="index.php">Overview</a></nav></header>
-<form id="file-unlock" class="file-unlock"><input id="file-csrf" type="hidden" value="<?= nm_h($csrf) ?>"><label>Your current NodeMin password<input id="file-password" type="password" autocomplete="current-password" maxlength="72" required></label><button class="button primary" type="submit">Unlock editor</button><p class="caption">Administrator unlock lasts 10 minutes. Passwords and file contents are never included in the audit log.</p></form>
+<form id="file-unlock" class="file-unlock"><input id="file-csrf" type="hidden" value="<?= nm_h($csrf) ?>"><input id="file-page" type="hidden" value="<?= nm_h($pageId) ?>"><label>Your current NodeMin password<input id="file-password" type="password" autocomplete="current-password" maxlength="72" required></label><button class="button primary" type="submit">Unlock editor</button><p class="caption">Administrator unlock lasts two hours, or until this page is closed, refreshed or left. Reopening requires your password again. Passwords and file contents are never included in the audit log.</p></form>
 <p id="file-message" class="notice" role="status">Unlock to browse the allowed file locations.</p>
 <div class="file-workspace" id="file-workspace" hidden>
 <section class="file-browser"><h2>Files</h2><label for="file-group">Location</label><select id="file-group"></select><p class="caption" id="file-directory"></p><select id="file-list" size="12" aria-label="Files in selected location"></select><div class="button-row"><button type="button" id="file-open" class="button">Open selected</button><button type="button" id="file-refresh" class="button secondary">Refresh</button></div>

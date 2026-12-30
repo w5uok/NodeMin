@@ -12,7 +12,7 @@ Click **Find next** or press Enter in the Find box to highlight the next match. 
 
 ## Access
 
-Open **Applications → NodeMin File Loader & Editor**. An account must be in the existing `user_admin_users` list. An ordinary dashboard login is insufficient. Unlock with the current NodeMin password; the unlock lasts ten minutes. The Linux/sudo password is not used by this version.
+Open **Applications → NodeMin File Loader & Editor**. An account must be in the existing `user_admin_users` list. An ordinary dashboard login is insufficient. Unlock with the current NodeMin password; the unlock lasts two hours (absolute, not extended by use), or until the editor page is closed, refreshed or left. Each page has a separate unlock; reopening requires the current NodeMin password. While unlocked, a small five-minute heartbeat keeps the website login active without extending the editor deadline. Closing clears local file content and attempts immediate server revocation; a browser crash may prevent that request, but a reopened page starts locked and the old grant expires automatically. The Linux/sudo password is not used by this version.
 
 NodeMin authentication, role and account version are checked on every request. Root also rechecks the administrator role and account version. Password guesses are throttled. Unlock grants are bound to the user's NodeMin browser session and account version, stored privately, and revoked by locking or backend reinstall/removal. The password is cleared from the form immediately; it is not saved in browser storage or audit logs. Keep a downloaded draft before closing or deliberately discarding edits.
 
@@ -36,7 +36,7 @@ Editing a website PHP file takes effect when that website loads it. ASL3 configu
 
 ## Save protection and recovery
 
-The server compares the loaded file's SHA-256 content version before saving. Changes from another editor produce a conflict instead of replacing that content. Writes use a temporary file and atomic rename. The original file is copied to a root-only backup before replacement; CRLF line endings are preserved when the browser normalizes text. An unsaved local draft can be downloaded even if the unlock needs renewal. Download draft uses browser download settings and saves on the computer running the browser.
+The server compares the loaded file's SHA-256 content version before saving. Changes from another editor produce a conflict instead of replacing that content. Writes use a temporary file and atomic rename. The original file is copied to a root-only backup before replacement; CRLF line endings are preserved when the browser normalizes text. An unsaved draft is retained in memory behind the password prompt when the two-hour unlock expires; unlock again to continue or download it. Closing the page clears that draft. Download draft uses browser download settings and saves on the computer running the browser.
 
 Up to 100 before-save backups are retained under `/var/backups/nodemin/file-editor/`, paired with path/checksum metadata. Review and restore them using sudo on the Pi. This version does not provide a browser restore or delete function. The root-only audit is `/var/lib/nodemin/file-editor/audit.jsonl`, with one rotated copy. It records actor, operation, filename and result, never the file content or passwords.
 

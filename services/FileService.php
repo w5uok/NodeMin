@@ -4,6 +4,8 @@ declare(strict_types=1);
 namespace NodeMin\Files;
 final class Service {
     const MAX=262144;
+    // W5UOK edit 2026-12-29: absolute two-hour unlock; heartbeats never extend this deadline.
+    const UNLOCK_SECONDS=7200;
     const GROUPS=[
         'asl-main'=>['ASL3 configuration','/etc/asterisk',null],
         'asl-rpt'=>['ASL3 rpt.d includes','/etc/asterisk/rpt.d',null],
@@ -84,12 +86,13 @@ final class Service {
             $ratePath=$this->path('/var/lib/nodemin/file-editor/rate.json');$rates=is_file($ratePath)?$this->readJson($ratePath):[];$rate=$rates[$actor]??['since'=>time(),'count'=>0];if(time()-$rate['since']>=900)$rate=['since'=>time(),'count'=>0];
             self::need($rate['count']<5,'Too many incorrect passwords. Try again in 15 minutes.');$password=$r['password']??'';
             if(!is_string($password)||strlen($password)>72||!password_verify($password,$user['hash']??'')){$rate['count']++;$rates[$actor]=$rate;self::put($ratePath,json_encode($rates,JSON_THROW_ON_ERROR));$this->audit($actor,'unlock','','password-rejected');throw new \RuntimeException('Incorrect NodeMin password.');}
-            unset($rates[$actor]);self::put($ratePath,json_encode($rates,JSON_THROW_ON_ERROR));$token=bin2hex(random_bytes(32));$expires=time()+600;
+            unset($rates[$actor]);self::put($ratePath,json_encode($rates,JSON_THROW_ON_ERROR));$token=bin2hex(random_bytes(32));$expires=time()+self::UNLOCK_SECONDS;
             self::put($grantPath,json_encode(['hash'=>hash('sha256',$token),'expires'=>$expires,'version'=>$user['version']],JSON_THROW_ON_ERROR));$this->audit($actor,'unlock','','accepted');
-            return ['grant'=>$token,'expires'=>$expires,'groups'=>$this->groups()];
+            return ['grant'=>$token,'expires'=>$expires,'remaining_seconds'=>self::UNLOCK_SECONDS,'groups'=>$this->groups()];
         }
         $g=is_file($grantPath)?$this->readJson($grantPath):[];$token=$r['grant']??'';
         self::need(is_string($token)&&strlen($token)===64&&($g['expires']??0)>time()&&hash_equals($g['hash']??'',hash('sha256',$token))&&($g['version']??null)===$user['version'],'Editor unlock expired. Unlock again to continue.');
+        if($op==='heartbeat')return ['expires'=>$g['expires'],'remaining_seconds'=>max(0,$g['expires']-time())];
         foreach(['group','name']as$key)if(isset($r[$key]))self::need(is_string($r[$key]),'Invalid file selection.');
         if($op==='list')return $this->listing($r['group']??'');
         if($op==='read'){$file=$this->file($r['group']??'',$r['name']??'');$this->audit($actor,'read',$file['group'].'/'.$file['name'],'opened');return ['file'=>$file];}

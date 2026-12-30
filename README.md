@@ -951,3 +951,6 @@ cannot take over through this browser-local channel. Browsers without the
 coordination API must use the original active radio tab or close it first.
 Close pre-update duplicate radio tabs once when installing this change. No
 additional background service, audio copy or Pi radio session is added.
+
+<!-- W5UOK edit 2026-12-29: page-specific file editor unlock. -->
+File Loader & Editor requires your current NodeMin password on every new page. Its unlock lasts at most two hours and ends on closing, refreshing or leaving the page. A lightweight heartbeat maintains the website session only while that grant is valid; the editor deadline is never extended. See [File Editor](docs/FILE_EDITOR.md).
