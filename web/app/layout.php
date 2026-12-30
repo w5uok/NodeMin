@@ -11,7 +11,7 @@ $legacy = null; foreach ($model['applications'] as $app) if ($app['name'] === 'S
 <!doctype html><html lang="en" data-theme="dark"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#101c26"><title><?= nm_h($pages[$view][0]) ?> / NodeMin</title>
-<link rel="stylesheet" href="assets/nodemin.css?v=terminal-1">
+<link rel="stylesheet" href="assets/nodemin.css?v=compact-node-1">
 <script src="assets/nodemin.js?v=lsnodes-2" defer></script>
 <?php if($view==='lsnodes'&&!$preview):?><script src="assets/lsnodes.js?v=1" defer></script><?php endif;?>
 <?php if($view==='overview'&&!$preview):?><script src="assets/overview.js?v=1" defer></script><?php endif;?>
@@ -56,7 +56,7 @@ $legacy = null; foreach ($model['applications'] as $app) if ($app['name'] === 'S
     <div class="overview-grid node-links-workspace">
       <div class="main-column">
         <section class="panel node-hero" aria-labelledby="node-title"><div class="panel-top"><span class="eyebrow">ALLSTAR / IAX2 NODE</span><span class="badge neutral" id="feed-badge"><?= $preview ? 'Sample data' : 'Connecting' ?></span></div>
-          <div class="hero-content"><div><p class="hero-node-label">LOCAL NODE</p><h2 id="node-title" class="<?= $selected ? '' : 'setup-title' ?>"><?= nm_h($selected['number'] ?? 'Not configured') ?></h2><p class="node-description"><?= nm_h($selected['name'] ?? 'Add your ASL3 node to NodeMin configuration.') ?></p><p class="hero-state" id="node-state"><?= $preview ? 'Example: node idle' : 'Waiting for a status connection' ?></p></div><div class="signal-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div></div>
+          <div class="hero-content"><div><p class="hero-node-label">LOCAL NODE</p><h2 id="node-title" class="<?= $selected ? '' : 'setup-title' ?>"><?= nm_h($selected['number'] ?? 'Not configured') ?></h2><p class="node-description"><?= nm_h($selected['name'] ?? 'Add your ASL3 node to NodeMin configuration.') ?></p><p class="hero-state" id="node-state"><?= $preview ? 'Example: node idle' : 'Waiting for a status connection' ?></p></div><!-- W5UOK edit 2026-12-29: compact node summary with a direct Web Radio shortcut. --><a id="node-radio-shortcut" class="node-radio-shortcut" href="<?= nm_h(nm_route('radio',$model)) ?>" aria-label="Open Web Radio" title="Open Web Radio"><span class="signal-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span>Web Radio</span></a></div>
           <div class="hero-metrics"><div><span>RECEIVE / COS</span><strong id="rx-state"><?= $preview ? 'Idle' : 'Unknown' ?></strong></div><div><span>RADIO PTT</span><strong id="tx-state"><?= $preview ? 'Idle' : 'Unknown' ?></strong></div><div><span>LINKS SHOWN</span><strong id="link-count"><?= $preview ? '2' : '&mdash;' ?></strong></div></div>
           <div class="hero-actions"><button id="live-toggle" class="button primary" <?= $preview || !$selected ? 'disabled' : '' ?>><?= nm_icon('activity') ?>Refresh status</button><a class="button secondary" href="#node-controls">Node controls</a></div>
           <p class="caption" id="feed-detail"><?= $preview ? 'Illustrative layout. No transmit commands or network connection.' : 'Node status and connected links update automatically while this page is open.' ?></p>
