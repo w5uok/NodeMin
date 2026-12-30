@@ -1,0 +1,6 @@
+#!/usr/bin/php
+<?php
+// W5UOK edit 2026-12-29: exact root-only NodeMin file helper; bounded JSON on stdin, no command arguments.
+declare(strict_types=1);
+try{if(PHP_SAPI!=='cli'||!function_exists('posix_geteuid')||posix_geteuid()!==0||count($argv)!==1)throw new RuntimeException('Use the installed, root-only file service without arguments.');umask(0077);require '/usr/local/lib/nodemin/FileService.php';$raw=stream_get_contents(STDIN,2097153);if(strlen($raw)>2097152)throw new RuntimeException('Request is too large.');$r=json_decode($raw,true,32,JSON_THROW_ON_ERROR);if(!is_array($r))throw new RuntimeException('Invalid request.');echo json_encode((new NodeMin\Files\Service())->handle($r),JSON_THROW_ON_ERROR|JSON_INVALID_UTF8_SUBSTITUTE);}
+catch(Throwable $e){echo json_encode(['ok'=>false,'error'=>$e->getMessage()],JSON_INVALID_UTF8_SUBSTITUTE);exit(1);}

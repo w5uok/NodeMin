@@ -15,12 +15,15 @@ try {
     require __DIR__.'/lib/TerminalInstall.php';
     // W5UOK edit 2026-12-29: native System Manager is included in every NodeMin installation.
     require __DIR__.'/lib/SystemInstall.php';
+    require __DIR__.'/lib/FileInstall.php';
+    $files=new \NodeMin\FileInstall(__DIR__);
+    if(!$uninstall)$files->check();
     $system=new \NodeMin\SystemInstall(__DIR__);
     if(!$uninstall)$system->plan();
     \NodeMin\AdminInstall::check();
     $installer=new \NodeMin\Installer(__DIR__);
     if(!$check&&!$uninstall){$installer->checks();$accounts=new \NodeMin\Accounts();$accounts->layout();if(!is_file('/etc/nodemin/users.json'))$accounts->interactive();}
     if($uninstall&&is_file('/var/lib/nodemin/install/manager-theme.json'))throw new RuntimeException('Restore the optional System Manager appearance first: sudo php tools/style-system-manager.php --uninstall');
-    if($uninstall){if(is_file(\NodeMin\SystemInstall::RECORD))$system->record();$installer->validateInstalled($installer->checks(true),$force);if(is_file(\NodeMin\TerminalInstall::RECORD))\NodeMin\TerminalInstall::remove();if(is_file(\NodeMin\RadioInstall::RECORD))\NodeMin\RadioInstall::remove();if(is_file(\NodeMin\SystemInstall::RECORD))$system->remove();\NodeMin\AdminInstall::remove();try{$installer->uninstall($force);}catch(Throwable $e){\NodeMin\AdminInstall::install();throw $e;}}
-    else{$installer->install($check,$replace);if($check&&$terminal)\NodeMin\TerminalInstall::check(__DIR__);if($check&&$radio)\NodeMin\RadioInstall::check(__DIR__);if(!$check){$system->install();\NodeMin\AdminInstall::install();\NodeMin\AdminInstall::administrator();$system->initialAccess();if($radio||is_file(\NodeMin\RadioInstall::RECORD))\NodeMin\RadioInstall::install(__DIR__);if($terminal||is_file(\NodeMin\TerminalInstall::RECORD))\NodeMin\TerminalInstall::install(__DIR__);echo "Settings administration is ready. Existing single-user installations retain that user as administrator.\n\nInstallation successful!\nHope you enjoy NodeMin.\n73, W5UOK\n";}}
+    if($uninstall){if(is_file(\NodeMin\FileInstall::RECORD))$files->record();if(is_file(\NodeMin\SystemInstall::RECORD))$system->record();$installer->validateInstalled($installer->checks(true),$force);if(is_file(\NodeMin\TerminalInstall::RECORD))\NodeMin\TerminalInstall::remove();if(is_file(\NodeMin\RadioInstall::RECORD))\NodeMin\RadioInstall::remove();if(is_file(\NodeMin\SystemInstall::RECORD))$system->remove();if(is_file(\NodeMin\FileInstall::RECORD))$files->remove();\NodeMin\AdminInstall::remove();try{$installer->uninstall($force);}catch(Throwable $e){\NodeMin\AdminInstall::install();throw $e;}}
+    else{$installer->install($check,$replace);if($check&&$terminal)\NodeMin\TerminalInstall::check(__DIR__);if($check&&$radio)\NodeMin\RadioInstall::check(__DIR__);if(!$check){$system->install();$files->install();\NodeMin\AdminInstall::install();\NodeMin\AdminInstall::administrator();$system->initialAccess();if($radio||is_file(\NodeMin\RadioInstall::RECORD))\NodeMin\RadioInstall::install(__DIR__);if($terminal||is_file(\NodeMin\TerminalInstall::RECORD))\NodeMin\TerminalInstall::install(__DIR__);echo "Settings administration is ready. Existing single-user installations retain that user as administrator.\n\nInstallation successful!\nHope you enjoy NodeMin.\n73, W5UOK\n";}}
 }catch(Throwable $error){fwrite(STDERR,'Stopped: '.$error->getMessage()."\n");exit(1);}

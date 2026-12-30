@@ -349,6 +349,15 @@ in the browser. No automatic server-side audio archive is created.
 Pi CPU, RAM, SD-card writes, and audio latency are not yet benchmarked. Bounds and
 caching reduce work; they are not a measured performance guarantee.
 
+## NodeMin File Loader & Editor
+
+A native text file utility is included in the complete installer. It has line
+numbers, line/column status, Find next, Go to line, upload, download and saving.
+No Notepad++, Freeloader, CDN editor, Git or Python installation is needed.
+Administrators unlock it with their current NodeMin password for ten minutes.
+See [File Loader & Editor](docs/FILE_EDITOR.md) for its exact allowlist, safeguards,
+installation and removal. The separate Freeloader shortcut remains available.
+
 ## NodeMin Voice Announcements
 
 Includes a browser-local **Record and review** card with microphone/speaker choices,
