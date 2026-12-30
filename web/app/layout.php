@@ -6,14 +6,13 @@ $preview = $model['preview']; $selected = $model['selected']; $health = $model['
 // W5UOK edit 2026-12-29: identify the node operations page in navigation.
 $pages = ['overview' => ['Overview','grid'], 'links' => ['Node Link/Controls','nodes'], 'diagnostics' => ['Diagnostics','activity'], 'radio' => ['Web Radio','mic'], 'asterisk' => ['Asterisk','activity'], 'terminal' => ['Terminal','settings'], 'applications' => ['Applications','activity'], 'settings' => ['Settings','settings'], 'help' => ['Help','search']];
 $navigation=$pages;$pages['lsnodes']=['LsNodes','nodes'];
-$legacy = null; foreach ($model['applications'] as $app) if ($app['name'] === 'Supermon (optional)' && $app['available']) $legacy = $app['url'];
 ?>
 <!doctype html><html lang="en" data-theme="dark"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#101c26"><title><?= nm_h($pages[$view][0]) ?> / NodeMin</title>
 <link rel="stylesheet" href="assets/nodemin.css?v=help-1">
 <script src="assets/nodemin.js?v=sidebar-1" defer></script>
-<?php if($view==='help'):?><script src="assets/help.js?v=1" defer></script><?php endif;?>
+<?php if($view==='help'):?><script src="assets/help.js?v=ai-providers-2" defer></script><?php endif;?>
 <?php if($view==='asterisk'&&!$preview):?><script src="assets/asterisk.js?v=1" defer></script><?php endif;?>
 <?php if($view==='lsnodes'&&!$preview):?><script src="assets/lsnodes.js?v=1" defer></script><?php endif;?>
 <?php if($view==='overview'&&!$preview):?><script src="assets/overview.js?v=1" defer></script><?php endif;?>
@@ -41,7 +40,8 @@ $legacy = null; foreach ($model['applications'] as $app) if ($app['name'] === 'S
     <?php endforeach; ?>
   </nav>
   <div class="sidebar-bottom"><p class="small">Your radio.<br>Your nodes.<br>One dashboard.</p>
-  <?php if (!$preview && $legacy): ?><a class="legacy-link" href="<?= nm_h($legacy) ?>">Optional Supermon <?= nm_icon('arrow') ?></a><?php else: ?><span class="legacy-link muted">Independent ASL3 dashboard</span><?php endif; ?>
+  <!-- W5UOK edit 2026-12-29: keep the sidebar footer independent; optional dashboards remain in Applications. -->
+  <span class="legacy-link muted">Independent ASL3 dashboard</span>
   <span class="version">NODEMIN <?= NM_VERSION ?> / W5UOK</span></div>
 </aside>
 <div class="workspace">

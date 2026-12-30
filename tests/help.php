@@ -10,6 +10,8 @@ ob_start();nm_render($model,'help');$html=ob_get_clean();
 yes(str_contains($html,'&lt;unsafe&gt;')&&!str_contains($html,'<unsafe>'),'Station text must be escaped.');
 yes(substr_count($html,'data-help-kind="command"')===45&&substr_count($html,'data-help-kind="topic"')===11,'All commands and topics must render.');
 yes(str_contains($html,'https://chatgpt.com/" target="_blank" rel="noopener noreferrer"'),'Optional AI opens without a prompt and without opener access.');
+foreach(['chatgpt','gemini','claude','sonar']as$key)yes(str_contains($html,'value="'.$key.'"'),'AI provider option missing.');
+yes(strpos($html,'value="chatgpt"')<strpos($html,'value="gemini"')&&strpos($html,'value="gemini"')<strpos($html,'value="claude"')&&strpos($html,'value="claude"')<strpos($html,'value="sonar"'),'Provider order changed.');
 yes(!preg_match('/<iframe|<script[^>]+src="https:|on(?:click|load)=/i',$html),'No external iframe, script or inline event handler.');
 yes(str_contains($html,'rpt_http_registrations.conf')&&str_contains($html,'Files &amp; ports')&&str_contains($html,'Quick glossary'),'Core reference sections missing.');
 yes(count(array_filter(nm_applications('/nonexistent'),fn($a)=>$a['name']==='NodeMin Help'&&$a['available']))===1,'Help requires no optional backend.');

@@ -23,7 +23,7 @@ Built-in search makes no requests and stores no query history. The entire page i
 
 Official references open in a new tab with `noopener noreferrer`. The explicit online-search form sends only entered search words to either DuckDuckGo with an official ASL3 manual site filter, or the AllStarLink community search. It does not attach node numbers, login details, server files or logs automatically. The main Help content stays open.
 
-The optional **Open ChatGPT (external)** link opens the external service's normal page with no prompt/query supplied. It uses that service's own account and terms; it is not an embedded AI assistant or an open-source model. The user chooses what to share. No NodeMin credential, log, configuration or clipboard value is sent by this link. Running an internal AI service would be a separate future feature.
+The optional AI dropdown lists **ChatGPT**, **Gemini**, **Claude / Sonnet**, and **Perplexity / Sonar**, in that order. Its Open link changes locally in the browser and opens the selected provider's normal website in a new tab, with no prompt/query supplied. Sonnet and Sonar are model families; the provider/account determines model availability. The links do not force a specific model. AI runs on the providers' servers; the Pi only serves the normal Help assets. No backend AI request or local model is added. It uses that service's own account and terms; it is not an embedded AI assistant or an open-source model. The user chooses what to share. No NodeMin credential, log, configuration or clipboard value is sent by this link. Running an internal AI service would be a separate future feature.
 
 ## Sources and maintenance
 
