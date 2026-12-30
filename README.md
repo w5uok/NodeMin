@@ -82,11 +82,6 @@ To explicitly install Debian prerequisites before running the main installer:
 sudo sh install.sh --install-deps
 ```
 
-`--install-deps` must be the first option. It uses apt to install PHP/web PHP,
-sudo, iproute2, util-linux, procps and the conntrack reader. It does not set up
-HTTPS, install or start a firewall, install ASL3, or install Announcement Manager
-or Freeloader. Normal installation without that flag makes no apt changes.
-
 ## Install on a development node
 
 Use a test node first. Requires Debian, PHP CLI/web PHP 8.2+, the `www-data`
