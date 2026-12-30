@@ -50,8 +50,10 @@ are not included in NodeMin.
 - Optional links to separately installed applications without sharing their logins.
 - Bundled native System Manager: firewall reports/editing with timed rollback,
   host usage, connections and access history, using NodeMin's login and permissions.
-- Announcement Manager in a NodeMin-authenticated workspace, reusing the installed
-  N5AD announcement interface and backend with request-token checks.
+- **NodeMin Voice Announcements** with NodeMin login, a compact layout, recording,
+  text-to-speech and saved-audio downloads. This module currently requires the
+  separately installed N5AD Announcement Manager interface/backend for its existing
+  announcement and scheduling operations; see the dependency details below.
 - Isolated installer, private backups, update guards, and uninstaller.
 
 **Not implemented:** recorded-message transmission through Web Radio,
@@ -372,14 +374,19 @@ WAV/MP3 review, Download file and Save file as (where supported). Finished files
 are staged privately on the Pi for seven days; keep a permanent announcement-library copy explicitly. The
 recorder is available here without opening Web Radio. It does not key PTT or send
 audio to ASL3. Recording is limited to 60 seconds; review pauses when leaving the
-page. On Web Radio, disconnect the live call before recording. Explicit Local Play
-or Global Play is required to send a saved library announcement to the radio.
+page. The separate Web Radio recorder also supports incoming node audio and Both
+while connected, plus explicitly confirmed Play over radio. Those source/transmit
+controls are not added to Voice Announcements. Explicit Local Play or Global Play
+is required to send a saved library announcement from this page to the radio.
 
 
 The announcement workspace uses a compact desktop card layout with speech creation
 beside upload and playback controls, plus a full-width schedule table. Smaller screens
-stack the sections. Original N5AD backend attribution remains visible; this is still
-an integration with that separately installed package, not a new native backend.
+stack the sections. The public module name is **NodeMin Voice Announcements**.
+The current implementation still loads the installed N5AD interface and uses its
+backend for operations such as library management and scheduling. NodeMin provides
+the authenticated entry point, layout, recording, direct Piper generation and WAV
+downloads. Original N5AD attribution is retained for the reused components.
 
 Applications opens `/nodemin/announcement-manager.php` in a new tab. This uses
 your NodeMin session and the installed N5AD Announcement Manager in
