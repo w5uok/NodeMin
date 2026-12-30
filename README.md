@@ -22,6 +22,8 @@ are not included in NodeMin.
 
 ## What works in this foundation
 
+- Optional [SkywarnPlus-NG integration](docs/SKYWARN_NG.md): detect/install NG and open
+  its own dashboard, with developer credit and preserved legacy backups.
 - Independent NodeMin login, administrator-only station/user forms, and sudo/root recovery.
 - Centered authorization popups clearly identify NodeMin versus Pi Linux passwords;
   see [Password prompts](docs/AUTHORIZATION.md).

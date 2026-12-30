@@ -16,6 +16,7 @@ $navigation=$pages;$pages['lsnodes']=['LsNodes','nodes'];
 <?php if($view==='asterisk'&&!$preview):?><script src="assets/asterisk.js?v=auth-1" defer></script><?php endif;?>
 <?php if($view==='lsnodes'&&!$preview):?><script src="assets/lsnodes.js?v=1" defer></script><?php endif;?>
 <?php if($view==='overview'&&!$preview):?><script src="assets/overview.js?v=host-metrics-2" defer></script><?php endif;?>
+<?php if(($model['settings_module']??'')==='skywarn'&&!$preview):?><script src="assets/skywarn.js?v=1" defer></script><?php endif;?>
 <?php if(($model['settings_module']??'')==='network'&&!$preview):?><script src="assets/network.js?v=2" defer></script><?php endif;?>
 <?php if(($model['settings_module']??'')==='wireguard'&&!$preview):?><script src="assets/wireguard.js?v=auth-1" defer></script><?php endif;?>
 <?php if(in_array($view,['links','diagnostics'],true)):?><script src="assets/node-control.js?v=ini-favorites-1" defer></script><?php endif;?>

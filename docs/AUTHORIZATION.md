@@ -13,6 +13,8 @@ for another action.
 | WireGuard configuration, operations, firewall zone and private-key reveal | Current signed-in NodeMin account password |
 | Start, stop or restart Asterisk | Current signed-in NodeMin account password, plus the typed action confirmation |
 | Unlock File Loader & Editor | Current signed-in NodeMin account password |
+| Install optional SkywarnPlus-NG | Current signed-in NodeMin account password |
+| SkywarnPlus-NG dashboard configuration | Separate NG dashboard login |
 | Pi SSH terminal login | Pi Linux account password; normally the sudo password for an administrator |
 
 Click the intended action to open its popup. Cancel or Escape dismisses an

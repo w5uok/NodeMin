@@ -1,0 +1,22 @@
+[
+  {
+    "name": "skywarnplus-ng_2.0.2-1.deb12_amd64.deb",
+    "sha256": "4b1dac35b7ae40aedab2b51bd207b4afd97dce13d8f16961aaefd6704f5ec7d7",
+    "url": "https://github.com/hardenedpenguin/SkywarnPlus-NG/releases/download/v2.0.2/skywarnplus-ng_2.0.2-1.deb12_amd64.deb"
+  },
+  {
+    "name": "skywarnplus-ng_2.0.2-1.deb12_arm64.deb",
+    "sha256": "1f4b29f774e10a38bdc9423f5dfe81e7cd1a209d3e231c97e50e9cd102ac6268",
+    "url": "https://github.com/hardenedpenguin/SkywarnPlus-NG/releases/download/v2.0.2/skywarnplus-ng_2.0.2-1.deb12_arm64.deb"
+  },
+  {
+    "name": "skywarnplus-ng_2.0.2-1.deb13_amd64.deb",
+    "sha256": "422a06f5883df5a7951b37c10be69c056dd2f4249449503478ec7406c6b07278",
+    "url": "https://github.com/hardenedpenguin/SkywarnPlus-NG/releases/download/v2.0.2/skywarnplus-ng_2.0.2-1.deb13_amd64.deb"
+  },
+  {
+    "name": "skywarnplus-ng_2.0.2-1.deb13_arm64.deb",
+    "sha256": "a36d590cd1313fb50080eb1a6bf50d5794c0d656088f2f13f00163e515248555",
+    "url": "https://github.com/hardenedpenguin/SkywarnPlus-NG/releases/download/v2.0.2/skywarnplus-ng_2.0.2-1.deb13_arm64.deb"
+  }
+]

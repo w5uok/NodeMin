@@ -53,6 +53,7 @@ function nm_health(): array {
 }
 function nm_applications(string $parent = '/var/www/html'): array {
     return [
+        ['name'=>'SkywarnPlus-NG','category'=>'Weather alerts','detail'=>'Open the upstream NG dashboard, or install it if missing.','url'=>'/nodemin/index.php?view=settings&module=skywarn','available'=>true,'icon'=>'activity'],
         // W5UOK edit 2026-12-29: native Asterisk workspace under Applications.
         // W5UOK edit 2026-12-29: Help requires no optional backend or external service.
         ['name'=>'NodeMin Help','category'=>'Help & reference','detail'=>'Search built-in ASL3 commands, troubleshooting, files and port notes. Open official manuals or optional AI chat separately.','url'=>'/nodemin/index.php?view=help','available'=>true,'icon'=>'search'],
