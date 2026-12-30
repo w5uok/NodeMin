@@ -29,7 +29,7 @@
     "app/Recordings.php": "8a58a1f05dcd267e375d8527bde5c1cf394ea864c6c47d57fab4d19823822304",
     "app/RecordingsCleanup.php": "ef88fd69e672fa02a3eea4d4abad8a847e95ffce4514bca4a261a70f02002a8c",
     "app/RecordingsPanel.php": "74af328747d3e52c3072ed98a06e16e7ab8102dc20aa6f10157de61811912881",
-    "app/Release.php": "9af350b49082ecadb0e90b4675cf1ef795ba6e5388bd6ec93c93a7e5256247f5",
+    "app/Release.php": "6dfa3ce1220dcca51db8f8a4654493eacc38da768ff9c6b70f299645b5a532a2",
     "app/SessionPolicy.php": "c5e2cf01d43554826ec73c527bef666704f8407bfe0bedafb0174e76f7cfe25f",
     "app/Skywarn.php": "2c6b641f204b9665eac49fdff10a4a73445cbfbdd6eb00444dcd3ed3554e02fc",
     "app/SkywarnAlerts.php": "9841a86f6e0fb8448d367c5cf61c1a25c1048bef45de05d1e374ceb19fa6583e",

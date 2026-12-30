@@ -1,10 +1,10 @@
-# NodeMin 0.2.0-beta.2
+# NodeMin 0.2.0-beta.3
 
 Released for community beta testing on December 30, 2026. Maintainer: W5UOK.
 
 ## Complete package
 
-Download [nodemin-0.2.0-beta.2.zip](../downloads/nodemin-0.2.0-beta.2.zip).
+Download [nodemin-0.2.0-beta.3.zip](../downloads/nodemin-0.2.0-beta.3.zip).
 Extract it outside the website directory and run `sudo sh install.sh --check`,
 then `sudo sh install.sh`. Use `--install-deps` when Debian prerequisites are
 missing. Git and a custom Python application are not required by NodeMin.
@@ -15,6 +15,16 @@ View, Help, Backup & Restore and native Voice Announcements. Optional Web Radio
 and Terminal services are bundled; enable them with `--with-radio` and
 `--with-terminal`. SkywarnPlus-NG is a separately installed upstream application
 with its own optional installer and login.
+
+## Updates in beta 3
+
+- Add the complete GPL version 3 license and apply GPL-3.0-or-later to original
+  NodeMin code and project documentation, with third-party license exceptions.
+- Preserve MIT terminal notices and the LGPL MP3 encoder notices and source.
+- Document voluntary support and GitHub Sponsor-button setup. A live funding
+  destination remains unset until the maintainer supplies a verified public link.
+- Include the license and notices in the complete source/installer archive.
+  No radio routing, network, service or authentication behavior changes.
 
 ## Updates in beta 2
 

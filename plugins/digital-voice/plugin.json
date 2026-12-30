@@ -1,0 +1,13 @@
+{
+  "id": "digital-voice",
+  "name": "NodeMin Digital Voice",
+  "version": "0.1.0-preview.1",
+  "license": "GPL-3.0-or-later",
+  "default_enabled": false,
+  "activation": "read-only-status",
+  "authentication": "nodemin-administrator",
+  "entry": "/nodemin/digital-voice.php",
+  "preview": "/nodemin/digital-voice.php?preview=1",
+  "transmit_endpoint": null,
+  "installs_backend_packages": false
+}

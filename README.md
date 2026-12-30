@@ -2,7 +2,7 @@
 
 **Your radio. Your nodes. One dashboard.**
 
-W5UOK / **v0.2.0-beta.2** / December 30, 2026.
+W5UOK / **v0.2.0-beta.3** / December 30, 2026.
 
 **Beta release:** the bundled tools are ready for community testing. Review
 [release notes](docs/RELEASE_NOTES.md) and keep a station backup before updating.
@@ -11,6 +11,15 @@ NodeMin is a **standalone PHP dashboard for ASL3 on Debian**. It has its own
 website, login, configuration, and direct ASL3 status adapter. It does not need
 Supermon, Allmon, or a separately installed System Manager to run.
 An optional link to another installed dashboard is simply a shortcut.
+
+## License and voluntary support
+
+NodeMin original code and documentation are **GPL-3.0-or-later**, except where
+third-party files specify their own licenses. See [LICENSE](LICENSE),
+[copyright and scope](COPYRIGHT.md), and [third-party notices](docs/THIRD_PARTY_LICENSES.md).
+NodeMin is a hobby project: no purchase or donation is required. See
+[voluntary support and Sponsor-button setup](docs/SUPPORT.md). No payment
+destination has been configured yet.
 
 ## Start with the layout
 
@@ -563,11 +572,11 @@ See `docs/ROADMAP.md` for the independent NodeMin development plan.
 Source repository: https://github.com/w5uok/NodeMin
 
 For installation without Git, download the complete
-[nodemin-0.2.0-beta.2.zip](downloads/nodemin-0.2.0-beta.2.zip), extract it outside
+[nodemin-0.2.0-beta.3.zip](downloads/nodemin-0.2.0-beta.3.zip), extract it outside
 the web root, then run the included shell installer:
 
 ```bash
-unzip nodemin-0.2.0-beta.2.zip
+unzip nodemin-0.2.0-beta.3.zip
 cd nodemin
 sudo sh install.sh --check
 sudo sh install.sh

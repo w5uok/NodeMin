@@ -1,6 +1,24 @@
-# Optional NodeMin plugins: proposed design
+# Optional NodeMin plugins
 
-W5UOK / December 30, 2026. Design and upstream reference only; no plugin is implemented by this document.
+W5UOK / December 30, 2026. Development branch; separate from the current stable beta package.
+
+## Digital Voice dashboard preview is available
+
+The first optional NodeMin Digital Voice plugin is implemented in
+[plugins/digital-voice](../plugins/digital-voice/README.md). Its installer defaults
+to disabled and offers an explicit No-by-default choice to enable only local
+read-only status. It never starts DVSwitch, changes ASL routes, opens digital
+network connections or transmits. The connection controls and activity feeds are
+visibly marked as planned rather than presented as working features.
+
+The responsive dashboard includes a sample-data preview, fixed-unit service
+states, identity/mode/route readiness checks, NodeMin administrator authentication,
+manual refresh with a shared bounded cache, and a separate ownership-checked
+uninstaller. No sudo rule, daemon, timer or cron entry is added. The existing
+DVSwitch software is preserved. Core installer/menu integration and approved
+operating profiles remain future work; use the documented direct URL for now.
+
+The design below governs later stages, including any backend-package installer.
 
 ## Installation and activation are separate
 
@@ -47,9 +65,6 @@ failed installation or activation.
 
 ## Downloads and provenance
 
-[Download the pinned upstream source reference](../downloads/plugin-sources/kd5fmu-multi-app-source-95335fdab7ed.zip).
-This download is a source reference, not a finished NodeMin plugin installer.
-
 Publish versioned source/download links and SHA-256 checksums for approved plugin
 packages in the NodeMin repository. Pin external installer versions rather than
 running a moving main branch as root. Keep developer credits, notices and
@@ -59,8 +74,8 @@ its downloaded packages and is not a guarantee of offline installation.
 The upstream reference is stored at
 [vendor/installers/kd5fmu-multi-app](../vendor/installers/kd5fmu-multi-app/README.md).
 It is not wired into the base installer or any web endpoint. The optional-plugins
-branch is separate from the tested beta.2 download; no current beta package was
-replaced by this planning work.
+branch includes the current beta.3 licensing baseline, but does not replace its
+published download. The first dashboard does not execute this external installer.
 
 ## Other tools in the reference installer
 
