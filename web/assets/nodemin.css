@@ -228,3 +228,6 @@ body.nm-announcements .tts-saved-library{grid-column:1/-1;grid-row:8;border-top:
 
 /* W5UOK edit 2026-12-30: compact backup preview and protected archive IDs. */
 .backup-id{display:block}.backup-preview-table{max-height:400px;overflow:auto}
+
+/* W5UOK edit 2026-12-30: separate native and third-party application rows at every screen size. */
+.application-section{margin-bottom:28px}.application-section>h2{margin-bottom:16px}.application h3{font-size:1.2rem;font-weight:650;letter-spacing:-.025em;margin:0 0 12px}
