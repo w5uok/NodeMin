@@ -1007,3 +1007,7 @@ Open **Asterisk** in the side menu or **NodeMin Asterisk** in Applications. Stat
 ## WAV / MP3 recording and temporary Pi storage
 
 W5UOK edit 2026-12-30: choose WAV or MP3 before recording. MP3 encoding happens in the browser, not on the Pi. Finished recordings are staged privately on the Pi for seven days, with visible PC download and saved-file browsing. Authorized users can explicitly keep a permanent announcement-library copy. Daily cleanup only purges expired temporary recordings; existing announcements are never automatically deleted. Archive files to a PC and periodically purge unneeded permanent library files. See [recording formats, limits, retention and encoder credits](docs/RECORDINGS.md).
+
+## Station Backup & Restore
+
+W5UOK edit 2026-12-30: System Manager now provides administrator-only station archives, PC download/upload, validated restore previews and pre-restore recovery copies. After reinstalling ASL3 and NodeMin, upload the PC backup to recover saved configuration, accounts, favorites and announcement audio. Run `sudo sh backup-install.sh` once for PHP ZIP support and NodeMin-only upload limits. This is a sensitive, unencrypted configuration archive, not an OS image. See [backup scope, limits and crash recovery](docs/BACKUP-RESTORE.md).

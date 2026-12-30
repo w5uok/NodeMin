@@ -6,6 +6,7 @@ require __DIR__.'/app/Manager.php';
 NmManager::open();
 session_write_close();
 $tools=[
+    ['Backup & Restore','Save station settings, accounts, ASL3 configuration, favorites and announcements. Download to your PC or restore a saved archive.','backup.php','shield'],
     ['Firewall','View inbound services, outbound policies and port forwarding. Preview and confirm firewall changes.','system-firewall.php','shield'],
     ['System Status','View CPU, memory, temperature, disks, network traffic, connections and processes.','system-status.php','activity'],
     ['Access History','Review recorded access to NodeMin System Manager.','system-login-history.php','nodes'],
