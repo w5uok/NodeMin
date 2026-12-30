@@ -29,7 +29,7 @@
     "app/WireGuard.php": "c31040280b2b25024706f7c940b3fe420e839a53541c28d20c82f09eb68b3208",
     "app/WireGuardPanel.php": "52ecf40144dd2ca4a517a0e4a1cf40a7a3043ea61f3e53bafc5dce7d7476d500",
     "app/core.php": "320722eccc5650f0c092747a498de2a041ec7314c1188ac53a9798e55dc4b295",
-    "app/layout.php": "7161b17b394e00c35910c8e5d6981b42dc827b938b6e46ce74ec0cfec7e5bb1a",
+    "app/layout.php": "50f5d00fe7d390be74384b0bcb13261ca68dc85a48a5f00488a4a1827e4e0b81",
     "app/login.php": "312f88ab0e0283ce0dc7bf62a51b261231536b195eecf615650f844ef282746b",
     "app/settings.php": "3992c78ada2a7bfbb9d62f79460b7452b7142c4f44fae12c817d7e5f7bcba42b",
     "app/skywarn-install.sh": "7ebdc8e358b18f3ed72222a2a1727a7be9dc3790eca20d093d4b7537819dcbf6",

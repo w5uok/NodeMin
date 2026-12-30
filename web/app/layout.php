@@ -4,7 +4,8 @@ if (!defined('NODEMIN')) { http_response_code(404); exit; }
 require_once __DIR__.'/NodeControls.php';
 $preview = $model['preview']; $selected = $model['selected']; $health = $model['health'];
 // W5UOK edit 2026-12-29: identify the node operations page in navigation.
-$pages = ['overview' => ['Overview','grid'], 'links' => ['Node Link/Controls','nodes'], 'diagnostics' => ['Diagnostics','activity'], 'radio' => ['Web Radio','mic'], 'asterisk' => ['Asterisk','activity'], 'terminal' => ['Terminal','settings'], 'applications' => ['Applications','activity'], 'settings' => ['Settings','settings'], 'help' => ['Help','search']];
+// W5UOK edit 2026-12-30: group radio operations, applications and settings in the requested sidebar order.
+$pages = ['overview' => ['Overview','grid'], 'links' => ['Node Link/Controls','nodes'], 'radio' => ['Web Radio','mic'], 'applications' => ['Applications','activity'], 'asterisk' => ['Asterisk','activity'], 'terminal' => ['Terminal','settings'], 'settings' => ['Settings','settings'], 'diagnostics' => ['Diagnostics','activity'], 'help' => ['Help','search']];
 $navigation=$pages;$pages['lsnodes']=['LsNodes','nodes'];
 ?>
 <!doctype html><html lang="en" data-theme="dark"><head>
