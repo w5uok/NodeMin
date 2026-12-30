@@ -5,6 +5,8 @@
   const controls = Object.fromEntries(['record', 'stop', 'discard', 'notice', 'elapsed', 'record-status', 'level', 'playback', 'playback-panel', 'download', 'save-wav', 'save-note'].map(id => [id, byId(id)]));
   // W5UOK edit 2026-12-29: recording and playback share the station's selected devices.
   const stationInput=byId('radio-input'),stationOutput=byId('radio-output'),stationVolume=byId('radio-volume');
+  // W5UOK edit 2026-12-29: reuse this recorder on Voice Announcements with its local device selectors.
+  const deviceArea=document.body?.dataset?.view==='voice-announcements'?'Record and review':'Talk with your station';
   let outputReady=false,outputVersion=0,outputQueue=Promise.resolve();
   function playbackVolume(){const n=Number(stationVolume.value);controls.playback.volume=Number.isFinite(n)?Math.max(0,Math.min(1,n/100)):.7;}
   function routePlayback(){
@@ -178,7 +180,7 @@
           controls['playback-panel'].hidden=false;
           const routed=await routePlayback();
           if(request!==generation || locked || radioConnected)return;
-          if(routed)notice('WAV ready. Playback uses the speakers selected in Talk with your station.');
+          if(routed)notice('WAV ready. Playback uses the speakers selected in '+deviceArea+'.');
         } catch(_) {if(request===generation)notice('Could not convert this recording to WAV. Please record again.',true);}
         finally {if(request===generation)state='idle';buttons();}
       };
@@ -223,13 +225,13 @@
   stationOutput.addEventListener('change',routePlayback);
   stationVolume.addEventListener('input',playbackVolume);
   stationInput.addEventListener('change',()=>{if(['requesting','recording'].includes(state))stop('Recording stopped because the selected station microphone changed.');});
-  controls.playback.addEventListener('play',()=>{if(!outputReady || locked || radioConnected){controls.playback.pause();if(!outputReady)notice('Playback output is not ready. Select your speakers under Talk with your station.',true);}});
+  controls.playback.addEventListener('play',()=>{if(!outputReady || locked || radioConnected){controls.playback.pause();if(!outputReady)notice('Playback output is not ready. Select your speakers under '+deviceArea+'.',true);}});
   controls.playback.addEventListener('error',()=>{if(objectUrl)notice('The browser could not play this WAV recording. Try Download WAV or make another recording.',true);});
   controls.record.addEventListener('click', record);
   controls.stop.addEventListener('click', () => stop());
   controls.discard.addEventListener('click', discard);
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) stop('Recording stopped because the page was hidden.');
+    if (document.hidden) {controls.playback.pause();stop('Recording stopped because the page was hidden.');}
     else session();
   });
   window.addEventListener('pagehide', () => { generation++; stop(); discard(); });

@@ -351,6 +351,15 @@ caching reduce work; they are not a measured performance guarantee.
 
 ## NodeMin Voice Announcements
 
+Includes a browser-local **Record and review** card with microphone/speaker choices,
+WAV review, Download WAV and Save WAV as (where supported). Use it to make your own
+WAV announcements, then upload the saved file into the announcement library. The
+recorder is available here without opening Web Radio. It does not key PTT or send
+audio to ASL3. Recording is limited to 60 seconds; review pauses when leaving the
+page. On Web Radio, disconnect the live call before recording. Explicit Local Play
+or Global Play is required to send a saved library announcement to the radio.
+
+
 The announcement workspace uses a compact desktop card layout with speech creation
 beside upload and playback controls, plus a full-width schedule table. Smaller screens
 stack the sections. Original N5AD backend attribution remains visible; this is still

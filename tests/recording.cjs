@@ -4,14 +4,14 @@ const vm = require('node:vm');
 const assert = require('node:assert/strict');
 const source = fs.readFileSync(require('node:path').join(__dirname, '../web/assets/recorder.js'), 'utf8');
 const settle = () => new Promise(resolve => setImmediate(resolve));
-function fixture({secure = true, permissionPending = false, picker = true, saveError = null, decodeError = false, sinkSupport = true, sinkError = false} = {}) {
+function fixture({secure = true, permissionPending = false, picker = true, saveError = null, decodeError = false, sinkSupport = true, sinkError = false, view = 'radio'} = {}) {
   const elements = new Map();
   function element() {
     return {disabled:false, hidden:true, value:'', textContent:'', listeners:{}, classList:{toggle(){}},
       addEventListener(name, fn){this.listeners[name]=fn;}, removeAttribute(name){delete this[name];},
       pause(){this.paused=true;}, load(){}, replaceChildren(){}, add(){}, click(){return this.listeners.click?.();}, setSinkId: sinkSupport ? async function(id){if(sinkError)throw Error('output denied');this.sinkId=id;}:undefined};
   }
-  const document = {hidden:false, listeners:{}, getElementById(id){if(!elements.has(id))elements.set(id,element());return elements.get(id);},addEventListener(name,fn){this.listeners[name]=fn;}};
+  const document = {hidden:false,body:{dataset:{view}}, listeners:{}, getElementById(id){if(!elements.has(id))elements.set(id,element());return elements.get(id);},addEventListener(name,fn){this.listeners[name]=fn;}};
   document.getElementById('radio-input').value='selected-station-mic';
   document.getElementById('radio-output').value='';
   document.getElementById('radio-volume').value='70';
@@ -124,6 +124,14 @@ function fixture({secure = true, permissionPending = false, picker = true, saveE
   });
   await test('changing the station microphone stops the current recording',async()=>{
     const f=fixture();await f.get('record').click();f.get('radio-input').listeners.change();await settle();assert.ok(f.tracks[0].stopped>0);assert.match(f.get('record-status').textContent,/microphone changed/);
+  });
+  await test('announcement recorder exports a local WAV using its own device selectors',async()=>{
+    const f=fixture({view:'voice-announcements'});f.get('radio-output').value='announcement-speakers';await f.get('radio-output').listeners.change();await f.get('record').click();f.get('stop').click();await settle();
+    assert.equal(f.captureOptions[0].audio.deviceId.exact,'selected-station-mic');assert.equal(f.get('playback').sinkId,'announcement-speakers');assert.equal(f.blob().type,'audio/wav');assert.match(f.get('notice').textContent,/Record and review/);
+  });
+  await test('review pauses when leaving either recorder page',async()=>{for(const view of ['radio','voice-announcements']){const f=fixture({view});await f.get('record').click();f.get('stop').click();await settle();f.get('playback').paused=false;f.document.hidden=true;f.document.listeners.visibilitychange();assert.equal(f.get('playback').paused,true);}});
+  await test('a live radio connection blocks recording and cancels an active capture',async()=>{
+    const f=fixture();f.document.listeners['nodemin-radio-connected']();await f.get('record').click();assert.equal(f.captureCalls(),0);assert.equal(f.get('record').disabled,true);f.document.listeners['nodemin-radio-disconnected']();await f.get('record').click();f.document.listeners['nodemin-radio-connected']();await settle();assert.ok(f.tracks[0].stopped>0);assert.equal(f.get('record').disabled,true);assert.equal(f.get('playback-panel').hidden,true);
   });
   console.log(count+' recording lifecycle checks passed.');
 })().catch(error=>{console.error(error);process.exitCode=1;});

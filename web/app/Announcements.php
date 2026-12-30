@@ -156,6 +156,8 @@ final class NmAnnouncements {
         $path=self::DIRECTORY.'/announcement.inc';
         if(!is_file($path)||!is_readable($path)||filesize($path)>262144)throw new RuntimeException('Install Announcement Manager first.');
         ob_start();try{require $path;$html=ob_get_contents();}finally{ob_end_clean();}
+        // W5UOK edit 2026-12-29: clearer speech-section heading; backend action IDs remain unchanged.
+        $html=str_replace('Generate Announcement with ASL-TTS','Generate Text to Speech with ASL-TTS',$html);
         $options='';foreach(self::voices()as$name=>$voice)$options.='<option value="'.nm_h($voice['path']).'"'.($name==='en_US-amy-low.onnx'?' selected':'').'>'.nm_h($voice['label']).'</option>';
         if($options==='')$options='<option value="">No installed voice models</option>';
         $html=preg_replace_callback('/(<select\b[^>]*\bid="tts_voice"[^>]*>).*?(<\/select>)/is',fn($m)=>$m[1].$options.$m[2],$html,1,$count);

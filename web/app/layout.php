@@ -17,7 +17,7 @@ $legacy = null; foreach ($model['applications'] as $app) if ($app['name'] === 'S
 <?php if($view==='overview'&&!$preview):?><script src="assets/overview.js?v=1" defer></script><?php endif;?>
 <?php if(($model['settings_module']??'')==='wireguard'&&!$preview):?><script src="assets/wireguard.js?v=1" defer></script><?php endif;?>
 <?php if(in_array($view,['links','diagnostics'],true)):?><script src="assets/node-control.js?v=ini-favorites-1" defer></script><?php endif;?>
-<?php if ($view === 'radio' && !$preview): ?><script src="assets/web-radio.js?v=radio-owner-1" defer></script><script src="assets/recorder.js?v=shared-devices-2" defer></script><?php endif; ?>
+<?php if ($view === 'radio' && !$preview): ?><script src="assets/web-radio.js?v=radio-owner-1" defer></script><script src="assets/recorder.js?v=shared-devices-3" defer></script><?php endif; ?>
 <?php if($view==='terminal'&&!$preview): ?>
 <meta name="nodemin-terminal-style" content="<?= nm_h(defined('NM_TERMINAL_STYLE_NONCE')?NM_TERMINAL_STYLE_NONCE:'') ?>">
 <link rel="stylesheet" href="assets/vendor/xterm.css">
