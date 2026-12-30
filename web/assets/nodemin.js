@@ -51,16 +51,20 @@
   for(const input of colorInputs)input.addEventListener('input',()=>{const p=draftColors();if(p){theme('custom',false,p);set('theme-message','Previewing custom colors. Select Save custom theme to keep them.');}});
   byId('theme-save')?.addEventListener('click',()=>{const p=draftColors();if(!p)return;customColors=p;theme('custom',false,p);try{localStorage.setItem('nodemin.customTheme',JSON.stringify(p));localStorage.setItem('nodemin.theme','custom');set('theme-message','Custom theme saved in this browser.');}catch(_){set('theme-message','Colors are previewed, but this browser is blocking saved preferences.');}});
   byId('theme-reset')?.addEventListener('click',()=>{customColors={...duskColors};fillColors(customColors);theme('dusk');try{localStorage.removeItem('nodemin.customTheme');set('theme-message','Custom colors reset. Dusk is selected.');}catch(_){set('theme-message','Dusk is selected. This browser is blocking saved preferences.');}});
-  const live=byId('live-toggle'),node=document.body.dataset.node||'';let timer=null,request=null,generation=0,failures=0,locked=false;
+  const live=byId('live-toggle'),ticker=byId('radio-node-ticker'),pollDelay=ticker?5000:2000,node=document.body.dataset.node||'';let timer=null,request=null,generation=0,failures=0,locked=false;
   function badge(label,kind='neutral'){const el=byId('feed-badge');if(el){el.textContent=label;el.className='badge '+kind;}}
   function cell(tr,value){const el=document.createElement('td');el.textContent=value;tr.append(el);return el;}
+  // W5UOK edit 2026-12-30: reuse the shared ASL3 snapshot feed for the Web Radio connection ticker.
+  function tickerLine(line){if(!ticker)return;const el=byId('radio-node-ticker-text');if(el&&el.textContent!==line)el.textContent=line;ticker.title=line;ticker.setAttribute?.('aria-label',line);if(ticker.style)ticker.style.setProperty('--radio-ticker-duration',Math.max(22,Math.min(600,line.length/6))+'s');}
   function unavailable(reason){
+    tickerLine((ticker?.dataset.station||'Local node '+node)+' / Connection status unavailable. '+reason);
     set('rx-state','Unknown');set('tx-state','Unknown');set('link-count','\u2014');set('node-state','Current node state is unknown');set('node-local-status','Unknown');set('feed-detail',reason);
     const local=byId('node-local-row');if(local)local.className='node-local-row';
     const body=byId('node-links');if(body){body.replaceChildren();const tr=document.createElement('tr');cell(tr,reason).colSpan=7;body.append(tr);}
     const network=byId('node-network-list');if(network)network.textContent='Current network information unavailable.';
   }
   function render(d){
+    tickerLine((ticker?.dataset.station||'Local node '+node)+' / '+(d.rows.length?'Connected nodes: '+d.rows.map(r=>r.number+(r.name?' '+r.name.slice(0,60):'')).join(' / ')+(d.capped?' / More links not shown':''):'No connected nodes.'));
     const body=byId('node-links');if(body){body.replaceChildren();
     for(const row of d.rows){const tr=document.createElement('tr');if(row.active){tr.className='link-receiving';tr.title='Receiving audio from node '+row.number;}const number=cell(tr,'');if(/^[0-9]{3,10}$/.test(row.number)){const a=document.createElement('a');a.href='https://www.allstarlink.org/stats/'+row.number;a.target='_blank';a.rel='noopener noreferrer';a.textContent=row.number;number.append(a);}else number.textContent=row.number;
       cell(tr,row.name||'Unknown station');cell(tr,row.received);cell(tr,row.link);cell(tr,({Inbound:'IN',Outbound:'OUT'})[row.direction]||row.direction||'Unknown');cell(tr,row.elapsed||'Unknown');cell(tr,row.mode);body.append(tr);}
@@ -69,18 +73,18 @@
     const state=radioState(d.rx,d.tx),local=byId('node-local-row');if(local)local.className='node-local-row'+(d.tx===true?' radio-transmitting':d.rx===true?' radio-receiving':'');
     set('node-local-status',state);set('rx-state',d.rx===null?'Unknown':d.rx?'COS detected':'Idle');set('tx-state',d.tx===null?'Unknown':d.tx?'Keyed':'Idle');set('link-count',String(d.rows.length)+(d.capped?'+':''));set('node-state',state==='Unknown'?'Radio flags unavailable':state==='Idle'?'Node idle':state);
     const network=byId('node-network-list');if(network){network.replaceChildren();for(const row of d.network){const p=document.createElement('p');p.textContent=[row.number,row.name,row.mode].filter(Boolean).join(' / ');network.append(p);}if(!d.network.length)network.textContent='No network nodes reported by ASL3.';}
-    badge('Live status','available');set('feed-detail','Updated '+new Date(d.sampled).toLocaleTimeString()+'. Automatic refresh every 2 seconds.');
+    badge('Live status','available');set('feed-detail','Updated '+new Date(d.sampled).toLocaleTimeString()+'. Automatic refresh every '+(pollDelay/1000)+' seconds.');
   }
   function stop(){generation++;if(timer!==null)clearTimeout(timer);timer=null;if(request)request.abort();request=null;}
   async function poll(){
-    if(preview||!node||document.hidden||locked)return;const id=generation;request=new AbortController();const controller=request,timeout=setTimeout(()=>controller.abort(),8000);let delay=2000;
+    if(preview||!node||document.hidden||locked)return;const id=generation;request=new AbortController();const controller=request,timeout=setTimeout(()=>controller.abort(),8000);let delay=pollDelay;
     try{const response=await fetch('index.php?api=node&node='+encodeURIComponent(node),{credentials:'same-origin',cache:'no-store',signal:controller.signal});const raw=await response.text();if(id!==generation)return;if(!response.ok){if(response.status===403)locked=true;let reason='Node status is unavailable.';try{reason=model.text(JSON.parse(raw).error)||reason;}catch(_){}throw Error(reason);}const d=model.normalize(raw,node);if(d.age>20||!Number.isFinite(Date.parse(d.sampled)))throw Error('Node status is stale.');failures=0;render(d);}
     catch(error){if(id===generation){failures++;delay=Math.min(30000,5000*2**Math.min(failures-1,3));badge(locked?'Sign in required':'Reconnecting','stale');unavailable((model.text(error.message)||'Node status unavailable.')+(locked?' Sign in to resume.':' Retrying automatically.'));}}
     finally{clearTimeout(timeout);if(id===generation){request=null;if(!locked&&!document.hidden)timer=setTimeout(poll,delay);}}
   }
-  function start(){if(preview||!node||!live||document.hidden||locked)return;stop();unavailable('Reading current ASL3 status...');badge('Connecting');set('node-state','Reading ASL3 status...');poll();}
+  function start(){if(preview||!node||(!live&&!ticker)||document.hidden||locked)return;stop();unavailable('Reading current ASL3 status...');badge('Connecting');set('node-state','Reading ASL3 status...');poll();}
   live?.addEventListener('click',start);
-  document.addEventListener('visibilitychange',()=>{if(document.hidden){stop();badge('Tab inactive');set('feed-detail','Automatic updates resume when you return to this tab.');}else start();});
+  document.addEventListener('visibilitychange',()=>{if(ticker)ticker.dataset.paused=String(document.hidden);if(document.hidden){stop();badge('Tab inactive');set('feed-detail','Automatic updates resume when you return to this tab.');}else start();});
   window.addEventListener('pagehide',stop);window.addEventListener('pageshow',event=>{if(event.persisted)start();});
   byId('node-links-bubble')?.addEventListener('click',event=>{if(event.ctrlKey||event.metaKey||event.shiftKey)return;if(!/^[0-9]{3,10}$/.test(node))return;event.preventDefault();window.open('https://stats.allstarlink.org/getstatus.cgi?'+encodeURIComponent(node),'NodeMinBubble'+node,'popup=yes,width=1200,height=850,resizable=yes,scrollbars=yes,noopener,noreferrer');});
 
