@@ -872,3 +872,23 @@ that connection remains open. Disconnect/navigation cancels a pending permission
 request and stops any stream returned later. A new page or explicit receive
 connection prepares the microphone again. No passwords, permissions or device
 choices are changed on the server.
+
+### Returning through another Web Radio tab
+
+W5UOK edit 2026-12-29: pages in the same NodeMin login coordinate radio ownership
+through a browser-local BroadcastChannel. A newly opened or returning radio view
+requests the older view to release its call and microphone. The foreground view
+then connects receive and automatically prepares its selected microphone. The
+older view stays idle until returned to, preventing competing calls and repeated
+Enable microphone clicks. Background receive still continues while browsing
+non-radio pages. Browser Back/Forward cache restoration also starts receive and
+microphone preparation again. Explicit Disconnect remains respected.
+
+PTT is released immediately on a handoff; it never resumes automatically.
+The existing server authentication and watchdog remain in force. Same-login tab
+handoffs suppress this client's duplicate connection/disconnection notices;
+other telemetry scope settings remain unchanged. Different logins/browsers
+cannot take over through this browser-local channel. Browsers without the
+coordination API must use the original active radio tab or close it first.
+Close pre-update duplicate radio tabs once when installing this change. No
+additional background service, audio copy or Pi radio session is added.

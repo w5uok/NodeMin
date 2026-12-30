@@ -62,6 +62,7 @@ final class NmRadioLiveness {
 
 // W5UOK edit 2026-12-29: scope only NodeMin Web Radio notices; never change another link's telemetry.
 final class NmRadioAnnouncements {
+    public static function handoff(mixed $value):bool{if(!is_bool($value))throw new RuntimeException('Invalid radio handoff request.');return$value;}
     public static function scope(mixed $scope):string{if(!is_string($scope)||!in_array($scope,['local','global'],true))throw new RuntimeException('Choose Local or Global for Web Radio announcements.');return $scope;}
     public static function tag(string $actor,string $nonce):string{if(!preg_match('/^[A-Za-z0-9_-]{3,32}$/D',$actor)||!preg_match('/^[a-f0-9]{8}$/D',$nonce))throw new RuntimeException('Invalid radio client identity.');return '0NM-'.$actor.'-'.$nonce;}
     public static function command(string $node,mixed $scope,string $event,array $nodes):string{
