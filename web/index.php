@@ -46,7 +46,8 @@ try {
         nm_json(nm_asl_snapshot($config,$selected['number'],$settings['state_dir']));
     }
     if($api!==''){http_response_code(404);nm_json(['error'=>'Unknown endpoint.']);}
-    $view=$_GET['view']??'overview';if(!is_string($view)||!in_array($view,['overview','links','diagnostics','lsnodes','radio','applications','settings','terminal'],true)){http_response_code(404);exit('Page not found.');}
+    $view=$_GET['view']??'overview';if(!is_string($view)||!in_array($view,['overview','links','diagnostics','lsnodes','radio','applications','settings','terminal','asterisk'],true)){http_response_code(404);exit('Page not found.');}
+    if($view==='asterisk'&&!in_array($user,$config['user_admin_users']??[],true)&&!in_array($user,$config['system_manager_users']??[],true)){http_response_code(403);exit('Asterisk administration access is required.');}
     $model=['settings'=>$settings,'nodes'=>$nodes,'selected'=>$selected,'health'=>nm_health(),'applications'=>nm_applications(),'preview'=>false,'user'=>$user,'csrf'=>$csrf];
     $model['admin']=nm_admin_allowed($config,$user);$model['admin_notice']=$adminNotice;if($model['admin'])$model['admin_users']=array_keys($auth->users);
     $model['settings_module']=($_GET['module']??'')==='wireguard'?'wireguard':'';

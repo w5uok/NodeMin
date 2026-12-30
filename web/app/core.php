@@ -48,6 +48,8 @@ function nm_health(): array {
 }
 function nm_applications(string $parent = '/var/www/html'): array {
     return [
+        // W5UOK edit 2026-12-29: native Asterisk workspace under Applications.
+        ['name'=>'NodeMin Asterisk','category'=>'NodeMin tools','detail'=>'View service and registration status, run diagnostic reports and manage Asterisk.','url'=>'/nodemin/index.php?view=asterisk','available'=>is_file('/usr/local/sbin/nodemin-asterisk'),'icon'=>'activity'],
         ['name'=>'Terminal','category'=>'Linux administration','detail'=>'Open the native NodeMin terminal using your Pi Linux account.','url'=>'/nodemin/index.php?view=terminal','available'=>is_file('/etc/nodemin/terminal.json'),'icon'=>'settings'],
         ['name'=>'Supermon (optional)','category'=>'Other dashboards','detail'=>'Open a separately installed Supermon dashboard. NodeMin does not depend on it.','url'=>'/supermon/','available'=>is_file($parent.'/supermon/index.php'),'icon'=>'nodes'],
         ['name'=>'NodeMin System Manager','category'=>'NodeMin tools','detail'=>'Open Firewall, System Status and Access History from a dedicated management page. Uses your NodeMin login; administrator authorization is required.','url'=>'/nodemin/system-manager.php','available'=>is_file('/usr/local/sbin/nodemin-firewall-readonly')&&is_file('/usr/local/sbin/nodemin-system-readonly')&&is_file('/usr/local/sbin/nodemin-firewall-editor')&&is_file('/usr/local/sbin/nodemin-firewall-audit'),'icon'=>'shield'],

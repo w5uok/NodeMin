@@ -954,3 +954,8 @@ additional background service, audio copy or Pi radio session is added.
 
 <!-- W5UOK edit 2026-12-29: page-specific file editor unlock. -->
 File Loader & Editor requires your current NodeMin password on every new page. Its unlock lasts at most two hours and ends on closing, refreshing or leaving the page. A lightweight heartbeat maintains the website session only while that grant is valid; the editor deadline is never extended. See [File Editor](docs/FILE_EDITOR.md).
+
+<!-- W5UOK edit 2026-12-29: independent Asterisk workspace. -->
+### NodeMin Asterisk
+
+Open **Asterisk** in the side menu or **NodeMin Asterisk** in Applications. Status shows service state, uptime, HTTP/IAX registrations and local nodes. Settings opens the existing protected configuration tools; Console runs diagnostic reports. Service changes require administrator access, confirmation and the current NodeMin password. The native PHP helper is included in the bundled System Manager installer and uninstall. See [Asterisk](docs/ASTERISK.md).

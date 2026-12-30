@@ -11,7 +11,7 @@ final class NmManager {
         return is_array($users)&&in_array($username,$users,true);
     }
     public static function report(string $kind, ?array $request=null): array {
-        $paths=['report'=>'/usr/local/sbin/nodemin-firewall-readonly','editor'=>'/usr/local/sbin/nodemin-firewall-editor','system'=>'/usr/local/sbin/nodemin-system-readonly','audit'=>'/usr/local/sbin/nodemin-firewall-audit'];
+        $paths=['report'=>'/usr/local/sbin/nodemin-firewall-readonly','editor'=>'/usr/local/sbin/nodemin-firewall-editor','system'=>'/usr/local/sbin/nodemin-system-readonly','audit'=>'/usr/local/sbin/nodemin-firewall-audit','asterisk'=>'/usr/local/sbin/nodemin-asterisk'];
         if (!isset($paths[$kind])||!is_file($paths[$kind])||!is_callable('proc_open')) throw new RuntimeException('Install the bundled NodeMin System Manager backend first: sudo sh system-install.sh.');
         $input=$request===null?'':json_encode($request,JSON_THROW_ON_ERROR);
         if(strlen($input)>16384) throw new RuntimeException('Manager request is too large.');

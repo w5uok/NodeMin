@@ -5,9 +5,9 @@ namespace NodeMin;
 if(PHP_SAPI!=='cli'){http_response_code(404);exit;}
 class SystemInstall {
     const RECORD='/var/lib/nodemin/install/system-install.json';
-    const HELPERS=['nodemin-firewall-readonly','nodemin-firewall-editor','nodemin-system-readonly','nodemin-firewall-audit'];
-    const LIBS=['runtime.php','firewall.php','status.php','audit.php'];
-    const RULE="# W5UOK edit 2026-12-29: NodeMin-owned fixed system helpers; no web command arguments.\nwww-data ALL=(root) NOPASSWD: /usr/local/sbin/nodemin-firewall-readonly \"\", /usr/local/sbin/nodemin-firewall-editor \"\", /usr/local/sbin/nodemin-system-readonly \"\", /usr/local/sbin/nodemin-firewall-audit \"\"\n";
+    const HELPERS=['nodemin-firewall-readonly','nodemin-firewall-editor','nodemin-system-readonly','nodemin-firewall-audit','nodemin-asterisk'];
+    const LIBS=['runtime.php','firewall.php','status.php','audit.php','asterisk.php'];
+    const RULE="# W5UOK edit 2026-12-29: NodeMin-owned fixed system helpers; no web command arguments.\nwww-data ALL=(root) NOPASSWD: /usr/local/sbin/nodemin-firewall-readonly \"\", /usr/local/sbin/nodemin-firewall-editor \"\", /usr/local/sbin/nodemin-system-readonly \"\", /usr/local/sbin/nodemin-firewall-audit \"\", /usr/local/sbin/nodemin-asterisk \"\"\n";
     public function __construct(public string $package,public string $prefix=''){}
     public function at(string $path):string{return $this->prefix.$path;}
     public function paths():array{return [...array_map(fn($n)=>'/usr/local/lib/nodemin/system/'.$n,self::LIBS),...array_map(fn($n)=>'/usr/local/sbin/'.$n,self::HELPERS),'/etc/sudoers.d/nodemin-system-manager'];}
@@ -19,7 +19,7 @@ class SystemInstall {
     public function record():?array{
         $p=$this->at(self::RECORD);Installer::regularPath($p);if(!file_exists($p))return null;
         $r=json_decode(Installer::read($p),true,32,JSON_THROW_ON_ERROR);$keys=array_keys($r['files']??[]);$expected=$this->paths();sort($keys);sort($expected);
-        Installer::need(($r['schema']??null)===1&&$keys===$expected,'Unexpected NodeMin System Manager installation record.');
+        $legacy=array_values(array_diff($expected,['/usr/local/lib/nodemin/system/asterisk.php','/usr/local/sbin/nodemin-asterisk']));Installer::need(($r['schema']??null)===1&&($keys===$expected||$keys===$legacy),'Unexpected NodeMin System Manager installation record.');
         foreach($r['files']as$path=>$hash){Installer::need(is_string($hash)&&preg_match('/^[a-f0-9]{64}$/D',$hash)===1,'Invalid System Manager checksum.');$p=$this->at($path);Installer::regularPath($p);Installer::need(is_file($p)&&hash_file('sha256',$p)===$hash,'Customized or missing System Manager file: '.$path.'. Restore it before updating or uninstalling.');}
         return $r;
     }
@@ -32,7 +32,7 @@ class SystemInstall {
         foreach(self::LIBS as$name)$plan['/usr/local/lib/nodemin/system/'.$name]=[Installer::read($this->package.'/services/system/'.$name),0644];
         foreach(self::HELPERS as$name)$plan['/usr/local/sbin/'.$name]=[Installer::read($this->package.'/services/system/'.$name),0755];
         $plan['/etc/sudoers.d/nodemin-system-manager']=[self::RULE,0440];
-        foreach($plan as$path=>$entry){$p=$this->at($path);Installer::regularPath($p);if(!$record)Installer::need(!file_exists($p),'Refusing unmanaged System Manager file: '.$path);}
+        foreach($plan as$path=>$entry){$p=$this->at($path);Installer::regularPath($p);if(!$record||!array_key_exists($path,$record['files']))Installer::need(!file_exists($p),'Refusing unmanaged System Manager file: '.$path);}
         return $plan;
     }
     protected function validateRule(string $path):void{
@@ -51,7 +51,7 @@ class SystemInstall {
         }finally{flock($lock,LOCK_UN);fclose($lock);}
     }
     private function layout():void{
-        foreach(['/usr/local/lib/nodemin/system'=>0755,'/usr/local/sbin'=>0755,'/etc/sudoers.d'=>0750,'/var/lib/nodemin/install'=>0700,'/var/lib/nodemin/system'=>0700,'/var/lib/nodemin/system/firewall'=>0700,'/var/log/nodemin/system'=>0700,'/var/backups/nodemin'=>0700]as$p=>$mode){$target=$this->at($p);Installer::regularPath($target);if(!is_dir($target))Installer::directory($target,$mode);}
+        foreach(['/usr/local/lib/nodemin/system'=>0755,'/usr/local/sbin'=>0755,'/etc/sudoers.d'=>0750,'/var/lib/nodemin/install'=>0700,'/var/lib/nodemin/system'=>0700,'/var/lib/nodemin/system/firewall'=>0700,'/var/lib/nodemin/system/asterisk'=>0700,'/var/log/nodemin/system'=>0700,'/var/backups/nodemin'=>0700]as$p=>$mode){$target=$this->at($p);Installer::regularPath($target);if(!is_dir($target))Installer::directory($target,$mode);}
     }
     public function install(bool $check=false):void{
         $plan=$this->plan();if($check){echo "Bundled NodeMin System Manager checks passed. No firewall rules changed.\n";return;}
@@ -77,7 +77,7 @@ class SystemInstall {
         $this->maintenance(fn()=>$this->removeFiles());
     }
     private function removeFiles():void{
-        $backup='/var/backups/nodemin/system-removed-'.gmdate('Ymd-His').'-'.bin2hex(random_bytes(4));Installer::directory($this->at($backup),0700);$paths=[...$this->paths(),self::RECORD];$before=[];
+        $backup='/var/backups/nodemin/system-removed-'.gmdate('Ymd-His').'-'.bin2hex(random_bytes(4));Installer::directory($this->at($backup),0700);$paths=[...array_keys($this->record()['files']),self::RECORD];$before=[];
         foreach($paths as$path){$p=$this->at($path);$before[$path]=[Installer::read($p),fileperms($p)&0777];Installer::put($this->at($backup).'/'.hash('sha256',$path),$before[$path][0],0600);}
         // Revoke web access first; keep private change journals and audit history for recovery.
         $paths=array_values(array_unique(['/etc/sudoers.d/nodemin-system-manager',...$paths]));$removed=[];

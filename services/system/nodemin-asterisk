@@ -1,0 +1,7 @@
+#!/usr/bin/php
+<?php
+// W5UOK edit 2026-12-29: fixed root helper, JSON stdin only; no shell or command arguments.
+namespace NodeMin\System;
+$base=__DIR__==='/usr/local/sbin'?'/usr/local/lib/nodemin/system':__DIR__;
+require $base.'/runtime.php';require $base.'/asterisk.php';
+cli(function()use($argv){need(count($argv)===1,'No arguments accepted.');return (new Asterisk(new Runner()))->handle(stdinJson(8192));});
