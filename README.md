@@ -315,12 +315,9 @@ GeoNames-based location lookup is cached by ZIP and readings are shared for 15
 minutes. Weather failures do not stop station status; old readings are labelled.
 The free endpoint is intended for non-commercial use and retains source attribution.
 
-The **SSH Terminal** link on Overview and Applications opens the installed
-Cockpit browser terminal. It uses the Linux account's own authentication and
-sudo permissions. No additional terminal daemon or PHP shell is installed.
-Cockpit must be available on HTTPS port 9090 from the browser. This link leaves
-Cockpit's existing login and frame-security rules intact; it does not embed or
-proxy an operating-system shell through PHP.
+The **Terminal** link in the sidebar opens NodeMin's embedded Pi SSH terminal.
+It uses the optional PHP/OpenSSH backend and the Linux account's own password
+and sudo permissions. See **Standalone Terminal** below for setup and removal.
 
 ## Resource approach
 
@@ -767,3 +764,49 @@ Detailed local reports include peer and registration addresses and require a
 current NodeMin login.
 
 Checks: `php -n tests/lsnodes.php` and `node tests/lsnodes.cjs`.
+
+### Standalone Terminal
+
+W5UOK edit 2026-12-29: **Terminal** in the sidebar opens an embedded Pi SSH
+terminal in NodeMin. It uses your current NodeMin login, followed by your Pi
+Linux username and password (normally the same account password used for sudo).
+Use `sudo` inside the shell when required. NodeMin does not save Linux passwords
+or terminal contents. Session open/close events, website user and Linux username
+are logged to the service journal. Linux SSH/PAM may also log login attempts.
+
+After installing the website, enable this optional backend from the extracted
+package:
+
+```sh
+sudo sh terminal-install.sh --check
+sudo sh terminal-install.sh
+```
+
+For an initial combined installation use `sudo sh install.sh --with-terminal`.
+Later complete installer runs refresh an already installed terminal backend.
+To remove only the backend, keeping the website and Linux SSH configuration:
+
+```sh
+sudo sh terminal-install.sh --uninstall
+```
+
+Requires PHP CLI 8.2+, POSIX support, Apache proxy modules, OpenSSH client/server
+and util-linux (`script` and `stty`). Setup detects the SSH port and pins the
+Pi's full Ed25519 host public key. It does not change SSH passwords, firewall
+rules or sshd configuration. If the host key changes, rerun terminal setup after
+verifying that change. The Linux account must permit local SSH password or
+keyboard-interactive authentication. Public-key-only accounts cannot sign in
+through this terminal.
+
+The PHP relay runs as www-data, accepts only loopback connections and proxies
+through the same trusted HTTPS website. It checks the NodeMin session, request
+token and WebSocket origin before starting SSH. The SSH destination is fixed to
+this Pi. One terminal is supported at a time, up to one hour, with bounded input,
+output and scrollback. Leaving the page disconnects it. Linux permissions and
+sudo policy remain in force. No Cockpit, Python, Node.js runtime or CDN is needed.
+
+The browser display vendors xterm.js 6.0.0 and addon-fit 0.11.0 under their MIT
+licenses in `web/assets/vendor/`. Four style creation sites in xterm.js call
+`NodeMinTerminalStyle` so only generated terminal styles receive the page's
+random CSP nonce; global inline-style permissions remain disabled. The backend
+uses PHP and the Pi's standard OpenSSH client. Checks: `php tests/terminal.php`.

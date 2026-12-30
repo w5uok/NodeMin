@@ -13,7 +13,9 @@ function nm_headers(): void {
     header('Permissions-Policy: microphone=(self), speaker-selection=(self), camera=()');
     // W5UOK edit 2026-12-29: allow only this HTTPS host's secure radio socket and local audio worklet.
     $host=$_SERVER['HTTP_HOST']??'';$socket=preg_match('/^(?:[A-Za-z0-9.-]+|\[[a-fA-F0-9:]+\])(?::[0-9]{1,5})?$/D',$host)?' wss://'.$host:'';
-    header("Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'$socket; worker-src 'self'; media-src 'self' blob:; base-uri 'none'; frame-ancestors 'self'; form-action 'self'");
+    // W5UOK edit 2026-12-29: nonce only the terminal renderer's generated styles.
+    $style="'self'";if(($_GET['view']??null)==='terminal'){if(!defined('NM_TERMINAL_STYLE_NONCE'))define('NM_TERMINAL_STYLE_NONCE',base64_encode(random_bytes(24)));$style.=" 'nonce-".NM_TERMINAL_STYLE_NONCE."'";}
+    header("Content-Security-Policy: default-src 'none'; script-src 'self'; style-src $style; connect-src 'self'$socket; worker-src 'self'; media-src 'self' blob:; base-uri 'none'; frame-ancestors 'self'; form-action 'self'");
 }
 function nm_json(array $data): never { header('Content-Type: application/json; charset=utf-8'); echo json_encode($data, JSON_THROW_ON_ERROR | JSON_INVALID_UTF8_SUBSTITUTE); exit; }
 function nm_read(string $path, int $limit = 1048576): string {
@@ -46,7 +48,7 @@ function nm_health(): array {
 }
 function nm_applications(string $parent = '/var/www/html'): array {
     return [
-        ['name'=>'SSH Terminal','category'=>'Linux administration','detail'=>'Open the installed Cockpit browser terminal using your Linux account.','url'=>'/nodemin/index.php?view=terminal','available'=>is_file('/usr/share/cockpit/systemd/terminal.html')||is_file('/usr/share/cockpit/system/terminal.html'),'icon'=>'settings'],
+        ['name'=>'Terminal','category'=>'Linux administration','detail'=>'Open the native NodeMin terminal using your Pi Linux account.','url'=>'/nodemin/index.php?view=terminal','available'=>is_file('/etc/nodemin/terminal.json'),'icon'=>'settings'],
         ['name'=>'Supermon (optional)','category'=>'Other dashboards','detail'=>'Open a separately installed Supermon dashboard. NodeMin does not depend on it.','url'=>'/supermon/','available'=>is_file($parent.'/supermon/index.php'),'icon'=>'nodes'],
         ['name'=>'System Manager','category'=>'NodeMin tools','detail'=>'Firewall, system status and login history in a new tab. Uses your NodeMin login; administrator authorization is required.','url'=>'/nodemin/system-manager.php','available'=>is_file('/usr/local/sbin/supermon-firewall-readonly')&&is_file('/usr/local/sbin/supermon-system-readonly')&&is_file('/usr/local/sbin/supermon-firewall-editor')&&is_file('/usr/local/sbin/supermon-firewall-audit'),'icon'=>'shield'],
         ['name'=>'Announcement Manager','category'=>'Station audio','detail'=>'Generate, upload, schedule and play announcements in a new tab. Uses your authorized NodeMin login and installed announcement tools.','url'=>'/nodemin/announcement-manager.php','available'=>is_file('/usr/local/share/announcement-manager/announcement.inc'),'icon'=>'speaker'],

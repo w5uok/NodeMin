@@ -72,3 +72,6 @@ html:is([data-theme=dusk],[data-theme=custom]) .node-links-table .radio-transmit
 
 /* W5UOK edit 2026-12-29: compact statistics beside the wider LsNodes network report. */
 .lsnodes-grid{grid-template-columns:minmax(260px,.8fr) minmax(0,1.7fr)}#lsnodes-statistics-table{min-width:0;width:100%}#lsnodes-statistics-table :is(th,td){white-space:normal;overflow-wrap:anywhere}#lsnodes-statistics-table :is(th,td):first-child{width:65%}.lsnodes-grid>section{min-width:0}@media(max-width:980px){.lsnodes-grid{grid-template-columns:1fr}}
+
+/* W5UOK edit 2026-12-29: contained responsive SSH terminal in the station theme. */
+.terminal-panel{min-width:0}.terminal-connect-form{display:flex;align-items:flex-end;gap:1rem;flex-wrap:wrap}.terminal-connect-form label{max-width:22rem;flex:1}.terminal-connect-form input{width:100%}#terminal-screen{height:clamp(360px,62vh,760px);min-width:0;max-width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--page);overflow:hidden}#terminal-screen .xterm{height:100%}.terminal-connect-form .button-row{margin:0 0 1rem}

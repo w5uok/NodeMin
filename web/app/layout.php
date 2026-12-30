@@ -4,20 +4,28 @@ if (!defined('NODEMIN')) { http_response_code(404); exit; }
 require_once __DIR__.'/NodeControls.php';
 $preview = $model['preview']; $selected = $model['selected']; $health = $model['health'];
 // W5UOK edit 2026-12-29: identify the node operations page in navigation.
-$pages = ['overview' => ['Overview','grid'], 'links' => ['Node Link/Controls','nodes'], 'diagnostics' => ['Diagnostics','activity'], 'radio' => ['Web Radio','mic'], 'applications' => ['Applications','activity'], 'settings' => ['Settings','settings']];
-$navigation=$pages;$pages['terminal']=['SSH Terminal','settings'];$pages['lsnodes']=['LsNodes','nodes'];
+$pages = ['overview' => ['Overview','grid'], 'links' => ['Node Link/Controls','nodes'], 'diagnostics' => ['Diagnostics','activity'], 'radio' => ['Web Radio','mic'], 'terminal' => ['Terminal','settings'], 'applications' => ['Applications','activity'], 'settings' => ['Settings','settings']];
+$navigation=$pages;$pages['lsnodes']=['LsNodes','nodes'];
 $legacy = null; foreach ($model['applications'] as $app) if ($app['name'] === 'Supermon (optional)' && $app['available']) $legacy = $app['url'];
 ?>
 <!doctype html><html lang="en" data-theme="dark"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#101c26"><title><?= nm_h($pages[$view][0]) ?> / NodeMin</title>
-<link rel="stylesheet" href="assets/nodemin.css?v=lsnodes-1">
+<link rel="stylesheet" href="assets/nodemin.css?v=terminal-1">
 <script src="assets/nodemin.js?v=lsnodes-2" defer></script>
 <?php if($view==='lsnodes'&&!$preview):?><script src="assets/lsnodes.js?v=1" defer></script><?php endif;?>
 <?php if($view==='overview'&&!$preview):?><script src="assets/overview.js?v=1" defer></script><?php endif;?>
 <?php if(($model['settings_module']??'')==='wireguard'&&!$preview):?><script src="assets/wireguard.js?v=1" defer></script><?php endif;?>
 <?php if(in_array($view,['links','diagnostics'],true)):?><script src="assets/node-control.js?v=ini-favorites-1" defer></script><?php endif;?>
 <?php if ($view === 'radio' && !$preview): ?><script src="assets/web-radio.js?v=auto-receive-1" defer></script><script src="assets/recorder.js?v=shared-devices-2" defer></script><?php endif; ?>
+<?php if($view==='terminal'&&!$preview): ?>
+<meta name="nodemin-terminal-style" content="<?= nm_h(defined('NM_TERMINAL_STYLE_NONCE')?NM_TERMINAL_STYLE_NONCE:'') ?>">
+<link rel="stylesheet" href="assets/vendor/xterm.css">
+<script src="assets/terminal-style.js?v=1" defer></script>
+<script src="assets/vendor/xterm.js?v=6.0.0-nonce1" defer></script>
+<script src="assets/vendor/xterm-addon-fit.js?v=0.11.0" defer></script>
+<script src="assets/terminal.js?v=1" defer></script>
+<?php endif; ?>
 </head><body data-preview="<?= $preview ? 'true' : 'false' ?>" data-node="<?= nm_h($selected['number'] ?? '') ?>" data-view="<?= nm_h($view) ?>">
 <a class="skip-link" href="#content">Skip to content</a>
 <aside class="sidebar" aria-label="Primary navigation">
