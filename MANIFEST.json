@@ -14,7 +14,7 @@
     "app/LsNodes.php": "39fa9d35b721dc4c95a043fa752bb32538cbd6e839566dfa9dd2602251eed64d",
     "app/Manager.php": "10113000d6742229aa3eb9d9b8dfc92aa3b24affa8d33adfa9615f608d2562e5",
     "app/Network.php": "99975ecf46b837b736f1f3376b12910a228b76fdad3e894db22597b647bd1872",
-    "app/NetworkPanel.php": "10b8d525e315b6bfe58d4b4fc56178675ececa4db5bdde22ba002aca1dffbb58",
+    "app/NetworkPanel.php": "55502744c571312643e06e424a3fcf5ee8b97d3a4192b1f91dbeb61678683960",
     "app/NodeControlPanel.php": "cb22f15f2afb5087ff600c26f0dbf1d622bccbe25c28615f35962f472b8dc34f",
     "app/NodeControlService.php": "c13d8985837628fc3370033b0e1e010e9fe3ee042ec145d35644d62323e5f27e",
     "app/NodeControls.php": "9a084ee22b66ad46e403a2f8637754927aaabdd9b8b5f718defd8781e25bda90",
