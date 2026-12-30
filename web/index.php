@@ -32,6 +32,7 @@ try {
     if($method==='HEAD')exit;
     if($api==='session')nm_json(['authorized'=>true]);
     if($api==='health')nm_json(nm_health());
+    if($api==='weather-alerts'){require_once __DIR__.'/app/SkywarnAlerts.php';nm_json(NmSkywarnAlerts::report($settings['state_dir'].'/cache'));}
     // W5UOK edit 2026-12-29: port helper errors do not suppress independent host readings.
     if($api==='station'){require_once __DIR__.'/app/Station.php';$ports=[];$portError=null;try{$r=NmNodeControls::backend(['operation'=>'host-info','actor'=>$user,'actor_version'=>$_SESSION['version'],'session_id'=>session_id()]);$ports=$r['ports']??[];}catch(Throwable){$portError='Service-port lookup is temporarily unavailable.';}nm_json([...NmStation::report($settings['state_dir'],$ports),'ports_error'=>$portError]);}
     $config=nm_config($settings['private_dir'].'/config.json');$nodes=nm_nodes($config);$selected=nm_select_node($nodes,$_GET['node']??null);

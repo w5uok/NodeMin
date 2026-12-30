@@ -1,12 +1,14 @@
 <!doctype html><html lang="en" data-theme="dark"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#101c26"><title>Overview / NodeMin</title>
-<link rel="stylesheet" href="assets/nodemin.css?v=recording-stage-1">
+<link rel="stylesheet" href="assets/nodemin.css?v=skywarn-header-1">
+<script src="assets/skywarn-alerts.js?v=1" defer></script>
 <script src="assets/authorization.js?v=1" defer></script><script src="assets/password-view.js?v=1" defer></script><script src="assets/nodemin.js?v=radio-compact-3" defer></script>
 </head><body data-preview="true" data-node="1999" data-view="overview">
 <a class="skip-link" href="#content">Skip to content</a>
 <!-- W5UOK edit 2026-12-29: accessible, browser-local sidebar visibility control. -->
 <button type="button" id="sidebar-toggle" class="icon-button sidebar-toggle" aria-label="Hide sidebar" title="Hide sidebar" aria-controls="primary-sidebar" aria-expanded="true" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+<div class="desktop-masthead"><a class="brand nodemin-persistent-brand" href="index.html" aria-label="NodeMin overview"><span class="brand-mark">N<span></span></span><span>NodeMin<small>STATION CONSOLE</small></span></a><span class="masthead-menu-space" aria-hidden="true"></span><a class="skywarn-chip" data-skywarn-type="compact" href="/skywarnplus-ng/" target="_blank" rel="noopener noreferrer" aria-live="polite"><span data-skywarn-summary>Skywarn: Checking alerts...</span></a></div>
 <aside id="primary-sidebar" class="sidebar" aria-label="Primary navigation">
   <a class="brand" href="index.html"><span class="brand-mark">N<span></span></span><span>NodeMin<small>STATION CONSOLE</small></span></a>
   <div class="station-mini"><span class="station-label">YOUR STATION</span><strong>N0CALL</strong><span>Example station / demo</span></div>
@@ -27,11 +29,11 @@
   <span class="version">NODEMIN 0.1.0 / W5UOK</span></div>
 </aside>
 <div class="workspace">
-  <header class="topbar"><div><span class="eyebrow">STATION WORKSPACE</span><p>The station workspace</p></div>
+  <header class="topbar"><div class="mobile-skywarn-header"><a class="skywarn-chip" data-skywarn-type="compact" href="/skywarnplus-ng/" target="_blank" rel="noopener noreferrer" aria-live="polite"><span data-skywarn-summary>Skywarn: Checking alerts...</span></a></div><div><span class="eyebrow">STATION WORKSPACE</span><p>The station workspace</p></div>
     <div class="topbar-actions"><span class="session-label"><span class="dot"></span>Layout preview</span><button type="button" id="theme-toggle" class="icon-button" aria-label="Cycle Midnight, Dusk and Daylight themes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="10" cy="18" r="2"/></svg></button></div>
   </header>
   <main id="content">
-    <div class="preview-notice" role="status"><strong>DESIGN PREVIEW</strong> Sample station and link data. This file is not connected to a node.</div>    <div class="page-heading"><div><p class="eyebrow">NODEMIN / OVERVIEW</p><h1>Your station, at a glance.</h1><p class="muted">(Your radio, Your node, One dashboard)</p></div>
+    <div class="preview-notice" role="status"><strong>DESIGN PREVIEW</strong> Sample station and link data. This file is not connected to a node.</div>    <div class="page-heading"><section class="panel skywarn-overview-panel" data-skywarn-type="panel" aria-label="SkywarnPlus-NG active alerts"><p class="eyebrow">SKYWARNPLUS-NG</p><h2>Active alerts</h2><p data-skywarn-summary aria-live="polite">Checking county weather alerts...</p><ul data-skywarn-list></ul><p class="caption" data-skywarn-updated></p><a class="text-link" data-skywarn-open href="/skywarnplus-ng/" target="_blank" rel="noopener noreferrer">Open SkywarnPlus-NG</a></section><div><p class="eyebrow">NODEMIN / OVERVIEW</p><h1>Your station, at a glance.</h1><p class="muted">(Your radio, Your node, One dashboard)</p></div>
           <form class="node-select" action="index.html" method="get"><input type="hidden" name="view" value="overview"><label for="node-select">SELECT NODE</label><div><select id="node-select" name="node" disabled><option value="1999" selected>1999</option></select><button class="button" disabled>View</button></div></form>
     </div>
 

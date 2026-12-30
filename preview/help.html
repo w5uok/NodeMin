@@ -1,12 +1,14 @@
 <!doctype html><html lang="en" data-theme="dark"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#101c26"><title>Help / NodeMin</title>
-<link rel="stylesheet" href="assets/nodemin.css?v=recording-stage-1">
+<link rel="stylesheet" href="assets/nodemin.css?v=skywarn-header-1">
+<script src="assets/skywarn-alerts.js?v=1" defer></script>
 <script src="assets/authorization.js?v=1" defer></script><script src="assets/password-view.js?v=1" defer></script><script src="assets/nodemin.js?v=radio-compact-3" defer></script>
 <script src="assets/help.js?v=ai-providers-2" defer></script></head><body data-preview="true" data-node="1999" data-view="help">
 <a class="skip-link" href="#content">Skip to content</a>
 <!-- W5UOK edit 2026-12-29: accessible, browser-local sidebar visibility control. -->
 <button type="button" id="sidebar-toggle" class="icon-button sidebar-toggle" aria-label="Hide sidebar" title="Hide sidebar" aria-controls="primary-sidebar" aria-expanded="true" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+<div class="desktop-masthead"><a class="brand nodemin-persistent-brand" href="index.html" aria-label="NodeMin overview"><span class="brand-mark">N<span></span></span><span>NodeMin<small>STATION CONSOLE</small></span></a><span class="masthead-menu-space" aria-hidden="true"></span><a class="skywarn-chip" data-skywarn-type="compact" href="/skywarnplus-ng/" target="_blank" rel="noopener noreferrer" aria-live="polite"><span data-skywarn-summary>Skywarn: Checking alerts...</span></a></div>
 <aside id="primary-sidebar" class="sidebar" aria-label="Primary navigation">
   <a class="brand" href="index.html"><span class="brand-mark">N<span></span></span><span>NodeMin<small>STATION CONSOLE</small></span></a>
   <div class="station-mini"><span class="station-label">YOUR STATION</span><strong>N0CALL</strong><span>Example station / demo</span></div>
@@ -27,7 +29,7 @@
   <span class="version">NODEMIN 0.1.0 / W5UOK</span></div>
 </aside>
 <div class="workspace">
-  <header class="topbar"><div><span class="eyebrow">STATION WORKSPACE</span><p>The station workspace</p></div>
+  <header class="topbar"><div class="mobile-skywarn-header"><a class="skywarn-chip" data-skywarn-type="compact" href="/skywarnplus-ng/" target="_blank" rel="noopener noreferrer" aria-live="polite"><span data-skywarn-summary>Skywarn: Checking alerts...</span></a></div><div><span class="eyebrow">STATION WORKSPACE</span><p>The station workspace</p></div>
     <div class="topbar-actions"><span class="session-label"><span class="dot"></span>Layout preview</span><button type="button" id="theme-toggle" class="icon-button" aria-label="Cycle Midnight, Dusk and Daylight themes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="10" cy="18" r="2"/></svg></button></div>
   </header>
   <main id="content">

@@ -1,7 +1,7 @@
 <?php
 // W5UOK edit 2026-12-29: original NodeMin layout; no reference artwork or CSS reused.
 if (!defined('NODEMIN')) { http_response_code(404); exit; }
-require_once __DIR__.'/NodeControls.php';
+require_once __DIR__.'/NodeControls.php';require_once __DIR__.'/AlertDisplay.php';
 $preview = $model['preview']; $selected = $model['selected']; $health = $model['health'];
 // W5UOK edit 2026-12-29: identify the node operations page in navigation.
 // W5UOK edit 2026-12-30: group radio operations, applications and settings in the requested sidebar order.
@@ -11,7 +11,8 @@ $navigation=$pages;$pages['lsnodes']=['LsNodes','nodes'];
 <!doctype html><html lang="en" data-theme="dark"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#101c26"><title><?= nm_h($pages[$view][0]) ?> / NodeMin</title>
-<link rel="stylesheet" href="assets/nodemin.css?v=recording-stage-1">
+<link rel="stylesheet" href="assets/nodemin.css?v=skywarn-header-1">
+<script src="assets/skywarn-alerts.js?v=1" defer></script>
 <script src="assets/authorization.js?v=1" defer></script><script src="assets/password-view.js?v=1" defer></script><script src="assets/nodemin.js?v=radio-compact-3" defer></script>
 <?php if($view==='help'):?><script src="assets/help.js?v=ai-providers-2" defer></script><?php endif;?>
 <?php if($view==='asterisk'&&!$preview):?><script src="assets/asterisk.js?v=auth-1" defer></script><?php endif;?>
@@ -35,6 +36,7 @@ $navigation=$pages;$pages['lsnodes']=['LsNodes','nodes'];
 <a class="skip-link" href="#content">Skip to content</a>
 <!-- W5UOK edit 2026-12-29: accessible, browser-local sidebar visibility control. -->
 <button type="button" id="sidebar-toggle" class="icon-button sidebar-toggle" aria-label="Hide sidebar" title="Hide sidebar" aria-controls="primary-sidebar" aria-expanded="true" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+<div class="desktop-masthead"><a class="brand nodemin-persistent-brand" href="<?= nm_h(nm_route('overview',$model)) ?>" aria-label="NodeMin overview"><span class="brand-mark">N<span></span></span><span>NodeMin<small>STATION CONSOLE</small></span></a><span class="masthead-menu-space" aria-hidden="true"></span><?php NmAlertDisplay::compact(); ?></div>
 <aside id="primary-sidebar" class="sidebar" aria-label="Primary navigation">
   <a class="brand" href="<?= nm_h(nm_route('overview', $model)) ?>"><span class="brand-mark">N<span></span></span><span>NodeMin<small>STATION CONSOLE</small></span></a>
   <div class="station-mini"><span class="station-label">YOUR STATION</span><strong><?= nm_h($model['settings']['callsign']) ?></strong><span><?= nm_h($model['settings']['location']) ?></span></div>
@@ -49,12 +51,12 @@ $navigation=$pages;$pages['lsnodes']=['LsNodes','nodes'];
   <span class="version">NODEMIN <?= NM_VERSION ?> / W5UOK</span></div>
 </aside>
 <div class="workspace">
-  <header class="topbar"><div><span class="eyebrow">STATION WORKSPACE</span><p><?= nm_h($model['settings']['station_name']) ?></p></div>
+  <header class="topbar"><div class="mobile-skywarn-header"><?php NmAlertDisplay::compact(); ?></div><div><span class="eyebrow">STATION WORKSPACE</span><p><?= nm_h($model['settings']['station_name']) ?></p></div>
     <div class="topbar-actions"><span class="session-label"><span class="dot"></span><?= $preview ? 'Layout preview' : 'NodeMin login active' ?></span><button type="button" id="theme-toggle" class="icon-button" aria-label="Cycle Midnight, Dusk and Daylight themes"><?= nm_icon('settings') ?></button></div>
   <?php if (!$preview): ?><form method="post" action="index.php" class="logout-form"><input type="hidden" name="action" value="logout"><input type="hidden" name="csrf" value="<?= nm_h($model['csrf']) ?>"><button class="button secondary" type="submit">Sign out</button></form><?php endif; ?></header>
   <main id="content">
     <?php if ($preview): ?><div class="preview-notice" role="status"><strong>DESIGN PREVIEW</strong> Sample station and link data. This file is not connected to a node.</div><?php endif; ?>
-    <div class="page-heading"><div><p class="eyebrow"><?= $view === 'radio' ? 'BROWSER AUDIO WORKSPACE' : 'NODEMIN / ' . strtoupper(nm_h($pages[$view][0])) ?></p><h1><?= $view === 'overview' ? 'Your station, at a glance.' : nm_h($pages[$view][0]) ?></h1><p class="muted"><?= ['overview'=>'(Your radio, Your node, One dashboard)', 'links'=>'Live connections and operating controls for your local node.', 'diagnostics'=>'ASL3 reports, Rpt Stats and named system controls for your local node.', 'radio'=>'Record in your browser. Receive and transmit through an authenticated IAX2 bridge.', 'applications'=>'Your installed station tools, together in one place.', 'settings'=>'Display preferences and the configuration behind this dashboard.', 'lsnodes'=>'Detailed local node statistics, reported network connections and ASL3 registrations.', 'help'=>'ASL3 commands, troubleshooting and references, together in one place.', 'asterisk'=>'Service status, AllStarLink registrations, configuration and diagnostics.', 'terminal'=>'A Linux terminal in your browser.'][$view] ?></p></div>
+    <div class="page-heading"><?php if($view==='overview')NmAlertDisplay::panel(); ?><div><p class="eyebrow"><?= $view === 'radio' ? 'BROWSER AUDIO WORKSPACE' : 'NODEMIN / ' . strtoupper(nm_h($pages[$view][0])) ?></p><h1><?= $view === 'overview' ? 'Your station, at a glance.' : nm_h($pages[$view][0]) ?></h1><p class="muted"><?= ['overview'=>'(Your radio, Your node, One dashboard)', 'links'=>'Live connections and operating controls for your local node.', 'diagnostics'=>'ASL3 reports, Rpt Stats and named system controls for your local node.', 'radio'=>'Record in your browser. Receive and transmit through an authenticated IAX2 bridge.', 'applications'=>'Your installed station tools, together in one place.', 'settings'=>'Display preferences and the configuration behind this dashboard.', 'lsnodes'=>'Detailed local node statistics, reported network connections and ASL3 registrations.', 'help'=>'ASL3 commands, troubleshooting and references, together in one place.', 'asterisk'=>'Service status, AllStarLink registrations, configuration and diagnostics.', 'terminal'=>'A Linux terminal in your browser.'][$view] ?></p></div>
     <?php if (in_array($view, ['overview','links','diagnostics','lsnodes'], true)): ?>
       <form class="node-select" action="<?= $preview ? 'index.html' : 'index.php' ?>" method="get"><input type="hidden" name="view" value="<?= nm_h($view) ?>"><label for="node-select">SELECT NODE</label><div><select id="node-select" name="node" <?= $preview || !$model['nodes'] ? 'disabled' : '' ?>><?php foreach ($model['nodes'] as $node): ?><option value="<?= nm_h($node['number']) ?>" <?= $selected && $node['number'] === $selected['number'] ? 'selected' : '' ?>><?= nm_h($node['number']) ?></option><?php endforeach; ?><?php if (!$model['nodes']): ?><option>No configured nodes</option><?php endif; ?></select><button class="button" <?= $preview || !$model['nodes'] ? 'disabled' : '' ?>>View</button></div></form>
     <?php endif; ?></div>

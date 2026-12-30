@@ -7,7 +7,7 @@
   // W5UOK edit 2026-12-29: prepare the selected microphone after authenticated receive connects; PTT still gates every audio frame.
   let autoPending=false,needsGesture=false,receiveWanted=true,micWanted=true,retryTimer=null;
   // W5UOK edit 2026-12-29: keep this audio document alive when visiting other NodeMin pages.
-  const navigation=[...document.querySelectorAll('.sidebar a[href]')].filter(link=>{try{const url=new URL(link.href,'https://'+location.host);return url.origin==='https://'+location.host&&url.searchParams.get('view')!=='radio';}catch(_){return false;}}).map(link=>({link,target:link.target,rel:link.rel,title:link.title}));
+  const navigation=[...document.querySelectorAll('.sidebar a[href], .nodemin-persistent-brand')].filter(link=>{try{const url=new URL(link.href,'https://'+location.host);return url.origin==='https://'+location.host&&url.searchParams.get('view')!=='radio';}catch(_){return false;}}).map(link=>({link,target:link.target,rel:link.rel,title:link.title}));
   function keepRadioPage(open){for(const {link,target,rel,title}of navigation){link.target=open?'_blank':target;link.rel=open?'noopener noreferrer':rel;link.title=open?'Opens another tab while Web Radio stays connected':title;}}
   document.querySelector('.main-nav a[aria-current="page"]')?.addEventListener('click',event=>{if(connected||busy){event.preventDefault();release();}});
   const scopeSelect=byId('radio-telemetry-scope');scopeSelect.value='local';let confirmedScope='local',scopePending=false;
