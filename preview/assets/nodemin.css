@@ -85,6 +85,8 @@ html:is([data-theme=dusk],[data-theme=custom]) .node-links-table .radio-transmit
 /* W5UOK edit 2026-12-29: scroll long navigation without scrolling the station workspace. */
 .sidebar{overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--muted) var(--sidebar)}
 .sidebar>*{flex-shrink:0}
+/* W5UOK edit 2026-12-29: separate, centered System Manager landing page. */
+.nm-manager .system-manager-home{max-width:1280px;margin:0 auto}.system-manager-home>header{margin-bottom:24px}.system-manager-home .application .feature-icon{margin-bottom:18px}
 body:has(.sidebar-toggle:not([hidden])) .sidebar{padding-top:76px}
 body.sidebar-collapsed>.workspace{margin-left:0}
 body.sidebar-collapsed .topbar{padding-left:76px}

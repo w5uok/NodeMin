@@ -2,7 +2,7 @@
 
 W5UOK edit 2026-12-29.
 
-System Manager is part of NodeMin. It requires no Supermon, Allmon, external System Manager package, Python, or Git. Announcement Manager and Freeloader remain optional separate integrations for now.
+**NodeMin System Manager** is part of NodeMin. Its home at `system-manager.php` links to separate `system-firewall.php`, `system-status.php`, and `system-login-history.php` pages. The home page does not run expensive firewall or CPU reports. It requires no Supermon, Allmon, external System Manager package, Python, or Git. Announcement Manager and Freeloader remain optional separate integrations for now.
 
 ## Install and update
 

@@ -18,13 +18,13 @@
     "app/Weather.php": "3788066f237d0526e692e75febfed8dd28c3ec3a0f180b30074c446d129965f4",
     "app/WireGuard.php": "c31040280b2b25024706f7c940b3fe420e839a53541c28d20c82f09eb68b3208",
     "app/WireGuardPanel.php": "0c47426aa70cbd5631829e25b63afbe3dc1e54ad747ca24bbb68e409043cec1a",
-    "app/core.php": "28588f0db6683ca254355ca788ab1b147bf1906a46f49d1bec53d8ea8013a5c6",
+    "app/core.php": "c03b418b0901591170679f55f34886928bf35cfe771f34fb3fd48af3841acc8f",
     "app/layout.php": "1c801aebaf00abfd3eadb29a8682f3dc390d7b5be35d54db2eb5b0c9b6aa8ccd",
     "app/login.php": "312f88ab0e0283ce0dc7bf62a51b261231536b195eecf615650f844ef282746b",
     "app/settings.php": "3992c78ada2a7bfbb9d62f79460b7452b7142c4f44fae12c817d7e5f7bcba42b",
     "assets/lsnodes.js": "f13d36f44c73249d5302a2f6b8a603db45268fe3fa2885fc32104e11ff0edd29",
     "assets/node-control.js": "725bfe171297a2e6d5b22f5ac3278a96356a9d933adb6b8a9c370f60bc26e1d0",
-    "assets/nodemin.css": "99f8872946957ce86cb8604df3a34bb2fd0f219dc527ffe6a25598ee71c55d43",
+    "assets/nodemin.css": "08292b947699abfce389c1e2a346075dca1820b7d08e4fff999b27425a60e292",
     "assets/nodemin.js": "85bb89dd647806da61c2c5c7ae75a925025728931a2fbd47fa5f8b72dd69a1a7",
     "assets/overview.js": "7a4f959569c529876cf69f236221e723da7029ff87914676792de79df269ae80",
     "assets/radio-audio-worklet.js": "e09d9648fb8c84a57e5ae78b67caec9aa79d61e4ce5df3a5f4d6447530d9a26a",
@@ -41,7 +41,8 @@
     "assets/wireguard.js": "cade8baf15541bb96ea0b8be67a2c06da0662c45a67507ff706f81d133ce5ce1",
     "index.php": "d14002e8903e02537cf27236c7bd4f526ad5e699ed11eb06b34319a4788c977c",
     "node-control.php": "0bfd9f85434ef2124ecd6631c12a284ae27d0c3737c22b80e0976cb067cf5fcf",
-    "system-login-history.php": "8aa5a5a071c32d55683deb158eaa13eae4bc08515ebef877ac391f51f1cb0113",
-    "system-manager.php": "adcadaf1c8e741a8aae55953874e6e60f643c5fb0d09703c8e7f72dd26ec5aac",
-    "system-status.php": "c47bf46c5895632e3b9b77f9404ea9922c9caf3722ff5c50d4c8a61e1bfb0cbc"
+    "system-firewall.php": "af89458e386d63a3ee641e0208ae84ab4e6db88b6acd1650615c3654319ff055",
+    "system-login-history.php": "2fefdae9b5d3c97ed992dc8945ec3ca1c5c0033942082cd42bb1cf30a5a07169",
+    "system-manager.php": "8a6651dde223e1f401cff7f1172cb6cd99dc02688002873c92c93540ea1932e4",
+    "system-status.php": "4db0bcb166a60397e5d7c798a4e1624ce1894d2065d4223fbeae1f12a95e9324"
 }

@@ -404,7 +404,9 @@ they do not transmit audio or alter station schedules.
 
 ## System Manager with the NodeMin login
 
-Applications opens `system-manager.php` in a new tab. The firewall, system-status,
+Applications opens the **NodeMin System Manager** home (`system-manager.php`) in a new tab.
+Its cards open separate **Firewall** (`system-firewall.php`), **System Status**, and
+**Access History** pages. The landing page does not collect a full firewall report. The firewall, system-status,
 and login-history pages now live under `/nodemin/` and use the same NodeMin
 session and account password. No Supermon web session or second manager password
 is needed on these NodeMin pages. Logout, account password resets, and the
