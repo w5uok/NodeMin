@@ -227,7 +227,7 @@ body.nm-announcements .tts-saved-library{grid-column:1/-1;grid-row:8;border-top:
 .nm-manager .nm-manager-brand{background:var(--page)}.nm-manager .nm-manager-brand a.skywarn-chip{font-size:.8rem;font-weight:400;letter-spacing:normal;color:var(--text)}.nm-manager .nm-manager-brand a.skywarn-chip span{font:inherit;letter-spacing:normal;color:inherit}.nm-manager .nm-manager-brand a.skywarn-chip.has-active-alert{color:var(--danger);font-weight:700}.nm-manager .nm-manager-brand a.skywarn-chip.alert-unavailable{color:var(--muted)}.nm-manager .nm-manager-brand>a:first-child>.brand-mark{display:inline-flex;font-size:27px;letter-spacing:-.13em;color:#182c35}.nm-manager .nm-manager-brand>a:first-child>.standalone-brand-text{font-size:24px;letter-spacing:-.05em;color:var(--teal)}
 /* W5UOK edit 2026-12-30: compact left-side alerts and center the Overview title beneath its label. */
 /* W5UOK edit 2026-12-30: keep the report dropdown contained on desktop and phone screens. */
-.asterisk-command-row select{flex:1 1 380px;min-width:0;max-width:100%;padding:10px;border:1px solid var(--line);border-radius:7px;background:var(--page);color:var(--text);font:inherit}
+.asterisk-report-select{display:block;width:100%;min-width:0;max-width:100%;margin:6px 0 14px;padding:10px;border:1px solid var(--line);border-radius:7px;background:var(--page);color:var(--text);font:inherit}
 body[data-view=overview] .page-heading>div{text-align:center;min-width:0}
 body[data-view=overview] .skywarn-overview-panel{padding:11px 13px;max-height:240px}
 body[data-view=overview] .skywarn-overview-panel .eyebrow{margin-bottom:4px}
