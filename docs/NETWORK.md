@@ -13,14 +13,13 @@ connections, hotspot settings, Ethernet, WireGuard, routes or firewall rules.
 1. Choose a Wi-Fi adapter and optionally scan. Scans run only when requested,
    at most once every twenty seconds. Hidden SSIDs can be entered manually.
 2. Enter the SSID and security type: WPA/WPA2 Personal, WPA3 Personal or Open.
-   Enter your current NodeMin password above the form and choose **Save Wi-Fi
-   profile**. This saves a new connection without disconnecting the current one.
+   Choose **Save Wi-Fi profile**, then enter your current NodeMin password in
+   the centered popup. This saves a new connection without disconnecting the current one.
    Auto-connect lets NetworkManager use it at boot or when an interface is available.
-3. To switch, re-enter your NodeMin password and choose **Connect with rollback**
-   beside the saved profile. NetworkManager creates a checkpoint for that Wi-Fi
+3. To switch, choose **Connect with rollback** beside the saved profile and
+   enter your NodeMin password in the popup. NetworkManager creates a checkpoint for that Wi-Fi
    adapter before activation. A failed checkpoint prevents switching.
-4. Reopen NodeMin at its new address if necessary. Re-enter your password and
-   choose **Confirm / keep this connection** within two minutes. Otherwise
+4. Reopen NodeMin at its new address if necessary. Choose **Confirm / keep this connection** and enter your password in the popup within two minutes. Otherwise
    NetworkManager attempts to restore the previous state, even if the browser
    closes. **Restore previous connection** requests an earlier rollback.
 
@@ -61,7 +60,9 @@ New profiles are root-owned mode 0600 files under
 `/etc/NetworkManager/system-connections/nodemin-wifi-UUID.nmconnection`.
 Wi-Fi passwords are sent in the HTTPS request body and written privately; they
 are never placed in process arguments, status responses or browser storage.
-Password fields clear after use or when the page is hidden.
+Password fields clear after use or when the page is hidden. The NodeMin password
+entry appears only in a centered dialog for the selected action. Cancel or Escape
+closes the dialog without submitting a change.
 
 There is no background daemon or idle polling. Only an outstanding connection
 checkpoint causes short, visible-page status polling. Root-only checkpoint and
