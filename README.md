@@ -23,6 +23,8 @@ are not included in NodeMin.
 ## What works in this foundation
 
 - Independent NodeMin login, administrator-only station/user forms, and sudo/root recovery.
+- Centered authorization popups clearly identify NodeMin versus Pi Linux passwords;
+  see [Password prompts](docs/AUTHORIZATION.md).
 - Settings → Network / Wi-Fi: save networks, manual scans, protected connection changes
   with a two-minute rollback window, and the existing ASL3 fallback hotspot status
   and controls. See [Network setup](docs/NETWORK.md).

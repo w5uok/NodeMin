@@ -1,8 +1,8 @@
 <!doctype html><html lang="en" data-theme="dark"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#101c26"><title>Terminal / NodeMin</title>
-<link rel="stylesheet" href="assets/nodemin.css?v=network-2">
-<script src="assets/nodemin.js?v=sidebar-1" defer></script>
+<link rel="stylesheet" href="assets/nodemin.css?v=authorization-1">
+<script src="assets/authorization.js?v=1" defer></script><script src="assets/nodemin.js?v=sidebar-1" defer></script>
 </head><body data-preview="true" data-node="1999" data-view="terminal">
 <a class="skip-link" href="#content">Skip to content</a>
 <!-- W5UOK edit 2026-12-29: accessible, browser-local sidebar visibility control. -->
@@ -35,10 +35,10 @@
     </div>
 
     <section class="panel terminal-panel"><p class="eyebrow">LINUX / SSH</p><h2>Pi terminal</h2>
-<p>Connect to this Pi using your Linux username. Enter your Pi password at the SSH prompt below. This is normally the same account password you use for sudo.</p>
+<p class="notice">Password required for SSH and sudo: your Pi Linux account password.</p><p>Connect to this Pi using your Linux username. A centered SSH login window will ask for your Pi password. This is normally the same account password you use for sudo.</p>
 <form id="terminal-connect-form" class="terminal-connect-form"><input type="hidden" id="terminal-csrf" value=""><label for="terminal-username">Pi Linux username<input id="terminal-username" name="username" autocomplete="username" maxlength="32" pattern="[a-z_][a-z0-9_-]{0,31}" value="" required></label><div class="button-row"><button id="terminal-connect" class="button primary" type="submit" disabled>Connect terminal</button><button id="terminal-disconnect" class="button secondary" type="button" disabled>Disconnect</button></div></form>
 <p id="terminal-status" class="notice" role="status">Offline layout preview.</p>
-<div id="terminal-screen" aria-label="Interactive Pi SSH terminal"></div>
+<div id="terminal-home"><div id="terminal-screen" aria-label="Interactive Pi SSH terminal"></div></div><dialog id="terminal-login-dialog" class="nm-auth-dialog terminal-login-dialog" aria-labelledby="terminal-login-title"><h2 id="terminal-login-title">Pi SSH login</h2><p class="notice">Password required: your Pi Linux account password. For a Pi administrator, this is the password used for sudo.</p><p class="caption">Enter it at the SSH password prompt. After the shell opens, choose Continue to terminal. NodeMin does not collect or save this password.</p><div id="terminal-login-screen"></div><div class="button-row"><button id="terminal-login-cancel" class="button secondary" type="button">Cancel connection</button><button id="terminal-login-continue" class="button primary" type="button">Continue to terminal</button></div></dialog>
 <p class="caption">Linux permissions apply. Use sudo inside the terminal when needed. Passwords and terminal contents are not saved by NodeMin. One terminal can be open at a time; leaving this page disconnects it. A terminal connection lasts up to one hour while your NodeMin login remains valid.</p></section>
         <div id="dashboard-message" class="notice" role="status" hidden></div>
     <footer class="page-footer"><span>NodeMin / Your radio. Your nodes. One dashboard.</span><span>W5UOK <span class="footer-dot">/</span> 0.1.0 foundation</span></footer>

@@ -4,7 +4,7 @@ const source=fs.readFileSync(require('node:path').join(__dirname,'../web/assets/
 const settle=()=>new Promise(r=>setImmediate(r));
 function fixture(){
  const els=new Map(),events={},requests=[],timers=new Map();let next=0;
- class E {constructor(){this.value='';this.textContent='';this.hidden=false;this.disabled=false;this.dataset={};this.listeners={};this.checked=true;const s=new Set();this.classList={toggle:(n,v)=>v?s.add(n):s.delete(n)};}addEventListener(n,f){this.listeners[n]=f;}setAttribute(n,v){this[n]=v;}focus(){}click(){return this.listeners.click?.();}}
+ class E {constructor(){this.value='';this.textContent='';this.hidden=false;this.disabled=false;this.dataset={};this.listeners={};this.checked=true;const s=new Set();this.classList={toggle:(n,v)=>v?s.add(n):s.delete(n)};}addEventListener(n,f){this.listeners[n]=f;}setAttribute(n,v){this[n]=v;}focus(){}showModal(){this.open=true;}close(){this.open=false;}click(){return this.listeners.click?.();}}
  const get=id=>{if(!els.has(id))els.set(id,new E());return els.get(id);};const tabs=['status','settings','console'].map(n=>{const e=new E();e.dataset.asteriskTab=n;return e;}),actions=['start','restart','stop'].map(n=>{const e=new E();e.dataset.asteriskService=n;return e;});
  const document={body:{dataset:{preview:'false'}},hidden:false,getElementById:get,querySelectorAll:s=>s==='[data-asterisk-tab]'?tabs:actions,addEventListener:(n,f)=>events[n]=f};
  get('asterisk-settings').hidden=get('asterisk-console').hidden=get('asterisk-service-form').hidden=true;
@@ -17,7 +17,7 @@ function fixture(){
  assert.equal(f.get('asterisk-version').textContent,'<script>literal report</script>');
  f.tabs[1].click();assert.equal(f.get('asterisk-settings').hidden,false);assert.equal(f.get('asterisk-status').hidden,true);f.tabs[2].click();assert.equal(f.get('asterisk-console').hidden,false);
  f.get('asterisk-command').value='core show uptime';await f.get('asterisk-console-form').listeners.submit({preventDefault(){}});assert.equal(JSON.parse(f.requests.at(-1).options.body).command,'core show uptime');assert.match(f.get('asterisk-output').textContent,/<script>console<\/script>/);
- f.actions[1].click();assert.equal(f.get('asterisk-service-form').hidden,false);assert.equal(f.requests.length,2);f.get('asterisk-password').value='fixture password';f.get('asterisk-cancel').click();assert.equal(f.get('asterisk-password').value,'');assert.equal(f.requests.length,2);
+ f.actions[1].click();assert.equal(f.get('asterisk-confirm-dialog').open,true);assert.equal(f.get('asterisk-service-form').hidden,false);assert.equal(f.requests.length,2);f.get('asterisk-password').value='fixture password';f.get('asterisk-cancel').click();assert.equal(f.get('asterisk-password').value,'');assert.equal(f.requests.length,2);
  f.actions[0].click();f.get('asterisk-password').value='fixture password';f.get('asterisk-confirm').value='START';await f.get('asterisk-service-form').listeners.submit({preventDefault(){}});assert.equal(JSON.parse(f.requests.at(-1).options.body).operation,'service');assert.equal(JSON.parse(f.requests.at(-1).options.body).action,'start');assert.equal(f.get('asterisk-password').value,'');assert.equal(f.get('asterisk-service-form').hidden,true);
  f.document.hidden=true;f.events.visibilitychange();assert.equal(f.timers.size,0);const before=f.requests.length;f.events.pagehide();assert.equal(f.requests.length,before);
  console.log('PASS initial status, native tabs, escaped report text, diagnostic command, explicit service confirmation, password clearing, cancel and hidden-page polling');

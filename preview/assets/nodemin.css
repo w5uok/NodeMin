@@ -179,3 +179,10 @@ body.file-editor-expanded .file-editor-panel>:not(.numbered-editor){flex-shrink:
 
 /* W5UOK edit 2026-12-29: centered network authorization, matching the selected theme. */
 .network-auth-dialog{box-sizing:border-box;width:min(440px,calc(100% - 32px));max-height:90dvh;overflow:auto;margin:auto;padding:26px;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--text);box-shadow:0 20px 65px #0006}.network-auth-dialog::backdrop{background:#0008}.network-auth-dialog h2{margin:8px 0 12px}.network-auth-dialog label{display:block;margin:18px 0 7px;font-weight:600}.network-auth-dialog input{box-sizing:border-box;width:100%;padding:12px;border:1px solid var(--line);border-radius:7px;background:var(--page);color:var(--text);font:inherit}.network-auth-dialog .button-row{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:9px;margin-top:22px}
+
+/* W5UOK edit 2026-12-29: consistent centered NodeMin reauthorization dialogs. */
+.nm-auth-dialog{box-sizing:border-box;width:min(470px,calc(100% - 32px));max-height:90dvh;overflow:auto;margin:auto;padding:26px;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--text);box-shadow:0 20px 65px #0006}.nm-auth-dialog::backdrop{background:#0008}.nm-auth-dialog h2{margin:8px 0 12px}.nm-auth-dialog label{display:block;margin:16px 0 7px;font-weight:600}.nm-auth-dialog input{box-sizing:border-box;width:100%;padding:12px;border:1px solid var(--line);border-radius:7px;background:var(--page);color:var(--text);font:inherit}.nm-auth-dialog .button-row{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:9px;margin-top:22px}.nm-auth-dialog .file-unlock{border:0;padding:0;margin:0;background:transparent}.nm-auth-dialog input:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+
+.nm-auth-dialog .file-unlock{display:block}.nm-auth-dialog .asterisk-confirm{margin:0;padding:0;border:0;background:transparent}
+
+.terminal-login-dialog{width:min(820px,calc(100% - 32px))}.terminal-login-dialog #terminal-screen{height:260px;min-height:180px;margin-top:14px}
