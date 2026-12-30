@@ -9,6 +9,11 @@ default**. It does not install DVSwitch, start/stop services, open network
 sessions, change ASL configuration, play audio or transmit. Connection controls
 are visibly disabled placeholders. Last-heard feeds are not implemented yet.
 
+The visual direction is one **Connect to** area for analog and digital
+destinations, plus favorites clearly labeled by network family. The listed
+AllStar, EchoLink, DMR, YSF, D-Star, NXDN, P25, SVXLink and M17 buttons are design
+placeholders, not a claim that connectors or cross-mode bridges are implemented.
+
 ## Install and remove
 
 With NodeMin already installed, from the NodeMin source directory:
