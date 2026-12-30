@@ -225,6 +225,16 @@ body.nm-announcements .tts-saved-library{grid-column:1/-1;grid-row:8;border-top:
 @media(min-width:701px) and (max-width:1050px){body[data-view=overview] .page-heading{grid-template-columns:minmax(0,1fr) auto}.skywarn-overview-panel{grid-column:1/-1;max-height:none}}
 @media(max-width:700px){.mobile-skywarn-header{display:block;width:100%;order:10}.mobile-skywarn-header .skywarn-chip{font-size:.75rem}.topbar{flex-wrap:wrap;height:auto;min-height:90px;padding-top:14px;padding-bottom:14px}.skywarn-overview-panel{margin-bottom:16px;width:100%;max-height:none}body[data-view=overview] .page-heading{flex-wrap:wrap}.nm-manager-brand{flex-wrap:wrap}.nm-manager-brand .skywarn-chip{flex:1 1 100%;max-width:none}}
 .nm-manager .nm-manager-brand{background:var(--page)}.nm-manager .nm-manager-brand a.skywarn-chip{font-size:.8rem;font-weight:400;letter-spacing:normal;color:var(--text)}.nm-manager .nm-manager-brand a.skywarn-chip span{font:inherit;letter-spacing:normal;color:inherit}.nm-manager .nm-manager-brand a.skywarn-chip.has-active-alert{color:var(--danger);font-weight:700}.nm-manager .nm-manager-brand a.skywarn-chip.alert-unavailable{color:var(--muted)}.nm-manager .nm-manager-brand>a:first-child>.brand-mark{display:inline-flex;font-size:27px;letter-spacing:-.13em;color:#182c35}.nm-manager .nm-manager-brand>a:first-child>.standalone-brand-text{font-size:24px;letter-spacing:-.05em;color:var(--teal)}
+/* W5UOK edit 2026-12-30: compact left-side alerts and center the Overview title beneath its label. */
+body[data-view=overview] .page-heading>div{text-align:center;min-width:0}
+body[data-view=overview] .skywarn-overview-panel{padding:11px 13px;max-height:240px}
+body[data-view=overview] .skywarn-overview-panel .eyebrow{margin-bottom:4px}
+body[data-view=overview] .skywarn-overview-panel h2{margin-bottom:5px}
+body[data-view=overview] .skywarn-overview-panel [data-skywarn-summary]{font-size:.83rem;line-height:1.45}
+body[data-view=overview] .skywarn-overview-panel ul:empty,body[data-view=overview] .skywarn-overview-panel [data-skywarn-updated]:empty{display:none}
+body[data-view=overview] .skywarn-overview-panel .text-link{font-size:.77rem}
+@media(min-width:1051px){body[data-view=overview] .page-heading{grid-template-columns:minmax(200px,250px) minmax(0,1fr) auto;gap:16px;align-items:start}}
+@media(min-width:701px) and (max-width:1050px){body[data-view=overview] .skywarn-overview-panel{max-width:280px}}
 
 /* W5UOK edit 2026-12-30: compact backup preview and protected archive IDs. */
 .backup-id{display:block}.backup-preview-table{max-height:400px;overflow:auto}
