@@ -367,9 +367,9 @@ installation and removal. The separate Freeloader shortcut remains available.
 
 ## NodeMin Voice Announcements
 
-Includes a browser-local **Record and review** card with microphone/speaker choices,
-WAV review, Download WAV and Save WAV as (where supported). Use it to make your own
-WAV announcements, then upload the saved file into the announcement library. The
+Includes **Record a WAV or MP3 file** with microphone/speaker choices,
+WAV/MP3 review, Download file and Save file as (where supported). Finished files
+are staged privately on the Pi for seven days; keep a permanent announcement-library copy explicitly. The
 recorder is available here without opening Web Radio. It does not key PTT or send
 audio to ASL3. Recording is limited to 60 seconds; review pauses when leaving the
 page. On Web Radio, disconnect the live call before recording. Explicit Local Play
@@ -1003,3 +1003,7 @@ Open **Asterisk** in the side menu or **NodeMin Asterisk** in Applications. Stat
 ### Help and ASL3 command reference
 
 **Help** is available in the sidebar and Applications to every signed-in NodeMin user. It includes searchable Linux, Asterisk CLI and DTMF examples, copy buttons, troubleshooting, file/port notes and a glossary. Search runs in the browser with no API or model on the Pi. Official manuals, an explicit online search and an optional AI-provider dropdown open separately; no server configuration or logs are sent automatically. The dropdown offers ChatGPT, Gemini, Claude / Sonnet and Perplexity / Sonar; AI processing stays on provider servers. See [Help](docs/HELP.md).
+
+## WAV / MP3 recording and temporary Pi storage
+
+W5UOK edit 2026-12-30: choose WAV or MP3 before recording. MP3 encoding happens in the browser, not on the Pi. Finished recordings are staged privately on the Pi for seven days, with visible PC download and saved-file browsing. Authorized users can explicitly keep a permanent announcement-library copy. Daily cleanup only purges expired temporary recordings; existing announcements are never automatically deleted. Archive files to a PC and periodically purge unneeded permanent library files. See [recording formats, limits, retention and encoder credits](docs/RECORDINGS.md).

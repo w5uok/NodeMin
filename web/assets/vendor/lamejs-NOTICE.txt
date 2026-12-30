@@ -1,0 +1,6 @@
+NodeMin uses the unmodified @breezystack/lamejs 1.2.7 JavaScript LAME MP3 encoder by Alex Zhukov and contributors, licensed LGPL-3.0. It is loaded separately, only for MP3 recording export, and may be replaced independently.
+LAME: https://lame.sourceforge.net/
+Package: https://www.npmjs.com/package/@breezystack/lamejs/v/1.2.7
+Source: https://github.com/shijinyu/lamejs/tree/1fb0ef5fa177413107e2e107d054a9b994e3f79c
+Complete JavaScript source and build files: lamejs-1.2.7-source.zip in this same directory. Full LGPL and GPL license texts accompany this file.
+Unmodified encoder SHA-256: 0be202ec162aa3042d5c5c4e6288ad326cff8cec7312c2894a0a91ad2f9aeda1

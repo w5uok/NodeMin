@@ -4,7 +4,7 @@ const vm = require('node:vm');
 const assert = require('node:assert/strict');
 const source = fs.readFileSync(require('node:path').join(__dirname, '../web/assets/recorder.js'), 'utf8');
 const settle = () => new Promise(resolve => setImmediate(resolve));
-function fixture({secure = true, permissionPending = false, picker = true, saveError = null, decodeError = false, sinkSupport = true, sinkError = false, view = 'radio'} = {}) {
+function fixture({secure = true, permissionPending = false, workerFails=false, picker = true, saveError = null, decodeError = false, sinkSupport = true, sinkError = false, view = 'radio'} = {}) {
   const elements = new Map();
   function element() {
     return {disabled:false, hidden:true, value:'', textContent:'', listeners:{}, classList:{toggle(){}},
@@ -15,7 +15,7 @@ function fixture({secure = true, permissionPending = false, picker = true, saveE
   document.getElementById('radio-input').value='selected-station-mic';
   document.getElementById('radio-output').value='';
   document.getElementById('radio-volume').value='70';
-  const captureOptions=[];
+  const staged=[],workerUrls=[];const captureOptions=[];
   const intervals = new Map(), timeouts = new Map(), recorders = [], tracks = [];
   let clock = 0, nextId = 0, captureCalls = 0, urls = 0, revoked = 0, resolveCapture, authenticated = true, lastBlob = null;
   const writes=[], picks=[];let writerClosed=0, writerAborted=0;
@@ -29,10 +29,11 @@ function fixture({secure = true, permissionPending = false, picker = true, saveE
     stop(){this.state='inactive';queueMicrotask(()=>{this.ondataavailable?.({data:new Blob(['voice'])});this.onstop?.();});}
   }
   class Audio {constructor(){this.sampleRate=16000;}async decodeAudioData(){if(decodeError)throw Error('bad recording');return{sampleRate:16000,numberOfChannels:1,length:4,getChannelData:()=>new Float32Array([0,.5,-.5,2])};}async close(){} }
-  const window = {AudioContext:Audio,isSecureContext:secure, listeners:{},addEventListener(name,fn){this.listeners[name]=fn;}};
+  class Worker {constructor(url){workerUrls.push(url);}postMessage(){queueMicrotask(()=>workerFails?this.onerror?.():this.onmessage?.({data:{audio:new Uint8Array([255,243,128,0]).buffer}}));}terminate(){}}
+  const window = {Worker,NodeMinRecordings:{stage:async(blob,name)=>{staged.push({blob,name});}},AudioContext:Audio,isSecureContext:secure, listeners:{},addEventListener(name,fn){this.listeners[name]=fn;}};
   if(picker)window.showSaveFilePicker=async options=>{picks.push(options);if(saveError)throw saveError;return{createWritable:async()=>({write:async blob=>writes.push(blob),close:async()=>{writerClosed++;},abort:async()=>{writerAborted++;}})};};
   const context = {window, document, navigator:{mediaDevices:{getUserMedia:async options=>{captureOptions.push(options);captureCalls++;return permissionPending?pending:stream;},enumerateDevices:async()=>[]}},
-    MediaRecorder, Blob, Option:class{constructor(label,value){this.label=label;this.value=value;}},
+    MediaRecorder, Blob, ArrayBuffer, Option:class{constructor(label,value){this.label=label;this.value=value;}},
     URL:{createObjectURL(blob){lastBlob=blob;urls++;return 'blob:local-voice';},revokeObjectURL(){revoked++;}},
     AbortController, performance:{now:()=>clock},requestAnimationFrame:()=>++nextId,cancelAnimationFrame(){},
     setInterval(fn,delay){const id=++nextId;intervals.set(id,{fn,delay});return id;},clearInterval:id=>intervals.delete(id),
@@ -41,7 +42,7 @@ function fixture({secure = true, permissionPending = false, picker = true, saveE
   vm.runInNewContext(source, context);
   const get=id=>document.getElementById(id);
   return {get, document, window, tracks, recorders, intervals, timeouts,
-    blob:()=>lastBlob,writes,picks,captureOptions,writerClosed:()=>writerClosed,writerAborted:()=>writerAborted,
+    blob:()=>lastBlob,writes,picks,staged,workerUrls,captureOptions,writerClosed:()=>writerClosed,writerAborted:()=>writerAborted,
     captureCalls:()=>captureCalls, urls:()=>urls, revoked:()=>revoked,
     setClock:n=>{clock=n;}, resolve:()=>resolveCapture(stream), denySession:()=>{authenticated=false;},
     poll:()=>[...intervals.values()].find(timer=>timer.delay===30000).fn()};
@@ -101,7 +102,7 @@ function fixture({secure = true, permissionPending = false, picker = true, saveE
     assert.match(f.get('download').download,/\.wav$/);assert.match(f.get('save-note').textContent,/browser download settings/);
   });
   await test('failed WAV decoding never offers a mislabeled compressed recording',async()=>{
-    const f=fixture({decodeError:true});await f.get('record').click();f.get('stop').click();await settle();assert.equal(f.urls(),0);assert.match(f.get('notice').textContent,/convert/);assert.equal(f.get('record').disabled,false);
+    const f=fixture({decodeError:true});await f.get('record').click();f.get('stop').click();await settle();assert.equal(f.urls(),0);assert.match(f.get('notice').textContent,/prepare/);assert.equal(f.get('record').disabled,false);
   });
   await test('recording captures the microphone selected in Talk with your station',async()=>{
     const f=fixture();await f.get('record').click();assert.equal(f.captureOptions[0].audio.deviceId.exact,'selected-station-mic');
@@ -133,5 +134,8 @@ function fixture({secure = true, permissionPending = false, picker = true, saveE
   await test('a live radio connection blocks recording and cancels an active capture',async()=>{
     const f=fixture();f.document.listeners['nodemin-radio-connected']();await f.get('record').click();assert.equal(f.captureCalls(),0);assert.equal(f.get('record').disabled,true);f.document.listeners['nodemin-radio-disconnected']();await f.get('record').click();f.document.listeners['nodemin-radio-connected']();await settle();assert.ok(f.tracks[0].stopped>0);assert.equal(f.get('record').disabled,true);assert.equal(f.get('playback-panel').hidden,true);
   });
+  await test('MP3 choice produces an audio/mpeg file and stages it without a radio operation',async()=>{const f=fixture();f.get('record-format').value='mp3';await f.get('record').click();assert.equal(f.get('record-format').disabled,true);f.get('stop').click();await settle();await settle();assert.equal(f.blob().type,'audio/mpeg');assert.match(f.get('download').download,/\.mp3$/);assert.equal(f.workerUrls.length,1);assert.equal(f.staged.length,1);assert.equal(f.staged[0].blob.type,'audio/mpeg');await f.get('save-wav').click();assert.equal(f.picks[0].types[0].accept['audio/mpeg'][0],'.mp3');});
+  await test('MP3 encoder failure preserves an honestly named WAV rather than losing or mislabeling the recording',async()=>{const f=fixture({workerFails:true});f.get('record-format').value='mp3';await f.get('record').click();f.get('stop').click();await settle();await settle();assert.equal(f.blob().type,'audio/wav');assert.match(f.get('download').download,/\.wav$/);assert.match(f.get('notice').textContent,/WAV copy/);});
+  await test('download control stays visible before recording but has no stale file URL',async()=>{const f=fixture();assert.equal(f.get('download').hidden,false);assert.equal(f.get('download').href,undefined);});
   console.log(count+' recording lifecycle checks passed.');
 })().catch(error=>{console.error(error);process.exitCode=1;});

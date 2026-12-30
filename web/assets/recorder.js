@@ -20,6 +20,7 @@
       }catch(_){if(version===outputVersion)notice('Cannot play through the selected speakers. Choose System default speakers above or allow audio device access.',true);return false;}
     });return outputQueue;
   }
+  const formatSelect=byId('record-format');if(formatSelect)formatSelect.value='wav';let cancelEncoding=null;
   const maximumSeconds = 60, maximumBytes = 4 * 1024 * 1024;
   let state = 'idle', stream = null, recorder = null, audioContext = null;
   let chunks = [], size = 0, objectUrl = null, tick = null, meterFrame = null;
@@ -34,6 +35,8 @@
     controls.notice.classList.toggle('error', error);
   }
   function buttons() {
+    if(formatSelect)formatSelect.disabled=saving||state!=='idle'||!!savedBlob;
+    controls.download.hidden=false;controls.download.setAttribute?.('aria-disabled',savedBlob?'false':'true');controls.download.tabIndex=savedBlob?0:-1;if(controls.download.style)controls.download.style.opacity=savedBlob?'':'.55';controls.download.textContent='Download file';
     controls.record.disabled = !supported || locked || saving || radioConnected || state !== 'idle';
     controls.stop.disabled = !['requesting', 'recording'].includes(state);
     controls.discard.disabled = !objectUrl || saving || state !== 'idle';
@@ -63,7 +66,7 @@
   }
   function stop(message = 'Recording stopped. Review your audio below.') {
     if (state === 'processing') {
-      state = 'idle';
+      generation++;cancelEncoding?.();state = 'idle';
     } else if (state === 'requesting') {
       generation++;
       state = 'idle';
@@ -118,23 +121,25 @@
       return new Blob([bytes],{type:'audio/wav'});
     } finally {await decoder.close().catch(()=>{});}
   }
+  // W5UOK edit 2026-12-30: MP3 runs in an optional browser worker; no Pi encoding workload.
+  async function asMp3(wav){const bytes=await wav.arrayBuffer();return new Promise((resolve,reject)=>{if(typeof window.Worker!=='function'){reject(Error('MP3 worker unavailable'));return;}const worker=new window.Worker('assets/recording-mp3-worker.js?v=1');let done=false;const finish=(error,audio)=>{if(done)return;done=true;clearTimeout(timer);worker.terminate();cancelEncoding=null;if(error)reject(error);else resolve(new Blob([audio],{type:'audio/mpeg'}));};const timer=setTimeout(()=>finish(Error('MP3 timed out')),30000);cancelEncoding=()=>finish(Error('Cancelled'));worker.onerror=()=>finish(Error('MP3 worker failed'));worker.onmessage=({data})=>{if(data.error||!(data.audio instanceof ArrayBuffer))finish(Error('MP3 failed'));else finish(null,data.audio);};worker.postMessage(bytes,[bytes]);});}
   // W5UOK edit 2026-12-29: native Save As picker when supported; ordinary WAV download remains available.
   async function saveWav() {
     if (!canPickSave || !savedBlob || saving || locked || state !== 'idle') return;
     const blob=savedBlob, name=savedName;let writer=null;saving=true;buttons();
     try {
-      const handle=await window.showSaveFilePicker({id:'nodemin-recordings',suggestedName:name,types:[{description:'WAV audio',accept:{'audio/wav':['.wav']}}]});
+      const handle=await window.showSaveFilePicker({id:'nodemin-recordings',suggestedName:name,types:[savedName.endsWith('.mp3')?{description:'MP3 audio',accept:{'audio/mpeg':['.mp3']}}:{description:'WAV audio',accept:{'audio/wav':['.wav']}}]});
       if(locked || savedBlob!==blob) return;
       writer=await handle.createWritable();await writer.write(blob);await writer.close();writer=null;
-      notice('WAV recording saved to your selected location.');
+      notice((name.endsWith('.mp3')?'MP3':'WAV')+' recording saved to your selected location.');
     } catch(error) {
       if(writer)await writer.abort().catch(()=>{});
-      notice(error.name==='AbortError'?'Save cancelled. Your recording is still available.':'Could not save there. Try another location or use Download WAV.',error.name!=='AbortError');
+      notice(error.name==='AbortError'?'Save cancelled. Your recording is still available.':'Could not save there. Try another location or use Download file.',error.name!=='AbortError');
     } finally {saving=false;buttons();}
   }
   async function record() {
     if (!supported || locked || saving || radioConnected || state !== 'idle') return;
-    const request = ++generation;
+    const request = ++generation,format=formatSelect?.value==='mp3'?'mp3':'wav';
     discard(); controls.elapsed.textContent = '00:00 / 01:00'; state = 'requesting'; buttons();
     controls['record-status'].textContent = 'Waiting for microphone permission...';
     try {
@@ -170,18 +175,19 @@
         releaseMicrophone();
         const parts=chunks;chunks=[];size=0;recorder=null;
         if(failed || !parts.length || locked || request!==generation){if(state==='stopping'||request===generation)state='idle';buttons();return;}
-        state='processing';buttons();notice('Preparing your WAV recording...');
+        state='processing';buttons();notice('Preparing your '+format.toUpperCase()+' recording...');
         try {
-          const blob=await asWav(new Blob(parts,{type:active.mimeType}));
+          const wav=await asWav(new Blob(parts,{type:active.mimeType}));let blob=wav,extension=format,fallback=false;if(format==='mp3'){try{blob=await asMp3(wav);}catch(_){extension='wav';fallback=true;if(formatSelect)formatSelect.value='wav';}}
           if(request!==generation || locked || radioConnected)return;
-          savedBlob=blob;savedName='nodemin-recording-'+new Date().toISOString().replace(/[:.]/g,'-')+'.wav';
+          savedBlob=blob;savedName='nodemin-recording-'+new Date().toISOString().replace(/[:.]/g,'-')+'.'+extension;
           objectUrl=URL.createObjectURL(blob);controls.playback.src=objectUrl;
           controls.download.href=objectUrl;controls.download.download=savedName;
           controls['playback-panel'].hidden=false;
+          void window.NodeMinRecordings?.stage(blob,savedName);
           const routed=await routePlayback();
           if(request!==generation || locked || radioConnected)return;
-          if(routed)notice('WAV ready. Playback uses the speakers selected in '+deviceArea+'.');
-        } catch(_) {if(request===generation)notice('Could not convert this recording to WAV. Please record again.',true);}
+          if(routed)notice((fallback?'MP3 could not be prepared; a correctly labeled WAV copy is ready instead. ':extension.toUpperCase()+' ready. ')+'Playback uses the speakers selected in '+deviceArea+'.');
+        } catch(_) {if(request===generation)notice('Could not prepare this recording. Please record again.',true);}
         finally {if(request===generation)state='idle';buttons();}
       };
       stream.getTracks().forEach(track => track.addEventListener('ended', () => stop('Microphone disconnected.')));
@@ -220,13 +226,14 @@
   // W5UOK edit 2026-12-29: keep local recording separate from live radio microphone use.
   document.addEventListener('nodemin-radio-connected',()=>{radioConnected=true;generation++;stop('Recording stopped for the live radio connection.');discard();buttons();});
   document.addEventListener('nodemin-radio-disconnected',()=>{radioConnected=false;buttons();});
+  controls.download.addEventListener('click',event=>{if(!savedBlob||locked)event.preventDefault();});
   controls['save-wav'].addEventListener('click',saveWav);
-  controls['save-note'].textContent=canPickSave?'Save WAV as... lets you choose a filename and folder on this device.':'Download WAV uses your browser download settings. To choose a folder each time, enable the browser option to ask where to save downloads.';
+  controls['save-note'].textContent=canPickSave?'Save file as... lets you choose a filename and folder on this device.':'Download file uses your browser download settings. To choose a folder each time, enable the browser option to ask where to save downloads.';
   stationOutput.addEventListener('change',routePlayback);
   stationVolume.addEventListener('input',playbackVolume);
   stationInput.addEventListener('change',()=>{if(['requesting','recording'].includes(state))stop('Recording stopped because the selected station microphone changed.');});
   controls.playback.addEventListener('play',()=>{if(!outputReady || locked || radioConnected){controls.playback.pause();if(!outputReady)notice('Playback output is not ready. Select your speakers under '+deviceArea+'.',true);}});
-  controls.playback.addEventListener('error',()=>{if(objectUrl)notice('The browser could not play this WAV recording. Try Download WAV or make another recording.',true);});
+  controls.playback.addEventListener('error',()=>{if(objectUrl)notice('The browser could not play this WAV recording. Try Download file or make another recording.',true);});
   controls.record.addEventListener('click', record);
   controls.stop.addEventListener('click', () => stop());
   controls.discard.addEventListener('click', discard);

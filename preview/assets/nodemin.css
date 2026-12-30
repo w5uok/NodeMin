@@ -215,3 +215,6 @@ body.nm-announcements .tts-generation-actions #tts-download{max-width:100%;white
 
 /* W5UOK edit 2026-12-30: shared saved-WAV library stays inside Generate Text to Speech. */
 body.nm-announcements .tts-saved-library{grid-column:1/-1;grid-row:8;border-top:1px solid var(--line);padding-top:14px;margin-top:10px;min-width:0}body.nm-announcements .tts-saved-library h4{margin:0 0 10px;font-size:.95rem}body.nm-announcements .tts-saved-library select{display:block;width:100%!important;max-width:100%;margin:8px 0}body.nm-announcements .tts-saved-library .button-row{justify-content:center;flex-wrap:wrap;gap:8px}body.nm-announcements #tts-saved-download[aria-disabled=true]{cursor:not-allowed}
+
+/* W5UOK edit 2026-12-30: recording formats, visible file download and compact seven-day staging. */
+.recording-files{margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}.recording-files [hidden]{display:none!important}.recording-files td{overflow-wrap:anywhere}.recording-files td:last-child{display:flex;flex-wrap:wrap;gap:6px}.recording-files .button{white-space:normal}.recording-save-actions [aria-disabled=true]{cursor:not-allowed}.recording-files h4{margin:10px 0}.recording-files p{font-size:.82rem}
