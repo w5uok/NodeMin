@@ -1,9 +1,42 @@
 'use strict';
 // W5UOK edit 2026-12-29: original browser text editor, virtual-free line gutter, no CDN or privileged browser commands.
 (() => {
+  // W5UOK edit 2026-12-29: bounded wildcard search across the entire file; no user regex or exponential backtracking.
+  function pattern(query,matchCase){
+    if(typeof query!=='string'||query.length>256)throw Error('Use a search of at most 256 characters.');
+    const chars=Array.from(query),tokens=[];
+    for(let i=0;i<chars.length;i++){let c=chars[i],literal=false;if(c==='\\'&&['*','?','\\'].includes(chars[i+1])){c=chars[++i];literal=true;}
+      const kind=!literal&&c==='*'?2:!literal&&c==='?'?1:0;if(kind===2&&tokens.at(-1)?.kind===2)continue;tokens.push({kind,value:matchCase?c:c.toLowerCase()});
+    }
+    if(tokens.length&&!tokens.some(t=>t.kind!==2))throw Error('Include some text or ? with the * wildcard.');return tokens;
+  }
+  function scan(text,tokens,from,stopStart,matchCase){
+    const size=tokens.length;let active=new Int32Array(size+1),next=new Int32Array(size+1),best=null;active.fill(-1);
+    function put(a,j,value){if(a[j]===-1||value<a[j])a[j]=value;}
+    function epsilon(a){for(let j=0;j<size;j++)if(tokens[j].kind===2&&a[j]!==-1)put(a,j+1,a[j]);}
+    for(let i=from;i<text.length;){
+      if(i<stopStart&&(!best||i<best.start))put(active,0,i);epsilon(active);next.fill(-1);
+      const char=String.fromCodePoint(text.codePointAt(i)),folded=matchCase?char:char.toLowerCase(),end=i+char.length;
+      for(let j=0;j<size;j++){const start=active[j];if(start<0)continue;const token=tokens[j];
+        if(token.kind===2){if(char!=='\n'&&char!=='\r')put(next,j,start);}
+        else if(token.kind===1?char!=='\n'&&char!=='\r':token.value===folded)put(next,j+1,start);
+      }
+      epsilon(next);if(next[size]>=0&&(!best||next[size]<best.start))best={start:next[size],end};
+      if(best){let earlier=false;for(let j=0;j<size;j++)if(next[j]>=0&&next[j]<best.start){earlier=true;break;}if(!earlier)return best;}
+      [active,next]=[next,active];i=end;
+    }return best;
+  }
+  function findNext(text,query,from=0,matchCase=false){
+    const tokens=pattern(query,matchCase);if(!tokens.length||!text)return null;from=Math.max(0,Math.min(text.length,Math.floor(Number(from)||0)));
+    const result=scan(text,tokens,from,text.length,matchCase);if(result)return {...result,wrapped:false};
+    const wrapped=from>0?scan(text,tokens,0,from,matchCase):null;return wrapped?{...wrapped,wrapped:true}:null;
+  }
+  if(typeof module!=='undefined'&&module.exports)module.exports={findNext};
+  if(typeof document==='undefined')return;
+
   const $=id=>document.getElementById(id),editor=$('file-text');if(!editor)return;
   const message=$('file-message'),unlock=$('file-unlock'),workspace=$('file-workspace'),group=$('file-group'),files=$('file-list'),password=$('file-password'),gutter=$('file-line-numbers');
-  let current=null,groups=[],busy=false,dirty=false,lastLines=0,frame=0;
+  let current=null,groups=[],busy=false,dirty=false,lastLines=0,frame=0,previousFind=null;
   const say=(text,error=false)=>{message.textContent=text;message.classList.toggle('error',error);};
   function controls(){workspace.querySelectorAll('button,select,input').forEach(el=>el.disabled=busy);editor.disabled=busy||!current;$('file-save').disabled=busy||!current||!dirty;$('file-download').disabled=busy||!current;$('file-reopen').disabled=busy||!current;unlock.querySelectorAll('button,input:not([type=hidden])').forEach(el=>el.disabled=busy);}
   async function api(body){const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),18000);try{const r=await fetch('file-editor.php',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/json','X-NodeMin-CSRF':$('file-csrf').value},body:JSON.stringify(body),signal:controller.signal});const result=await r.json();if(!r.ok||!result.ok)throw Error(result.error||'The file operation did not complete.');return result;}finally{clearTimeout(timer);}}
@@ -28,8 +61,23 @@
   $('file-lock').addEventListener('click',()=>{if(!discardDraft())return;run(async()=>{await api({operation:'lock'});current=null;editor.value='';lastLines=0;workspace.hidden=true;unlock.hidden=false;paint();say('Editor locked.');});});
   editor.addEventListener('input',changed);editor.addEventListener('scroll',()=>gutter.scrollTop=editor.scrollTop);for(const e of ['click','keyup','select'])editor.addEventListener(e,cursor);
   editor.addEventListener('keydown',event=>{if(event.key==='Tab'){event.preventDefault();editor.setRangeText('    ',editor.selectionStart,editor.selectionEnd,'end');changed();}});
-  $('file-find-next').addEventListener('click',()=>{const q=$('file-find').value;if(!current||!q)return;let i=editor.value.indexOf(q,editor.selectionEnd);if(i<0)i=editor.value.indexOf(q);if(i<0){say('No matching text found (case-sensitive).');return;}editor.focus();editor.setSelectionRange(i,i+q.length);editor.scrollTop=Math.max(0,(editor.value.slice(0,i).split('\n').length-2)*20);cursor();});
-  $('file-go').addEventListener('click',()=>{if(!current)return;const lines=editor.value.split('\n'),n=Math.max(1,Math.min(lines.length,Number($('file-line').value)||1));let i=0;for(let j=1;j<n;j++)i+=lines[j-1].length+1;editor.focus();editor.setSelectionRange(i,i);editor.scrollTop=(n-1)*20;cursor();});
+  // W5UOK edit 2026-12-29: Find next retains progress, highlights each match, and wraps through the full file.
+  function searchNext(){
+    const query=$('file-find').value,matchCase=$('file-match-case').checked;if(!current||!query||busy)return;
+    const same=previousFind&&previousFind.query===query&&previousFind.matchCase===matchCase&&previousFind.text===editor.value;
+    try{const result=findNext(editor.value,query,same?editor.selectionEnd:0,matchCase);previousFind={query,matchCase,text:editor.value};
+      if(!result){say('No matching text found in this file.');return;}
+      editor.focus();editor.setSelectionRange(result.start,result.end);const line=editor.value.slice(0,result.start).split('\n').length;editor.scrollTop=Math.max(0,(line-2)*20);gutter.scrollTop=editor.scrollTop;cursor();
+      say('Found on line '+line+'.'+(result.wrapped?' Wrapped to the beginning of the file.':''));
+    }catch(e){say(e.message,true);}
+  }
+  $('file-find-next').addEventListener('click',searchNext);
+  $('file-find').addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();searchNext();}});
+  function expand(value){document.body.classList.toggle('file-editor-expanded',value);$('file-expand').textContent=value?'Restore view':'Expand view';$('file-expand').setAttribute('aria-pressed',String(value));if(current)editor.focus({preventScroll:true});}
+  $('file-expand').addEventListener('click',()=>expand(!document.body.classList.contains('file-editor-expanded')));
+  window.addEventListener('keydown',event=>{if(event.key==='Escape'&&document.body.classList.contains('file-editor-expanded')){event.preventDefault();expand(false);}});
+
+  $('file-go').addEventListener('click',()=>{if(!current)return;const lines=editor.value.split('\n'),n=Math.max(1,Math.min(lines.length,Math.floor(Number($('file-line').value))||1));let i=0;for(let j=1;j<n;j++)i+=lines[j-1].length+1;editor.focus();editor.setSelectionRange(i,i);editor.scrollTop=(n-1)*20;cursor();});
   window.addEventListener('keydown',event=>{if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='s'){event.preventDefault();$('file-save').click();}if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='f'&&document.activeElement===editor){event.preventDefault();$('file-find').focus();}});
   window.addEventListener('beforeunload',event=>{if(dirty){event.preventDefault();event.returnValue='';}});paint();
 })();

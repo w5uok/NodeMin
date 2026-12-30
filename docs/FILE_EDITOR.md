@@ -2,7 +2,13 @@
 
 W5UOK edit 2026-12-29. First native version.
 
-This module is independent of Freeloader and Notepad++. It provides a small original browser editor with line numbers, cursor position, case-sensitive text search, Go to line, upload, server save and local draft download. No editor CDN, new daemon, Python or Windows application is required.
+This module is independent of Freeloader and Notepad++. It provides a small original browser editor with line numbers, cursor position, wildcard text search, Go to line, upload, server save and local draft download. No editor CDN, new daemon, Python or Windows application is required.
+
+## Find text and enlarge the view
+
+Find searches the whole open file, including lines outside the visible editing area. A plain word finds that text anywhere. Searches ignore case unless **Match case** is checked. Use `*` for zero or more characters on the same line and `?` for one character; for example, `node*29326` or `port?`. Use `\*`, `\?` or `\\` to find a literal wildcard or backslash. Wildcard matches use the shortest matching span. Enter some text or `?` with `*`; a pattern made only of stars is refused.
+
+Click **Find next** or press Enter in the Find box to highlight the next match. After the last match it wraps to the beginning. Changing the search starts again from the top. **Go to line** is retained and works independently of text search. The default editor is taller, remains resizable, and **Expand view** fills the page with the editor. Use **Restore view** or Escape to return. Search, line navigation and expanding the view do not save, change or upload the file, and they make no server requests.
 
 ## Access
 

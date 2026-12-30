@@ -155,3 +155,12 @@ body.nm-files main{max-width:1600px;margin:18px auto}.nm-files header h1{font-si
 .nm-files #file-line-numbers{text-align:right;color:var(--muted);background:var(--surface-raised);padding:12px 8px;overflow:hidden;user-select:none;min-width:0}
 .nm-files #file-text{width:100%;max-width:none;padding:12px;overflow:auto;resize:none;outline-offset:-2px;text-align:left}.file-status{display:flex;justify-content:space-between;gap:10px;margin-top:8px;font-size:.75rem;color:var(--muted)}.file-editor-panel .section-title{gap:12px;flex-wrap:wrap}.file-editor-panel #file-name{overflow-wrap:anywhere}.file-workspace .caption{font-size:.75rem;overflow-wrap:anywhere}.nm-files [hidden]{display:none!important}
 @media(max-width:850px){.file-workspace{grid-template-columns:minmax(0,1fr)}.nm-files #file-list{height:160px}.numbered-editor{height:55vh}.nm-files .nm-manager-brand{flex-wrap:wrap}}
+
+/* W5UOK edit 2026-12-29: taller editor and an optional expanded view; Go to line remains available. */
+.nm-files .numbered-editor{height:70vh;min-height:460px;max-height:95vh}
+.nm-files .file-tools .file-match-case{display:flex;align-items:center;gap:6px;min-height:40px;font-size:.75rem}.nm-files .file-match-case input{width:auto;margin:0}.nm-files .file-search-help{margin:6px 0 10px}
+body.file-editor-expanded .file-editor-panel{position:fixed;inset:8px;z-index:30;display:flex;flex-direction:column;overflow:auto;margin:0!important;box-shadow:0 0 0 100vmax #0009}
+body.file-editor-expanded .file-editor-panel>.caption{display:none}
+body.file-editor-expanded .numbered-editor{flex:1;height:auto!important;min-height:180px;max-height:none;resize:none}
+body.file-editor-expanded .file-editor-panel>:not(.numbered-editor){flex-shrink:0}
+@media(max-width:600px){.nm-files .numbered-editor{min-height:360px}.nm-files .file-tools{gap:6px}.nm-files .file-tools input[type=search]{max-width:170px}}
