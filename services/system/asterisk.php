@@ -3,7 +3,8 @@
 declare(strict_types=1);
 namespace NodeMin\System;
 class Asterisk {
-    const COMMANDS=['core show version','core show uptime','core show channels','core show channels concise','rpt localnodes','rpt show version','rpt show registrations','iax2 show registry','iax2 show channels','iax2 show netstats','module show like app_rpt.so','module show like res_rpt_http_registrations.so'];
+    // W5UOK edit 2026-12-30: exact read-only Help reports, including help and driver settings.
+    const COMMANDS=['core show help','core show help rpt','core show help rpt fun','core show version','core show uptime','core show channels','core show channels concise','rpt localnodes','rpt show version','rpt show registrations','iax2 show registry','iax2 show channels','iax2 show netstats','susb show settings','radio show settings','module show like app_rpt.so','module show like res_rpt_http_registrations.so'];
     public function __construct(public Runner $runner,public string $prefix=''){}
     private function at(string $p):string{return $this->prefix.$p;}
     private function read(string $path,int $limit=262144,bool $protected=true):string{
@@ -15,7 +16,7 @@ class Asterisk {
     public static function command(mixed $command,array $config):string{
         need(is_string($command)&&strlen($command)<=120&&!preg_match('/[\r\n\x00]/',$command),'Enter one listed diagnostic command.');
         $command=trim($command);if(in_array($command,self::COMMANDS,true))return $command;
-        if(preg_match('/^rpt (stats|lstats|nodes|show channels) ([0-9]{3,10})$/D',$command,$m))foreach($config['nodes']??[]as$n)if((string)($n['number']??'')===$m[2])return $command;
+        if(preg_match('/^rpt (stats|lstats|nodes|show channels|show variables) ([0-9]{3,10})$/D',$command,$m))foreach($config['nodes']??[]as$n)if((string)($n['number']??'')===$m[2])return $command;
         throw new \RuntimeException('Choose a listed diagnostic command. Use the Pi terminal for other administrative commands.');
     }
     private function cli(string $command):array{

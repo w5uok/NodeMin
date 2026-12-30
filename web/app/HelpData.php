@@ -24,6 +24,10 @@ function nm_help_commands():array{
         ['Asterisk CLI','Report','core show version','Show the Asterisk version.','ASL app_rpt has a separate version.',$cli],
         ['Asterisk CLI','Report','core show uptime','Show uptime and last reload.','Available in NodeMin Asterisk Console.',$cli],
         ['Asterisk CLI','Report','core show channels','List active Asterisk channels.','This is different from the linked-node list.',$cli],
+        // W5UOK edit 2026-12-30: share the report list with the Asterisk Console dropdown.
+        ['Asterisk CLI','Report','core show channels concise','List active channels in compact form.','Useful when reviewing a longer channel list.',$cli],
+        ['Asterisk CLI','Report','module show like app_rpt.so','Check the loaded app_rpt module.','A missing module can explain unavailable rpt commands.',$cli],
+        ['Asterisk CLI','Report','module show like res_rpt_http_registrations.so','Check the HTTP registration module.','This is a report; it does not load or unload modules.',$cli],
         ['Asterisk CLI','Report','rpt show version','Show the app_rpt version.','Enter in the Asterisk console.',$new],
         ['Asterisk CLI','Report','rpt show registrations','Show AllStarLink HTTP registration.','Look for Registered; no IAX registration is needed when HTTP is used.',$new],
         ['Asterisk CLI','Report','iax2 show registry','Show legacy IAX registration.','Zero entries is normal with HTTP registration.',$new],
@@ -51,6 +55,17 @@ function nm_help_commands():array{
         ['Radio DTMF','Radio / changes','*71','Disconnect all links.','Optional macro; affects more than one connection.',$dtmf],
         ['Radio DTMF','Radio / changes','*74','Reconnect links using the configured macro.','Optional macro; behavior follows your rpt.conf.',$dtmf],
     ];
+}
+// W5UOK edit 2026-12-30: only Asterisk CLI reports; resolve NODE using configured local nodes.
+function nm_asterisk_report_choices(array $nodes):array {
+    $choices=[];
+    foreach(nm_help_commands() as $row){
+        if($row[0]!=='Asterisk CLI'||$row[1]!=='Report')continue;
+        if(str_contains($row[2],'NODE')){
+            foreach(array_slice($nodes,0,128) as $node){$number=(string)($node['number']??'');if(!preg_match('/^[0-9]{3,10}$/D',$number))continue;
+                $command=str_replace('NODE',$number,$row[2]);$choices['Node '.$number][$command]=$row[3];}
+        }else $choices['Asterisk reports'][$row[2]]=$row[3];
+    }return $choices;
 }
 function nm_help_topics():array{
     return [
