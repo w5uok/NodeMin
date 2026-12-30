@@ -10,7 +10,7 @@ $navigation=$pages;$pages['lsnodes']=['LsNodes','nodes'];
 <!doctype html><html lang="en" data-theme="dark"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#101c26"><title><?= nm_h($pages[$view][0]) ?> / NodeMin</title>
-<link rel="stylesheet" href="assets/nodemin.css?v=help-1">
+<link rel="stylesheet" href="assets/nodemin.css?v=diagnostics-caution-1">
 <script src="assets/nodemin.js?v=sidebar-1" defer></script>
 <?php if($view==='help'):?><script src="assets/help.js?v=ai-providers-2" defer></script><?php endif;?>
 <?php if($view==='asterisk'&&!$preview):?><script src="assets/asterisk.js?v=1" defer></script><?php endif;?>
@@ -88,7 +88,8 @@ $navigation=$pages;$pages['lsnodes']=['LsNodes','nodes'];
       <label for="remote-node">Remote node for public stats (optional)<input id="remote-node" inputmode="numeric" pattern="[0-9]{3,10}" maxlength="10" placeholder="Leave blank for local Rpt Stats"></label>
       <div class="button-row"><button type="button" class="button primary" data-node-action="stats" <?= $preview||!$selected?'disabled':'' ?>>Rpt Stats</button><a class="button secondary" href="<?= nm_h(nm_route('lsnodes',$model)) ?>" target="_blank" rel="noopener noreferrer">LsNodes</a></div>
       <p class="caption">With the remote field blank, Rpt Stats shows a local ASL3 report below. Enter a remote node to open its public statistics in a new tab.</p>
-      <section id="node-control-panel" class="node-tool-panel"><h3>Control</h3><p class="caption">Select a named report or control. Items marked radio change can affect the repeater or linked nodes.</p><form id="node-control-form"><label>ASL3 control<select id="node-control-choice"><?php foreach(NmNodeControlService::controls()as$key=>$entry):?><option value="<?= nm_h($key) ?>"><?= nm_h($entry[0]).($entry[2]?' - radio change':' - report') ?></option><?php endforeach;?></select></label><button class="button" type="submit" <?= $preview||!$selected?'disabled':'' ?>>Run selected control</button></form></section>
+      <!-- W5UOK edit 2026-12-29: reports first; bold radio changes are grouped below with an explicit caution. -->
+      <section id="node-control-panel" class="node-tool-panel"><h3>Control</h3><p class="caption">Choose a report from the top of the list, or a radio-change control from the bottom.</p><p class="node-control-caution" id="node-control-caution"><strong>Caution: RADIO CHANGE controls change the node/radio state. They may key the transmitter, play announcements or affect connected nodes.</strong></p><form id="node-control-form"><label>ASL3 control<select id="node-control-choice" aria-describedby="node-control-caution"><?php $catalog=NmNodeControlService::controls();foreach([false,true]as$radioChange):?><?php if($radioChange):?><option value="" class="node-control-separator" disabled>--- CAUTION ---</option><?php endif;?><optgroup label="<?= $radioChange?'Radio Changes':'Reports' ?>"><?php foreach($catalog as$key=>$entry):if($entry[2]!==$radioChange)continue;?><option value="<?= nm_h($key) ?>" data-radio-change="<?= $radioChange?'1':'0' ?>"><?= nm_h($entry[0]).($radioChange?' - CAUTION: RADIO CHANGE':' - report') ?></option><?php endforeach;?></optgroup><?php endforeach;?></select></label><button class="button" type="submit" <?= $preview||!$selected?'disabled':'' ?>>Run selected control</button></form></section>
       <p id="node-command-message" class="notice" role="status" hidden></p><pre id="node-command-output" class="node-command-output" tabindex="0" hidden></pre>
     </section>
     <?php elseif ($view === 'help'): require __DIR__.'/HelpPanel.php'; ?>
