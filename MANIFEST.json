@@ -50,6 +50,7 @@
     "assets/asterisk.js": "ac38333b44d9e5578a3a4c4559b42aed2fc23765d39b13696e1859da6f47eff9",
     "assets/authorization.js": "e71665202f9a27835ef811d1aee8ec4668dae7d8bb3c55e93f78df725e17a6e4",
     "assets/file-editor.js": "855be0eae7572c7b95f604d0c643256eb041daeaca0cae7e00539286d899f456",
+    "assets/firewall-report.js": "79bbe30d30348143e7b181dcfeca0c82ba69285749ca11d94db191176f30c5d9",
     "assets/help.js": "86dae9358b0fc5f77fe391fff72f0f0f2f978240b63573ca828dd5a83614b7b6",
     "assets/https.js": "ac3e11fba03385ccaa8234a50de7d201883c124f95340da089206abc4f76b269",
     "assets/lsnodes.js": "f13d36f44c73249d5302a2f6b8a603db45268fe3fa2885fc32104e11ff0edd29",
@@ -86,7 +87,7 @@
     "index.php": "ca7da3f03e342a3cd74a04eb4db21bf1b71ce0d73e8acfe1d36c2fcb619ea7cc",
     "node-control.php": "0bfd9f85434ef2124ecd6631c12a284ae27d0c3737c22b80e0976cb067cf5fcf",
     "recordings.php": "e554aef6f80505d4706e76b338e1dcb861e176058cd924bb651421c49b855a09",
-    "system-firewall.php": "4964f2bd21a886348301567b2532579fb581225ebc4af69f2bdaec48082d8943",
+    "system-firewall.php": "01e25b9338bc4ea87d1ad885e8a9af3c895c97012215a64eccd3827f5a399924",
     "system-login-history.php": "01a9c595e97225236157a5f36da20ea2effa7711e68d9a6195b8e1ba3efd7abb",
     "system-manager.php": "d0e7412b7c954e1622c5b0243c6bca6885fb2b83d292085b9290d0b99f015c22",
     "system-status.php": "c2ea76984d230b2bea0934d533d83413445c33d5220a4221b91c07bd30c2f629"

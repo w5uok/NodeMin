@@ -3,6 +3,8 @@
 define('NODEMIN',true);
 require __DIR__.'/app/Manager.php';
 NmManager::open(true);
+// W5UOK edit 2026-12-30: show the shell immediately; a separate authenticated GET collects the report.
+$isReport=($_GET['report']??'')==='1';
 set_time_limit(90);
 function h($value): string { return htmlspecialchars((string)$value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); }
 function collect(string $which, ?array $request=null): array { return NmManager::report($which,$request); }
@@ -45,8 +47,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
     } catch (Throwable $error) { $_SESSION['fw_error'] = $error->getMessage(); }
     session_write_close(); header('Location: system-firewall.php', true, 303); exit;
 }
-$message = $_SESSION['fw_message'] ?? null; unset($_SESSION['fw_message']);
-$error = $_SESSION['fw_error'] ?? null; unset($_SESSION['fw_error']);
+$message = $_SESSION['fw_message'] ?? null; if($isReport)unset($_SESSION['fw_message']);
+$error = $_SESSION['fw_error'] ?? null; if($isReport)unset($_SESSION['fw_error']);
 $pending = $_SESSION['fw_pending'] ?? null;
 $pendingInfo = null;
 if (is_array($pending)) {
@@ -58,9 +60,10 @@ if (is_array($pending)) {
     } catch (Throwable $e) { $error = $e->getMessage(); }
 }
 $preview = $_SESSION['fw_preview'] ?? null;
+if(!$isReport){if($message!==null)$_SESSION['fw_message']=$message;if($error!==null)$_SESSION['fw_error']=$error;}
 session_write_close();
 $report = null;
-try { $report = collect('report'); } catch (Throwable $e) { $error = $e->getMessage(); }
+try { if($isReport)$report = collect('report'); } catch (Throwable $e) { $error = $e->getMessage(); }
 $sections = [];
 foreach (($report['sections'] ?? []) as $section) { $sections[$section['key']] = $section; }
 $zones = $report['zones'] ?? ['live'=>[], 'saved'=>[]];
@@ -98,12 +101,13 @@ function fields_form(string $prefix, string $title): void { ?>
 <?php }
 ?>
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Firewall / NodeMin System Manager</title>
-<link rel="stylesheet" href="assets/nodemin.css?v=skywarn-header-1"><script src="assets/nodemin.js?v=dusk-1" defer></script><script src="assets/skywarn-alerts.js?v=1" defer></script></head><body class="nm-manager"><div class="nm-manager-brand"><a href="/nodemin/"><span class="brand-mark">N<span></span></span><span class="standalone-brand-text">NodeMin<small>STATION CONSOLE</small></span></a><?php require_once __DIR__.'/app/AlertDisplay.php';NmAlertDisplay::compact(); ?><strong>NodeMin System Manager</strong><button type="button" id="theme-toggle" aria-label="Cycle Midnight, Dusk and Daylight themes">Switch theme</button></div><main>
+<link rel="stylesheet" href="assets/nodemin.css?v=skywarn-header-1"><script src="assets/nodemin.js?v=dusk-1" defer></script><script src="assets/firewall-report.js?v=1" defer></script><script src="assets/skywarn-alerts.js?v=1" defer></script></head><body class="nm-manager"><div class="nm-manager-brand"><a href="/nodemin/"><span class="brand-mark">N<span></span></span><span class="standalone-brand-text">NodeMin<small>STATION CONSOLE</small></span></a><?php require_once __DIR__.'/app/AlertDisplay.php';NmAlertDisplay::compact(); ?><strong>NodeMin System Manager</strong><button type="button" id="theme-toggle" aria-label="Cycle Midnight, Dusk and Daylight themes">Switch theme</button></div><main data-firewall-ready="<?= $isReport?'true':'false' ?>">
 <header><h1>Firewall &amp; Routing</h1><p>Inbound services, outbound policies, port forwarding and a controlled rule editor.</p>
 <?php if ($report): ?><p class="subtle">Host: <?= h($report['host']) ?> · Snapshot: <?= h($report['sampled_utc']) ?> (UTC)</p><?php endif; ?>
 <nav><a class="button" href="system-manager.php">System Manager</a><a class="button" href="system-status.php">System Status</a><a class="button" href="system-login-history.php">Login History</a><a class="button" href="system-firewall.php">Refresh</a><a class="button" href="#inbound">Inbound</a><a class="button" href="#outbound">Outbound</a><a class="button" href="#forwarding">Port forwarding</a><a class="button" href="#editor">Edit rules</a><a class="button" href="index.php">Return to NodeMin</a></nav><form method="post" action="index.php"><input type="hidden" name="action" value="logout"><input type="hidden" name="csrf" value="<?= h($_SESSION['csrf']) ?>"><button>Sign out of NodeMin</button></form></header>
 <?php if ($message): ?><div class="notice ok"><?= h($message) ?></div><?php endif; ?>
 <?php if ($error): ?><div class="notice error"><?= h($error) ?></div><?php endif; ?>
+<?php if(!$isReport): ?><section class="panel"><p id="firewall-loading-status" role="status" aria-live="polite">Loading current firewall and routing information...</p><button type="button" class="button" id="firewall-report-retry" hidden>Retry report</button><noscript><p><a href="system-firewall.php?report=1">Load the complete report</a></p></noscript></section><?php else: ?>
 <?php if ($pending): ?><section class="warning"><h2>Temporary change awaiting confirmation</h2><p>Confirm only after checking access and the intended service. Otherwise the independent timer restores the previous entries after two minutes. Saved settings have not yet been changed.</p>
 <?php if ($pendingInfo): ?><p>Deadline: <?= h(gmdate('Y-m-d H:i:s', (int)$pendingInfo['expires'])) ?> UTC · State: <?= h($pendingInfo['state']) ?></p><?php endif; ?>
 <div class="actions"><?php foreach (['confirm'=>'Confirm and save permanently','revert'=>'Undo change now'] as $a=>$label): ?><form method="post"><input type="hidden" name="csrf" value="<?= h($csrf) ?>"><input type="hidden" name="action" value="<?= h($a) ?>"><button class="<?= $a==='confirm'?'confirm':'danger' ?>"><?= h($label) ?></button></form><?php endforeach; ?></div></section><?php endif; ?>
@@ -136,4 +140,4 @@ foreach (preg_split('/\s+/',trim($f['services']??''),-1,PREG_SPLIT_NO_EMPTY) as 
 <button>Preview change</button></form><?php else: ?><p>Finish or undo the pending change before starting another.</p><?php endif; ?></section>
 <?php if($report): ?><details><summary>Interfaces, routes and raw command details</summary><?php foreach($report['sections'] as $section): if($section['key']==='nft_json'){continue;} ?><h3><?= h($section['title']) ?> <span class="pill"><?= h($section['status']) ?></span></h3><code><?= h($section['command']) ?></code><pre><?= h($section['output']?:'No entries returned') ?></pre><?php if($section['truncated']): ?><p>Output shortened.</p><?php endif; ?><?php endforeach; ?></details><?php endif; ?>
 <p class="subtle">NodeMin login required. Reports refresh manually. Confirmed firewall changes remain if this manager is uninstalled.</p>
-</main></body></html>
+<?php endif; ?></main></body></html>

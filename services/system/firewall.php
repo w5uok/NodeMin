@@ -17,6 +17,24 @@ function parseObjects(string $text): array {
 }
 class FirewallReport {
     public function __construct(public Runner $runner){}
+    // W5UOK edit 2026-12-30: resolve actual live/saved definitions with the lightweight native D-Bus client.
+    public static function serviceFields(string $raw):array {
+        $d=json($raw);need(($d['type']??null)==='a{sv}'&&is_array($d['data'][0]??null),'Unsupported firewalld service response.');$v=$d['data'][0];$out=[];
+        foreach(['ports'=>'ports','source_ports'=>'source-ports']as$key=>$label){$pairs=$v[$key]['data']??[];need(is_array($pairs)&&count($pairs)<=256,'Invalid service ports.');$items=[];foreach($pairs as$p){need(is_array($p)&&count($p)===2&&is_string($p[0])&&is_string($p[1]),'Invalid service port.');$items[]=$p[0].'/'.$p[1];}$out[$label]=implode(' ',$items);}
+        foreach(['protocols','modules','includes','helpers']as$key){$items=$v[$key]['data']??[];need(is_array($items)&&count($items)<=256,'Invalid service definition.');foreach($items as$item)need(is_string($item),'Invalid service member.');$out[$key]=implode(' ',$items);}
+        $dest=$v['destination']['data']??[];need(is_array($dest),'Invalid service destinations.');$items=[];foreach($dest as$family=>$address){need(is_string($family)&&is_string($address),'Invalid service destination.');$items[]=$family.':'.$address;}$out['destination']=implode(' ',$items);return $out;
+    }
+    private function serviceQuery(string $service,string $scope,float $deadline):array {
+        if($this->runner->find('busctl')&&microtime(true)<$deadline){try{
+            $call=function(string $path,string $iface,string $method,array $args=[])use($deadline):array{need(microtime(true)<$deadline,'Report time budget reached.');return $this->runner->run(['busctl','--system','--json=short','call','org.fedoraproject.FirewallD1',$path,$iface,$method,...$args],'',min(1.5,max(.05,$deadline-microtime(true))),32768);};
+            $base='/org/fedoraproject/FirewallD1';$iface='org.fedoraproject.FirewallD1';
+            if($scope==='saved'){$lookup=$call($base.'/config',$iface.'.config','getServiceByName',['s',$service]);$d=json($lookup['text']);$path=$d['data'][0]??null;need(($d['type']??null)==='o'&&is_string($path)&&preg_match('~^/org/fedoraproject/FirewallD1/config/service/[0-9]+$~D',$path)===1,'Invalid service object.');$r=$call($path,$iface.'.config.service','getSettings2');}
+            else $r=$call($base,$iface,'getServiceSettings2',['s',$service]);
+            need(!$r['truncated'],'Service definition exceeded its limit.');$fields=self::serviceFields($r['text']);$text=$service."\n";foreach($fields as$key=>$value)$text.='  '.$key.': '.$value."\n";
+            return ['key'=>'service_'.$scope.'_'.$service,'title'=>$scope.' service: '.$service,'command'=>'firewalld D-Bus: '.$scope.' service '.$service,'status'=>'ok','exit_code'=>0,'output'=>$text,'truncated'=>false];
+        }catch(\Throwable){/* Older firewalld/busctl versions use the existing CLI fallback. */}}
+        return $this->query('service_'.$scope.'_'.$service,$scope.' service: '.$service,'firewall-cmd',[...($scope==='saved'?['--permanent']:[]),'--info-service='.$service],$deadline);
+    }
     public function query(string $key,string $title,string $program,array $args,float $deadline): array {
         $row=['key'=>$key,'title'=>$title,'command'=>implode(' ',[$program,...$args]),'status'=>'unavailable','exit_code'=>null,'output'=>'','truncated'=>false];
         if(!$this->runner->find($program)){$row['output']=$program.' is not installed.';return $row;}
@@ -44,7 +62,7 @@ class FirewallReport {
         }
         $queue=array_keys($services);sort($queue);$seen=[];$definitions=['live'=>[],'saved'=>[]];
         while($queue&&count($seen)<48){$service=array_shift($queue);if(isset($seen[$service]))continue;$seen[$service]=true;
-            foreach(['live','saved']as$scope){$r=$this->query('service_'.$scope.'_'.$service,$scope.' service: '.$service,'firewall-cmd',[...($scope==='saved'?['--permanent']:[]),'--info-service='.$service],$deadline);$sections[]=$r;
+            foreach(['live','saved']as$scope){$r=$this->serviceQuery($service,$scope,$deadline);$sections[]=$r;
                 $parsed=$r['status']==='ok'?parseObjects($r['output']):[];
                 if($parsed){$definitions[$scope][$service]=$parsed[0]['fields'];foreach(preg_split('/\s+/',trim($parsed[0]['fields']['includes']??''))as$child)if(preg_match('/^[A-Za-z0-9_.+\-]{1,80}$/D',$child)&&!isset($seen[$child]))$queue[]=$child;}
             }

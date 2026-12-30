@@ -81,3 +81,11 @@ sudo sh install.sh --uninstall
 Uninstall first verifies the exact owned file list and checksums. It revokes the native sudo grant and removes only NodeMin-owned backend files. Confirmed firewall rules, NodeMin accounts, audit logs, firewall journals, and other applications are preserved. Recovery copies are saved under `/var/backups/nodemin/`. No separate Supermon/System Manager installation is removed. Existing pending changes must be confirmed or reverted first.
 
 The backend comes from W5UOK's PHP System Manager code, adapted into the NodeMin namespace and package lifecycle. No Supermon application pages are bundled with this backend.
+
+## Firewall report loading
+
+W5UOK edit 2026-12-30: Firewall & Routing renders its authenticated page immediately and fetches the current report once in the background. It does not poll. Retry is available for failed requests, and a no-JavaScript link can render the full report directly. The report request repeats the same System Manager access checks.
+
+The collector resolves live and permanent service definitions with firewalld’s read-only D-Bus API through Debian’s lightweight `busctl` client when available, including custom ports and nested included services. Older or unsupported responses fall back to the original `firewall-cmd` lookups. Definitions remain separate for runtime and saved settings, and every report re-reads them without a stale cache. Firewall mutation validation, management-port protection, previews and the independent two-minute rollback timer are unchanged.
+
+On the development Pi, the original collector took about 18.1 seconds and skipped five checks at its time limit. The updated full report took about 6.4 seconds, with the initial HTTPS page available in about 0.17 seconds. These are measured examples, not performance guarantees for every installation.
