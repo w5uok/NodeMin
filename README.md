@@ -6,7 +6,7 @@ W5UOK edit 2026-12-29 / v0.1.0 foundation alpha.
 
 NodeMin is a **standalone PHP dashboard for ASL3 on Debian**. It has its own
 website, login, configuration, and direct ASL3 status adapter. It does not need
-Supermon, Allmon, System Manager, or any of their files or sessions to run.
+Supermon, Allmon, or a separately installed System Manager to run.
 An optional link to another installed dashboard is simply a shortcut.
 
 ## Start with the layout
@@ -41,8 +41,8 @@ are not included in NodeMin.
   a footnote explaining these shared settings. Output-routing failures are shown
   on the page instead of silently playing through a different device.
 - Optional links to separately installed applications without sharing their logins.
-- Optional System Manager pages sharing the NodeMin session, with root-managed
-  access permissions and the installed PHP manager backend.
+- Bundled native System Manager: firewall reports/editing with timed rollback,
+  host usage, connections and access history, using NodeMin's login and permissions.
 - Announcement Manager in a NodeMin-authenticated workspace, reusing the installed
   N5AD announcement interface and backend with request-token checks.
 - Isolated installer, private backups, update guards, and uninstaller.
@@ -58,6 +58,24 @@ bridge because browsers cannot directly send IAX2 UDP packets. Authorized Node L
 Announcement Manager actions can affect the radio and connected nodes. There is
 no general shell/AMI command endpoint. Settings can create a
 dedicated local AMI account, as described below.
+
+## One-package installation direction
+
+ASL3 plus NodeMin is the target. The dashboard, its System Manager backend, and
+the optional Web Radio and Terminal services ship together. Announcement Manager
+and Freeloader remain separately installed integrations for now; neither is
+required to install NodeMin. Python and Git are not required.
+
+To explicitly install Debian prerequisites before running the main installer:
+
+```bash
+sudo sh install.sh --install-deps
+```
+
+`--install-deps` must be the first option. It uses apt to install PHP/web PHP,
+sudo, iproute2, util-linux, procps and the conntrack reader. It does not set up
+HTTPS, install or start a firewall, install ASL3, or install Announcement Manager
+or Freeloader. Normal installation without that flag makes no apt changes.
 
 ## Install on a development node
 
@@ -394,10 +412,25 @@ one-hour idle timeout invalidate access; background snapshots do not keep the
 session unlocked. CSRF validation and the backend's preview, temporary apply,
 two-minute rollback, and explicit confirmation remain in force.
 
-The separately installed **PHP System Manager helpers** are currently required.
-NodeMin does not yet install that backend automatically or give the web server
-new sudo privileges. Its original Supermon pages retain their original
-authentication. NodeMin's main dashboard does not require this optional backend.
+**System Manager is now included in the NodeMin package.** The normal installer
+installs its own PHP helpers and a validated sudo rule limited to those exact
+commands without arguments. It does not use files from Supermon or a separate
+System Manager installation. Existing installations of those tools are preserved.
+
+See [Native System Manager](docs/NATIVE_SYSTEM_MANAGER.md) for paths, requirements,
+upgrade/removal commands and the current authentication boundary.
+
+For an existing NodeMin website, install just this backend with:
+
+```bash
+sudo sh system-install.sh --check
+sudo sh system-install.sh
+```
+
+Update the website from the same package; older NodeMin pages still call the legacy
+helpers. For the complete dashboard and backend, use `sudo sh install.sh`. Optional
+`--with-radio` and `--with-terminal` flags enable NodeMin's bundled audio/terminal
+services. Announcement Manager and Freeloader remain optional separate packages.
 
 For the **Inbound and outbound connections / Kernel-tracked flows** table,
 install Debian's small `conntrack` reader on the Pi:
@@ -423,10 +456,11 @@ existing nodes and AMI settings:
 ```
 
 Use `sudo nano /etc/nodemin/config.json`; add a comma between JSON properties.
-Access is denied by default and is checked on each request. New accounts do not
-inherit manager privileges. The existing protected audit log records manager
-entry with the authenticated NodeMin username in its Browser field and records
-manager logout. Passwords and session tokens are never included.
+Access is checked on each request. On first complete setup, a missing manager
+access list is seeded from existing NodeMin administrators. Existing lists, including
+an explicit empty list, are preserved. New accounts do not inherit manager privileges.
+The NodeMin-owned protected audit log records manager entry once per session with
+the authenticated username in its Browser field. Passwords and session tokens are never included.
 
 ## Optional appearance for the old Supermon manager pages
 

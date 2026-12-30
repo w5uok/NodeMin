@@ -11,8 +11,8 @@ final class NmManager {
         return is_array($users)&&in_array($username,$users,true);
     }
     public static function report(string $kind, ?array $request=null): array {
-        $paths=['report'=>'/usr/local/sbin/supermon-firewall-readonly','editor'=>'/usr/local/sbin/supermon-firewall-editor','system'=>'/usr/local/sbin/supermon-system-readonly','audit'=>'/usr/local/sbin/supermon-firewall-audit'];
-        if (!isset($paths[$kind])||!is_file($paths[$kind])||!is_callable('proc_open')) throw new RuntimeException('Install the PHP System Manager helpers first.');
+        $paths=['report'=>'/usr/local/sbin/nodemin-firewall-readonly','editor'=>'/usr/local/sbin/nodemin-firewall-editor','system'=>'/usr/local/sbin/nodemin-system-readonly','audit'=>'/usr/local/sbin/nodemin-firewall-audit'];
+        if (!isset($paths[$kind])||!is_file($paths[$kind])||!is_callable('proc_open')) throw new RuntimeException('Install the bundled NodeMin System Manager backend first: sudo sh system-install.sh.');
         $input=$request===null?'':json_encode($request,JSON_THROW_ON_ERROR);
         if(strlen($input)>16384) throw new RuntimeException('Manager request is too large.');
         $process=proc_open(['/usr/bin/sudo','-n',$paths[$kind]],[0=>['pipe','r'],1=>['pipe','w'],2=>['pipe','w']],$pipes);
@@ -54,10 +54,10 @@ final class NmManager {
             $config=nm_config($settings['private_dir'].'/config.json');
             $user=$_SESSION['user'];
             if(!self::allowed($config,$user)){http_response_code(403);exit('Your NodeMin account is not authorized for System Manager. Ask the administrator to update system_manager_users in /etc/nodemin/config.json.');}
-            if(empty($_SESSION['nm_manager_audited'])) {
+            if(empty($_SESSION['nm_native_manager_audited'])) {
                 // Record entry using the existing protected audit helper; never log a password/token.
                 self::report('audit',['action'=>'append','event'=>'login_success','ip'=>(string)($_SERVER['REMOTE_ADDR']??''),'browser'=>'NodeMin user '.$user.' | '.substr((string)($_SERVER['HTTP_USER_AGENT']??''),0,120)]);
-                $_SESSION['nm_manager_audited']=true;
+                $_SESSION['nm_native_manager_audited']=true;
             }
             if($method==='HEAD'){session_write_close();exit;}
         } catch(Throwable $e){http_response_code(503);if($json)nm_json(['error'=>'System Manager is temporarily unavailable.']);exit('System Manager unavailable. Check the PHP helpers, NodeMin configuration and audit storage.');}

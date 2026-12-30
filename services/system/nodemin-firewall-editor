@@ -1,0 +1,7 @@
+#!/usr/bin/php
+<?php
+// W5UOK edit 2026-12-29: exact root CLI helper; browser input uses bounded JSON on stdin.
+namespace NodeMin\System;
+require __DIR__==='/usr/local/sbin'?'/usr/local/lib/nodemin/system/runtime.php':__DIR__.'/runtime.php';
+require __DIR__==='/usr/local/sbin'?'/usr/local/lib/nodemin/system/firewall.php':__DIR__.'/firewall.php';
+cli(function()use($argv){return (new Editor(new Runner()))->main($argv);});
