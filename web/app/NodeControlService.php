@@ -73,15 +73,19 @@ final class NmNodeControlService {
     }
     private function audit(string $actor,string $node,string $operation,string $result):void{$p=$this->path('/var/lib/nodemin/install/node-commands.jsonl');self::regular($p);if(is_file($p)&&filesize($p)>1048576){self::regular($p.'.1');if(is_file($p.'.1'))unlink($p.'.1');self::need(rename($p,$p.'.1'),'Cannot rotate command audit.');}$s=json_encode(['utc'=>gmdate('c'),'actor'=>$actor,'node'=>$node,'operation'=>$operation,'result'=>$result],JSON_THROW_ON_ERROR)."\n";self::need(file_put_contents($p,$s,FILE_APPEND)===strlen($s)&&chmod($p,0600),'Command audit unavailable.');}
     // W5UOK edit 2026-12-29: parse scalar PHP session records without unserializing objects or executing session contents.
+    // W5UOK edit 2026-12-29: bounded primitive/array parser accepts editor page metadata without deserializing objects.
     public static function sessionValues(string $raw):array{
-        self::need(strlen($raw)<=16384,'NodeMin session exceeded its limit.');$out=[];$pos=0;$end=strlen($raw);
-        while($pos<$end){self::need(preg_match('/\G([A-Za-z_][A-Za-z0-9_]{0,63})\|/',$raw,$m,0,$pos)===1,'Invalid NodeMin session format.');$name=$m[1];self::need(!array_key_exists($name,$out),'Duplicate NodeMin session field.');$pos+=strlen($m[0]);
-            if(preg_match('/\Gs:([0-9]{1,5}):"/',$raw,$m,0,$pos)===1){$pos+=strlen($m[0]);$length=(int)$m[1];self::need($length<=16384&&substr($raw,$pos+$length,2)==='";','Invalid NodeMin session string.');$out[$name]=substr($raw,$pos,$length);$pos+=$length+2;}
-            elseif(preg_match('/\Gi:([0-9]{1,12});/',$raw,$m,0,$pos)===1){$out[$name]=(int)$m[1];$pos+=strlen($m[0]);}
-            elseif(preg_match('/\Gb:([01]);/',$raw,$m,0,$pos)===1){$out[$name]=$m[1]==='1';$pos+=strlen($m[0]);}
-            elseif(substr($raw,$pos,2)==='N;'){$out[$name]=null;$pos+=2;}
-            else throw new RuntimeException('Unsupported NodeMin session value. Sign in again.');
-        }return $out;
+        self::need(strlen($raw)<=16384,'NodeMin session exceeded its limit.');$out=[];$pos=0;$end=strlen($raw);$budget=1024;
+        $value=function(int $depth=0)use(&$value,&$pos,$raw,&$budget):mixed{
+            self::need($depth<=8&&--$budget>=0,'NodeMin session exceeded its nesting or value limit.');
+            if(preg_match('/\\Gs:([0-9]{1,5}):"/',$raw,$m,0,$pos)===1){$pos+=strlen($m[0]);$length=(int)$m[1];self::need($length<=16384&&substr($raw,$pos+$length,2)==='";','Invalid NodeMin session string.');$result=substr($raw,$pos,$length);$pos+=$length+2;return $result;}
+            if(preg_match('/\\Gi:(-?[0-9]{1,12});/',$raw,$m,0,$pos)===1){$pos+=strlen($m[0]);return(int)$m[1];}
+            if(preg_match('/\\Gb:([01]);/',$raw,$m,0,$pos)===1){$pos+=strlen($m[0]);return$m[1]==='1';}
+            if(substr($raw,$pos,2)==='N;'){$pos+=2;return null;}
+            if(preg_match('/\\Ga:([0-9]{1,3}):\\{/',$raw,$m,0,$pos)===1){$count=(int)$m[1];self::need($count<=256,'NodeMin session array exceeded its limit.');$pos+=strlen($m[0]);$result=[];for($i=0;$i<$count;$i++){$key=$value($depth+1);self::need(is_int($key)||is_string($key),'Invalid NodeMin session array key.');self::need(!array_key_exists($key,$result),'Duplicate NodeMin session array key.');$result[$key]=$value($depth+1);}self::need(substr($raw,$pos,1)==='}','Invalid NodeMin session array.');$pos++;return$result;}
+            throw new RuntimeException('Unsupported NodeMin session value. Sign in again.');
+        };
+        while($pos<$end){self::need(preg_match('/\\G([A-Za-z_][A-Za-z0-9_]{0,63})\\|/',$raw,$m,0,$pos)===1,'Invalid NodeMin session format.');$name=$m[1];self::need(!array_key_exists($name,$out),'Duplicate NodeMin session field.');$pos+=strlen($m[0]);$out[$name]=$value();}return$out;
     }
     private function loginSession(string $id):array{
         self::need(preg_match('/^[A-Za-z0-9,-]{16,128}$/D',$id)===1,'Sign in to NodeMin again.');$path=$this->path('/var/lib/nodemin/web/sessions/sess_'.$id);self::regular($path);

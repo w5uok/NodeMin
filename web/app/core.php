@@ -40,11 +40,16 @@ function nm_health(): array {
     if (preg_match('/^MemAvailable:\s+(\d+)/m', $memory, $m)) $available = (float)$m[1] * 1024;
     $temperature = trim(nm_read('/sys/class/thermal/thermal_zone0/temp', 64));
     $uptime = trim(nm_read('/proc/uptime', 128));
+    // W5UOK edit 2026-12-29: host metrics are unprivileged and available before the asynchronous port lookup.
+    $load=function_exists('sys_getloadavg')?sys_getloadavg():false;
+    if(!is_array($load)||count($load)!==3){$fields=preg_split('/\s+/',trim(nm_read('/proc/loadavg',128)));$load=count($fields)>=3&&is_numeric($fields[0])&&is_numeric($fields[1])&&is_numeric($fields[2])?array_map('floatval',array_slice($fields,0,3)):[];}
+    $diskTotal=@disk_total_space('/');$diskFree=@disk_free_space('/');
     return ['sampled_utc' => gmdate('c'), 'hostname' => gethostname() ?: 'ASL3 node',
         'uptime_seconds' => $uptime !== '' && is_numeric(explode(' ', $uptime)[0]) ? (float)explode(' ', $uptime)[0] : null,
         'memory_percent' => $total && $available !== null ? round(max(0, min(100, 100 * ($total - $available) / $total)), 1) : null,
         'temperature_f' => is_numeric($temperature) ? round((float)$temperature / 1000 * 9 / 5 + 32, 1) : null,
-        'load' => function_exists('sys_getloadavg') ? sys_getloadavg() : false];
+        'disk_percent' => $diskTotal!==false&&$diskTotal>0&&$diskFree!==false?round(max(0,min(100,100*($diskTotal-$diskFree)/$diskTotal)),1):null,
+        'load' => $load];
 }
 function nm_applications(string $parent = '/var/www/html'): array {
     return [
