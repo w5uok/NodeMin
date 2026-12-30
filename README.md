@@ -831,3 +831,28 @@ applies. Native WebSocket ping/pong monitors receive connectivity separately fro
 JavaScript transmit heartbeats, so background timer throttling alone does not
 end receive. Logout, revoked credentials and the one-hour login expiry still
 close the radio connection. No audio is recorded by this change.
+
+### Web Radio connection announcement scope
+
+W5UOK edit 2026-12-29: the Web Radio page defaults its own connection and
+disconnection notices to Local. Global is an explicit per-session dropdown
+choice; it is never saved. Disconnect returns the selector to Local. This
+does not change microphone/PTT routing or courtesy-tone settings.
+
+The broker uses a 0-prefixed ASL3 client identity, which suppresses the native
+network CONNECTED/REMDISC notices for this client in the reviewed app_rpt 3.10.9
+code. It then queues the installed ASL3 English connected/disconnected sound
+through fixed, validated `rpt localplay` commands for Local or `rpt playback`
+for Global, matching Announcement Manager's playback distinction. It requires
+no speech synthesis, extra process running in the background, or ASL3 rebuild.
+The dropdown controls future notices; changing it does not replay a connection
+announcement. To explicitly request a Global connection notice, Disconnect,
+select Global, then Connect receive audio. Normal page entry starts Local.
+
+Scope is limited to **NodeMin Web Radio's own client notices**. ASL3 continues
+to exchange telemetry for other native node-to-node links; this feature does
+not guarantee that remote nodes remain silent or filter their events. Old
+NM-prefixed sessions must disconnect before the new identity takes effect.
+No changes are made to rpt.conf, other clients, voice links, or the ASL3 module.
+
+Source reviewed for client-name handling: [ASL3 app_rpt 3.10.9](https://github.com/AllStarLink/app_rpt/tree/3.10.9), especially `apps/app_rpt.c` and `apps/app_rpt/rpt_telemetry.c`. Automated checks validate the command scope, fixed sound paths, configured nodes, default/reset behavior, and PTT separation. An on-air playback comparison requires an operator-led test.

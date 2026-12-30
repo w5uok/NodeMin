@@ -59,3 +59,20 @@ final class NmRadioLiveness {
     public function pingDue(float $now):bool{if($now-$this->ping<15)return false;$this->ping=$now;return true;}
     public function expired(float $now):bool{return $now-$this->pong>60;}
 }
+
+// W5UOK edit 2026-12-29: scope only NodeMin Web Radio notices; never change another link's telemetry.
+final class NmRadioAnnouncements {
+    public static function scope(mixed $scope):string{if(!is_string($scope)||!in_array($scope,['local','global'],true))throw new RuntimeException('Choose Local or Global for Web Radio announcements.');return $scope;}
+    public static function tag(string $actor,string $nonce):string{if(!preg_match('/^[A-Za-z0-9_-]{3,32}$/D',$actor)||!preg_match('/^[a-f0-9]{8}$/D',$nonce))throw new RuntimeException('Invalid radio client identity.');return '0NM-'.$actor.'-'.$nonce;}
+    public static function command(string $node,mixed $scope,string $event,array $nodes):string{
+        $scope=self::scope($scope);if(!preg_match('/^[0-9]{3,10}$/D',$node)||!in_array($node,$nodes,true)||!in_array($event,['connected','disconnected'],true))throw new RuntimeException('Invalid Web Radio announcement.');
+        return 'rpt '.($scope==='local'?'localplay':'playback').' '.$node.' /usr/share/asterisk/sounds/en/rpt/'.($event==='connected'?'connected':'remote_disc');
+    }
+    public static function emit(string $node,string $scope,string $event,array $nodes):void{
+        $command=self::command($node,$scope,$event,$nodes);$p=proc_open(['/usr/sbin/asterisk','-rx',$command],[0=>['file','/dev/null','r'],1=>['pipe','w'],2=>['redirect',1]],$pipes);if(!is_resource($p))throw new RuntimeException('Cannot queue Web Radio announcement.');
+        stream_set_blocking($pipes[1],false);$out='';$deadline=microtime(true)+1;
+        try{do{$out.=stream_get_contents($pipes[1],4097-strlen($out));if(strlen($out)>4096)throw new RuntimeException('Unexpected announcement response.');$status=proc_get_status($p);if(!$status['running'])break;usleep(10000);}while(microtime(true)<$deadline);
+            if($status['running']||$status['exitcode']!==0||preg_match('/No such command|Usage:|Unable|not found/i',$out))throw new RuntimeException('ASL3 did not confirm the announcement request.');
+        }finally{if(proc_get_status($p)['running'])proc_terminate($p,9);fclose($pipes[1]);proc_close($p);}
+    }
+}
