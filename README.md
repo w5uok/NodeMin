@@ -617,6 +617,11 @@ panels, fields, text, borders, sidebar and accent. Edits preview immediately;
 not kept after navigation. Only validated six-digit hexadecimal colors are
 applied. No color choices or credentials are sent to the server.
 
+W5UOK edit 2026-12-30: after **Generate Text to Speech with ASL-TTS** finishes,
+choose **Download file** beside Generate to copy the WAV from the Pi to your computer or phone. The download button remains visible and grayed out until generation succeeds.
+The server copy remains in the announcement library. The same speech section lists saved WAV files from `/mp3`, including generated speech and uploaded WAVs. Choose **Download file** or **Use for announcement**; Use only selects the scheduler file and never starts playback. Downloads require the same
+NodeMin login and Voice Announcements permission and never play or transmit audio.
+
 ## HTTPS Certificate settings
 
 W5UOK edit 2026-12-30: **Settings → HTTPS Certificate** checks this Pi’s hostname,

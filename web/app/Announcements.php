@@ -7,7 +7,8 @@ require_once __DIR__.'/Auth.php';
 
 final class NmAnnouncements {
     const DIRECTORY='/usr/local/share/announcement-manager';
-    const READERS=['list_mp3','list_ul','list_nodes','list_cron','list_announcements'];
+    const READERS=['list_mp3','list_ul','list_nodes','list_cron','list_announcements','download_wav','saved_wavs'];
+    const WAV_LIMIT=33554432;
     const WRITERS=['piper_generate','upload_mp3','announcement','run_announcement','globalplay','delete_announcement','toggle_cron','delete_file','update_announcement'];
     public static function allowed(array $config,string $username): bool {
         $users=$config['announcement_manager_users']??[];
@@ -22,6 +23,24 @@ final class NmAnnouncements {
     public static function jquery(): ?string {
         $path='/usr/share/javascript/jquery/jquery.min.js';
         return is_file($path)&&is_readable($path)&&filesize($path)<=262144?$path:null;
+    }
+    // W5UOK edit 2026-12-30: stream only an authenticated, bounded WAV basename; never run playback.
+    public static function wavName(mixed $filename):string {
+        if(!is_string($filename)||!preg_match('/^[A-Za-z0-9_-][A-Za-z0-9_.-]{0,123}\.wav$/iD',$filename)||str_contains($filename,'..'))throw new InvalidArgumentException('Choose a saved WAV filename.');return $filename;
+    }
+    public static function downloadWav(mixed $filename,string $directory='/mp3'):array {
+        $filename=self::wavName($filename);
+        $path=$directory.'/'.$filename;$before=@lstat($path);
+        if(!$before||is_link($path)||($before['mode']&0170000)!==0100000||$before['size']<44||$before['size']>self::WAV_LIMIT)throw new InvalidArgumentException('That WAV file is unavailable or too large to download.');
+        $stream=@fopen($path,'rb');if(!$stream)throw new InvalidArgumentException('That WAV file is not readable.');
+        try{$now=fstat($stream);if(!$now||$now['ino']!==$before['ino']||$now['dev']!==$before['dev']||$now['size']!==$before['size'])throw new InvalidArgumentException('The WAV file changed. Try the download again.');$head=fread($stream,12);if(strlen($head)!==12||substr($head,0,4)!=='RIFF'||substr($head,8,4)!=='WAVE')throw new InvalidArgumentException('That file is not a WAV recording.');rewind($stream);return ['stream'=>$stream,'name'=>$filename,'size'=>$now['size']];}catch(Throwable $e){fclose($stream);throw $e;}
+    }
+    // W5UOK edit 2026-12-30: bounded on-demand library inventory; read headers only, never generate or play audio.
+    public static function wavLibrary(string $directory='/mp3'):array {
+        if(!is_dir($directory)||!is_readable($directory))throw new RuntimeException('The WAV storage directory is unavailable.');$files=[];$scanned=0;$limited=false;
+        foreach(new DirectoryIterator($directory)as$entry){if(++$scanned>2048){$limited=true;break;}if($entry->isDot()||$entry->isLink()||!$entry->isFile())continue;$name=$entry->getFilename();try{$wav=self::downloadWav($name,$directory);}catch(InvalidArgumentException){continue;}
+            fclose($wav['stream']);if(count($files)>=256){$limited=true;break;}$files[]=['name'=>$name,'bytes'=>$wav['size']];
+        }usort($files,fn($a,$b)=>strnatcasecmp($a['name'],$b['name']));return ['ok'=>true,'files'=>$files,'limited'=>$limited];
     }
     // W5UOK edit 2026-12-29: use installed voices and Piper's WAV output; never invoke radio playback.
     public static function voices(): array {
@@ -158,6 +177,11 @@ final class NmAnnouncements {
         ob_start();try{require $path;$html=ob_get_contents();}finally{ob_end_clean();}
         // W5UOK edit 2026-12-29: clearer speech-section heading; backend action IDs remain unchanged.
         $html=str_replace('Generate Announcement with ASL-TTS','Generate Text to Speech with ASL-TTS',$html);
+        // W5UOK edit 2026-12-30: keep the download visible beside Generate, disabled until a WAV is ready.
+        $html=preg_replace('/(<button\b[^>]*\bid="generate_tts"[^>]*>.*?<\/button>)/is','<div class="tts-generation-actions">$1<a id="tts-download" class="button primary" role="button" aria-disabled="true" tabindex="-1" style="opacity:.55">Download file</a></div>',$html,1,$downloads);
+        if($downloads!==1)throw new RuntimeException('The speech status layout has changed. Review this Announcement Manager version.');
+        $html=preg_replace('/(<div\b[^>]*\bid="tts_status"[^>]*>.*?<\/div>)/is','$1<p id="tts-download-note" class="caption">Generate a WAV file first. Download file copies the WAV from the Pi to your PC; it does not play or transmit audio.</p>',$html,1);
+        $html=preg_replace('/(<p\b[^>]*\bid="tts-download-note"[^>]*>.*?<\/p>)/is','$1<div class="tts-saved-library"><h4>Saved WAV files on the Pi — generated speech and uploads</h4><label for="tts-saved-wavs">WAV files in /mp3</label><select id="tts-saved-wavs"><option value="">Reading saved files...</option></select><div class="button-row"><button id="tts-saved-refresh" type="button" class="button secondary">Refresh files</button><a id="tts-saved-download" class="button primary" role="button" aria-disabled="true" tabindex="-1" style="opacity:.55">Download file</a><button id="tts-saved-use" type="button" class="button secondary" disabled>Use for announcement</button></div><p id="tts-saved-note" class="caption" role="status">Download file copies the selected WAV from the Pi to your PC. Use for announcement only selects it in the Pi scheduler; no audio plays automatically.</p></div>',$html,1);
         $options='';foreach(self::voices()as$name=>$voice)$options.='<option value="'.nm_h($voice['path']).'"'.($name==='en_US-amy-low.onnx'?' selected':'').'>'.nm_h($voice['label']).'</option>';
         if($options==='')$options='<option value="">No installed voice models</option>';
         $html=preg_replace_callback('/(<select\b[^>]*\bid="tts_voice"[^>]*>).*?(<\/select>)/is',fn($m)=>$m[1].$options.$m[2],$html,1,$count);
