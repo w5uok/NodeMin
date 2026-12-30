@@ -77,3 +77,45 @@ final class NmRadioAnnouncements {
         }finally{if(proc_get_status($p)['running'])proc_terminate($p,9);fclose($pipes[1]);proc_close($p);}
     }
 }
+
+final class NmRadioAdmission {
+    public ?NmRadioSocket $front=null;
+    public bool $done=false;
+    private string $buffer='';
+    private ?array $identity=null;
+    private float $deadline;
+    private bool $closing=false;
+    public function __construct(public mixed $stream,float $now){stream_set_blocking($stream,false);$this->deadline=$now+3;}
+    public static function handshake(string $raw):array {
+        if(strlen($raw)>16384||!str_contains($raw,"\r\n\r\n"))throw new RuntimeException('Invalid radio handshake.');
+        [$head,$rest]=explode("\r\n\r\n",$raw,2);$lines=explode("\r\n",$head);$first=array_shift($lines);$h=[];
+        foreach($lines as$l){if(!str_contains($l,':'))throw new RuntimeException('Invalid radio handshake.');[$k,$v]=explode(':',$l,2);$k=strtolower(trim($k));if(isset($h[$k]))throw new RuntimeException('Duplicate radio handshake field.');$h[$k]=trim($v);}
+        $host=$h['host']??'';$key=$h['sec-websocket-key']??'';
+        if($first!=='GET / HTTP/1.1'||!preg_match('/^(?:[A-Za-z0-9.-]+|\[[a-fA-F0-9:]+\])(?::[0-9]{1,5})?$/D',$host)||strtolower($h['origin']??'')!==strtolower('https://'.$host)||strtolower($h['upgrade']??'')!=='websocket'||!in_array('upgrade',array_map('trim',explode(',',strtolower($h['connection']??''))),true)||($h['sec-websocket-version']??'')!=='13'||strlen(base64_decode($key,true)?:'')!==16)throw new RuntimeException('Invalid radio origin or handshake.');
+        if(!preg_match('/(?:^|;\s*)nodemin1=([A-Za-z0-9,-]{16,128})(?:;|$)/',$h['cookie']??'',$m))throw new RuntimeException('NodeMin login required.');
+        return ['sid'=>$m[1],'key'=>$key,'rest'=>$rest];
+    }
+    public function step(float $now,callable $authenticate,callable $validate):?array {
+        if($this->done)return null;
+        try{
+            if($now>$this->deadline)throw new RuntimeException('Radio request timed out.');
+            if($this->closing){$this->front->flush();if($this->front->out==='')$this->close();return null;}
+            $chunk=@fread($this->stream,8192);if($chunk===false||($chunk===''&&feof($this->stream)))throw new RuntimeException('Radio disconnected.');
+            if(!$this->front){
+                $this->buffer.=$chunk;if(strlen($this->buffer)>16384)throw new RuntimeException('Radio handshake exceeded its limit.');
+                if(!str_contains($this->buffer,"\r\n\r\n"))return null;
+                $h=self::handshake($this->buffer);$this->identity=['sid'=>$h['sid'],'session'=>$authenticate($h['sid'])];$this->buffer='';
+                $this->front=new NmRadioSocket($this->stream,true);$this->front->buffer=$h['rest'];
+                $accept=base64_encode(sha1($h['key'].'258EAFA5-E914-47DA-95CA-C5AB0DC85B11',true));
+                $this->front->out="HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: $accept\r\n\r\n";
+            }else{$this->front->buffer.=$chunk;if(strlen($this->front->buffer)>16384)throw new RuntimeException('Radio request exceeded its limit.');}
+            $this->front->flush();$f=$this->front->next();if($f===null)return null;
+            if($f[0]!==1)throw new RuntimeException('Radio setup request required.');
+            $hello=json_decode($f[1],true,8,JSON_THROW_ON_ERROR);$validate($hello,$this->identity['session']);
+            if(($hello['takeover']??false)===true){$this->done=true;return $this->identity+['front'=>$this->front,'hello'=>$hello];}
+            $this->front->json(['type'=>'error','code'=>'radio_busy','message'=>'Another device or browser tab is already connected to Web Radio.']);$this->front->flush();$this->closing=true;$this->deadline=$now+.5;
+        }catch(Throwable){$this->close();}
+        return null;
+    }
+    public function close():void{if(is_resource($this->stream))fclose($this->stream);$this->done=true;}
+}

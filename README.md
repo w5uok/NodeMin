@@ -633,7 +633,14 @@ in addition to the independent heartbeat and selected transmit limits below.
 
 W5UOK edit 2026-12-29. **Development-node testing is still required before
 unattended or production use.** This first version allows one active browser
-audio session per server. Phone/tablet testing and USB PTT remain future work.
+audio session per server. If another device is connected, a prominent notice appears
+below PTT. Tap PTT or Connect receive audio to open a centered confirmation.
+Cancel leaves the other device connected; **Disconnect other device & connect here**
+requests an authenticated takeover. The server releases the old PTT and hangs up
+its call before starting the new receive connection. A fresh PTT press is required
+to transmit. The replaced device does not automatically take the connection back.
+If release cannot be confirmed, the takeover is refused. Physical phone/tablet
+testing and USB PTT remain future work.
 
 The audio path is:
 
