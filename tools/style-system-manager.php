@@ -1,5 +1,6 @@
 <?php
-// W5UOK edit 2026-12-29: optional, reversible styling for an installed System Manager.
+// Legacy recovery utility only: retained so older external-manager theme records can be undone.
+// The beta uses native NodeMin pages. This tool is not part of normal setup.
 declare(strict_types=1);
 if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
 

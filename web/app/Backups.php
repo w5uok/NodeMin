@@ -1,6 +1,7 @@
 <?php
 // W5UOK edit 2026-12-30: bounded, allowlisted configuration archives; never extract arbitrary paths or restart radio services.
 declare(strict_types=1);if(PHP_SAPI!=='cli'){http_response_code(404);exit;}
+require_once __DIR__.'/Release.php';
 final class NmBackups {
     public const STORE='/var/backups/nodemin/station';
     public const INBOX='/var/lib/nodemin/web/backup-transfer';
@@ -41,7 +42,7 @@ final class NmBackups {
         try{self::need($zip->open($dest,ZipArchive::CREATE|ZipArchive::EXCL)===true,'Cannot create station archive.');$opened=true;$files=[];
             foreach($paths as$i=>$p){$source=$this->at('/'.$p);$st=lstat($source);$tmp=$work.'/'.$i;$n=self::copyFile($source,$tmp,self::FILE_MAX);if($p==='etc/nodemin/config.json'&&$this->prefix===''){if(!defined('NODEMIN'))define('NODEMIN',true);$defaults=require __DIR__.'/settings.php';$c=json_decode(file_get_contents($tmp),true,32,JSON_THROW_ON_ERROR);foreach(['station_name','callsign','location']as$key)if(!isset($c['station'][$key])&&is_string($defaults[$key]??null))$c['station'][$key]=$defaults[$key];file_put_contents($tmp,self::json($c));$n=filesize($tmp);}$files[]=['path'=>$p,'group'=>self::group($p),'bytes'=>$n,'sha256'=>hash_file('sha256',$tmp),'mode'=>$st['mode']&0777];self::need($zip->addFile($tmp,'files/'.$p),'Cannot add backup file.');$zip->setCompressionName('files/'.$p,ZipArchive::CM_STORE);}
             $components=[];foreach(['radio','terminal','system','files','announcements']as$c)$components[$c]=is_file($this->at('/var/lib/nodemin/install/'.$c.'-install.json'));
-            $manifest=['format'=>'nodemin-station-backup','schema'=>1,'created_utc'=>gmdate('c'),'hostname'=>gethostname()?:'unknown','nodemin_version'=>'0.1.0','kind'=>$kind,'components'=>$components,'files'=>$files,'recovery'=>'Install ASL3 and the same or compatible NodeMin release, enable the listed optional components, then upload and preview this backup. Restore does not install software, restart Asterisk, restore Linux accounts, network/firewall rules, certificates or third-party applications.'];
+            $manifest=['format'=>'nodemin-station-backup','schema'=>1,'created_utc'=>gmdate('c'),'hostname'=>gethostname()?:'unknown','nodemin_version'=>NmRelease::VERSION,'kind'=>$kind,'components'=>$components,'files'=>$files,'recovery'=>'Install ASL3 and the same or compatible NodeMin release, enable the listed optional components, then upload and preview this backup. Restore does not install software, restart Asterisk, restore Linux accounts, network/firewall rules, certificates or third-party applications.'];
             self::need($zip->addFromString('manifest.json',self::json($manifest)),'Cannot write archive manifest.');self::need($zip->close(),'Cannot finish station archive.');$opened=false;self::need(filesize($dest)<=self::MAX,'Backup archive exceeds 128 MiB.');chmod($dest,0600);$this->validate($dest);return ['ok'=>true,'id'=>$id,'message'=>'Backup created. Download it to your PC and store it securely.'];
         }catch(Throwable $e){if($opened)$zip->close();if(is_file($dest))unlink($dest);throw $e;}finally{foreach(glob($work.'/*')?:[]as$p)unlink($p);rmdir($work);}
     }

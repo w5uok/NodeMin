@@ -33,7 +33,7 @@ ASL3 native archives and cloud restores remain managed by its own backup tools. 
 ## Recover after a crash
 
 1. Reinstall ASL3 on the Pi, then the same or a compatible NodeMin release. Create a temporary NodeMin administrator to sign in.
-2. Reinstall the NodeMin components previously used, including radio (`sudo sh radio-install.sh`) and terminal (`sudo sh terminal-install.sh`) when applicable. Reinstall announcement dependencies and any third-party applications separately. Restore does not install software.
+2. Reinstall the NodeMin components previously used, including radio (`sudo sh radio-install.sh`) and terminal (`sudo sh terminal-install.sh`) when applicable. Native Voice Announcements is bundled. Reinstall optional Piper voice models and any third-party applications separately. Restore does not install software.
 3. In the NodeMin installer folder run `sudo sh backup-install.sh`. This installs Debian PHP ZIP support, prepares protected transfer storage and applies NodeMin-only Apache upload limits. It reloads Apache, never Asterisk.
 4. Upload the saved PC ZIP. Upload validates it; it does not change station configuration.
 5. Choose **Preview restore**. Check the source hostname and the Add/Replace/Unchanged file list, especially when restoring to replacement hardware or another node.

@@ -13,7 +13,7 @@ $model = [
     'health' => ['hostname'=>'example-node','uptime_seconds'=>184680,'memory_percent'=>14.8,'temperature_f'=>118.4,'load'=>[0.05,0.04,0.03]],
     'applications' => nm_applications('/nonexistent-preview'), 'preview'=>true, 'user'=>'preview','csrf'=>'',
 ];
-foreach ($model['applications'] as &$application) $application['available'] = in_array($application['name'], ['NodeMin System Manager','NodeMin Help','SkywarnPlus-NG'], true);
+foreach ($model['applications'] as &$application) $application['available'] = in_array($application['name'], ['NodeMin System Manager','NodeMin Voice Announcements','NodeMin File Loader & Editor','NodeMin Asterisk Service View','NodeMin Help','SkywarnPlus-NG'], true);
 unset($application);
 foreach (['overview','links','diagnostics','lsnodes','radio','terminal','asterisk','applications','settings','help'] as $view) {
     ob_start(); nm_render($model, $view); $html = ob_get_clean();

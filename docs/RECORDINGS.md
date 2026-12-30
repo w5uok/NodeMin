@@ -3,10 +3,11 @@
 W5UOK edit 2026-12-30.
 
 **Record a WAV or MP3 file** is available on Web Radio and Voice Announcements.
-Choose the output format before recording. Both formats use the selected
-microphone, speakers and volume. Capture is limited to 60 seconds. Disconnect the
-live Web Radio call before recording; recording, review and file management never
-activate PTT or send audio to ASL3.
+Choose the output format before recording. Voice Announcements records only its
+selected microphone. Web Radio also offers Incoming node audio and Both while
+connected, and uses the devices selected in Talk with your station. Capture is
+limited to 60 seconds. Recording, ordinary review and file management never key
+PTT. Web Radio alone has a separate, explicitly confirmed Play over radio action.
 
 WAV output is 16-bit mono PCM at 16 kHz. MP3 output is mono 16 kHz / 64 kbit/s,
 encoded in an on-demand browser worker using the separately served LGPL LAME

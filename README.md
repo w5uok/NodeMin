@@ -2,7 +2,10 @@
 
 **Your radio. Your nodes. One dashboard.**
 
-W5UOK edit 2026-12-29 / v0.1.0 foundation alpha.
+W5UOK / **v0.2.0-beta.1** / December 30, 2026.
+
+**Beta release:** the bundled tools are ready for community testing. Review
+[release notes](docs/RELEASE_NOTES.md) and keep a station backup before updating.
 
 NodeMin is a **standalone PHP dashboard for ASL3 on Debian**. It has its own
 website, login, configuration, and direct ASL3 status adapter. It does not need
@@ -20,7 +23,7 @@ The supplied reference dashboard ZIP was used only to understand the requested
 layout direction. Its screenshots, branding, storefront assets, and source code
 are not included in NodeMin.
 
-## What works in this foundation
+## Included in this beta
 
 - Optional [SkywarnPlus-NG integration](docs/SKYWARN_NG.md): detect/install NG and open
   its own dashboard, with developer credit and preserved legacy backups.
@@ -35,18 +38,15 @@ are not included in NodeMin.
 - Direct, read-only ASL3 AMI snapshots for configured local nodes: RX/COS, radio
   PTT state, linked node numbers, direction, connection duration, and link state.
 - Node Link/Controls: Connect, Disconnect, Monitor, Local Monitor, Permanent,
-  DTMF, Lookup, Rpt Stats, Bubble Chart, Control and Favorites.
-- Browser microphone recording, local review, and PCM WAV export (16-bit mono,
-  16 kHz), capped at 60 seconds and 4 MiB of captured compressed audio.
-  Recordings are not uploaded to the node. **Save WAV as...** opens a filename
-  and folder picker in supporting browsers. **Download WAV** uses the browser's
-  normal download settings; enable "ask where to save" to choose a folder when
-  a native save picker is unavailable. Disconnect live radio before recording.
-  Recording uses the microphone selected under **Talk with your station**.
-  Review playback uses that section's selected speakers and speaker volume;
-  there is no separate recorder device selector. The recording section includes
-  a footnote explaining these shared settings. Output-routing failures are shown
-  on the page instead of silently playing through a different device.
+  DTMF, Lookup, Bubble Chart and Favorites. Reports and radio-changing Control
+  items are on Diagnostics.
+- Web Radio with IAX2 receive/transmit, selected microphone/speakers, PTT and
+  1/3/5-minute transmit limits. Recording supports Microphone, Incoming node
+  audio or Both, with WAV/MP3 review, PC download and confirmed Play over radio.
+- Voice Announcements has its own microphone-only recorder and device selectors.
+  Finished recordings from either page can be staged privately on the Pi for
+  seven days, downloaded to a PC or explicitly kept in the announcement library.
+  Recording and ordinary review do not key PTT.
 - Optional links to separately installed applications without sharing their logins.
 - Bundled native System Manager: firewall reports/editing with timed rollback,
   host usage, connections and access history, using NodeMin's login and permissions.
@@ -55,9 +55,9 @@ are not included in NodeMin.
   microphone recording, saved-audio downloads and NodeMin authentication.
 - Isolated installer, private backups, update guards, and uninstaller.
 
-**Not implemented:** USB PTT, automatic installation of optional application backends,
-and multi-network voice gateways. Those controls are
-disabled or absent. This is not a finished replacement for all station tools.
+**Not included:** hardware USB/Bluetooth PTT integration, unattended installation
+of every third-party application, or multi-network voice gateways. SkywarnPlus-NG
+has its own explicit optional installer. Beta testing continues across devices.
 
 AMI supplies node status. **IAX2 carries live Web Radio audio into ASL3** when
 the optional bridge below is installed. Browser audio uses a secure WebSocket
@@ -66,7 +66,7 @@ Announcement Manager actions can affect the radio and connected nodes. There is
 no general shell/AMI command endpoint. Settings can create a
 dedicated local AMI account, as described below.
 
-## One-package installation direction
+## One-package installation
 
 ASL3 plus NodeMin is the target. The dashboard, its System Manager backend, and
 the optional Web Radio and Terminal services ship together. NodeMin installs
@@ -79,16 +79,17 @@ To explicitly install Debian prerequisites before running the main installer:
 sudo sh install.sh --install-deps
 ```
 
-## Install on a development node
+## Install the beta on ASL3
 
 Use a test node first. Requires Debian, PHP CLI/web PHP 8.2+, the `www-data`
 account, `/var/www/html`, and a functioning **trusted HTTPS** website. ASL3 is
 needed for radio status; login and the host dashboard can run before AMI is set
-up. The installer does not install packages, obtain certificates, change firewall
-rules, or restart services during a standard dashboard-only install. The optional
-Web Radio setup reloads Asterisk configuration and Apache and starts its own
-small PHP audio bridge. It does not restart Asterisk. HTTPS is enforced for login and browser microphone
-access. Reverse-proxy deployments must set PHP's HTTPS status through trusted
+up. The standard installer provisions the bundled helpers and scheduled cleanup
+jobs. It makes no APT changes unless --install-deps is selected, requests no
+certificate and changes no firewall rules. Managed Apache configuration can be
+reloaded. Optional Web Radio setup also reloads its Asterisk includes and starts
+or refreshes its own PHP bridge; it does not restart Asterisk. HTTPS is required
+for login and microphone access. Reverse-proxy deployments must set PHP's HTTPS status through trusted
 server configuration; NodeMin does not trust client-supplied forwarding headers.
 
 Extract into a new folder in your Debian home directory, outside the web root:
@@ -147,7 +148,7 @@ user's existing NodeMin sessions on their next request.
 setup, and add/reset/remove user forms. Every change requires the current
 administrator's password and a valid request token. Passwords use 12-72 UTF-8
 bytes. Passwords and AMI secrets are never displayed. New users receive dashboard and node-control
-access; System Manager and Announcement Manager still require their explicit
+access; System Manager and Voice Announcements require their explicit
 root-controlled access lists. Removing a user also removes their tool roles.
 The current account and the last administrator cannot be deleted.
 
@@ -341,15 +342,18 @@ and sudo permissions. See **Standalone Terminal** below for setup and removal.
 
 ## Resource approach
 
-PHP does server work. JavaScript is limited to small UI updates, the node request
-loop, and browser audio. There is no database service, framework runtime, Python
-service, new daemon, external font, CDN dependency, or arbitrary shell command
-endpoint. The optional System Manager invokes only four fixed installed helpers
-with array arguments and bounded JSON input/output. Host snapshots refresh manually. Audio processing and recording are
-in the browser. No automatic server-side audio archive is created.
+PHP handles server work; browser JavaScript handles the interface and audio DSP.
+NodeMin adds no database service, frontend framework, external font or CDN.
+The bundled System Manager uses five fixed helpers with bounded requests. Radio
+and Terminal use optional PHP services only when enabled. The announcement
+scheduler checks once per minute; temporary recordings use a daily cleanup timer.
+There is no continuous recording or background audio archive. User-finished
+recordings are staged for seven days; explicitly saved library files remain
+until removed. Piper generation and SoX conversion run only when requested.
 
-Pi CPU, RAM, SD-card writes, and audio latency are not yet benchmarked. Bounds and
-caching reduce work; they are not a measured performance guarantee.
+Shared caches and bounds reduce work. Overall Pi CPU, RAM, SD-card writes and
+radio latency are not yet benchmarked across hardware; beta is not a performance
+or unattended-operation guarantee.
 
 ## NodeMin File Loader & Editor
 
@@ -499,9 +503,10 @@ cd ~/nodemin
 sudo sh install.sh --uninstall
 ```
 
-Only managed NodeMin website files are removed. Other websites and unknown files
-in the NodeMin folder are preserved. Accounts, private configuration, sessions,
-and cache remain for recovery. If managed files were modified, uninstall stops;
+The full uninstaller removes NodeMin-managed website files, native backend
+helpers and optional NodeMin services, including the voice schedule runner. It
+pauses retained announcement schedules. Other websites and unknown files in the
+NodeMin folder are preserved. Accounts, settings, audio and recovery data remain. If managed files were modified, uninstall stops;
 after reviewing those edits, this option makes private backups and removes them:
 
 ```bash
@@ -511,10 +516,24 @@ sudo sh install.sh --uninstall --force
 ## Development checks
 
 Node.js is a developer test tool only; it is not needed on the Pi.
+After source edits, regenerate the manifest and previews. Build the complete
+versioned ZIP using PHP ZIP support, then validate it before publishing:
+
+```bash
+php tools/manifest.php
+php tools/render-preview.php
+php tools/package.php
+php tools/check-package.php
+```
 
 ```bash
 sudo php tests/run.php
 sudo php tests/administration.php
+sudo php tests/native-announcements.php
+sudo php tests/announcement-install.php
+sudo php tests/backups.php
+node tests/announcement-download.cjs
+node tests/announcement-library.cjs
 sudo php tests/node-controls.php
 node tests/node-controls.cjs
 sudo php tests/wireguard.php
@@ -525,15 +544,17 @@ node tests/recording.cjs
 node tests/standalone.cjs
 php tools/render-preview.php
 php tools/manifest.php
+php tools/check-package.php
 ```
 
 The standalone HTTP tests run a temporary PHP server and a simulated AMI server
 on loopback. No live ASL3, radio, or production files are used. Temporary fixture
 HTTPS flags exist only in the test router; do not deploy that test router.
-Linux filesystem ownership, Apache/TLS, real phones, and live-node integration
-still require development-node testing. The automated headless Chrome visual
-check was unavailable in the development environment because its GPU process
-could not start; inspect the included preview on your devices.
+Linux ownership, Apache/TLS and integration checks also ran on the development
+Pi. Native Voice Announcements local playback and global playback to a linked
+node were confirmed by an operator on December 30, 2026. Browser layout was
+reviewed in Chrome. Continue testing your own hardware and phone/browser;
+isolated tests do not certify every station.
 
 See `docs/ROADMAP.md` for the independent NodeMin development plan.
 
@@ -541,11 +562,23 @@ See `docs/ROADMAP.md` for the independent NodeMin development plan.
 
 Source repository: https://github.com/w5uok/NodeMin
 
-For installation without Git, download `downloads/nodemin-foundation-0.1.0-shell.zip`
-from this repository, extract it, and use `sudo sh install.sh` as described above.
-The archive includes the current testing updates. This is an alpha for testing, not a
-finished radio console. GitHub hosts the source; run the PHP website on Debian,
-not GitHub Pages.
+For installation without Git, download the complete
+[nodemin-0.2.0-beta.1.zip](downloads/nodemin-0.2.0-beta.1.zip), extract it outside
+the web root, then run the included shell installer:
+
+```bash
+unzip nodemin-0.2.0-beta.1.zip
+cd nodemin
+sudo sh install.sh --check
+sudo sh install.sh
+```
+
+If `unzip` is missing, install it with `sudo apt install unzip`.
+If NodeMin prerequisites are missing, use `sudo sh install.sh --install-deps`.
+Web Radio and Terminal are optional bundled services; select
+`--with-radio --with-terminal` if wanted. The archive, source and release notes
+use the same beta version. GitHub hosts the source and downloads; run the PHP
+website on Debian, not GitHub Pages.
 
 Git is optional. To use it on Debian:
 
@@ -611,7 +644,7 @@ accept the Let’s Encrypt agreement before requesting a certificate. Existing A
 Apache configuration is backed up; certificates and renewals are preserved when
 NodeMin is removed. See [HTTPS setup and recovery](docs/HTTPS.md).
 
-## Live IAX2 Web Radio (experimental)
+## Live IAX2 Web Radio (beta)
 
 W5UOK edit 2026-12-29: the installer explicitly loads `app_senddtmf.so`
 and verifies that its `PlayDTMF` manager action is available. This is required
@@ -625,16 +658,16 @@ releases the server PTT. If a requested release is not acknowledged within
 1.5 seconds, the browser disconnects its radio call. These protections are
 in addition to the independent heartbeat and selected transmit limits below.
 
-W5UOK edit 2026-12-29. **Development-node testing is still required before
-unattended or production use.** This first version allows one active browser
+W5UOK edit 2026-12-30. **Development-node testing is still required before
+unattended or production use.** This beta supports one active browser
 audio session per server. If another device is connected, a prominent notice appears
 below PTT. Tap PTT or Connect receive audio to open a centered confirmation.
 Cancel leaves the other device connected; **Disconnect other device & connect here**
 requests an authenticated takeover. The server releases the old PTT and hangs up
 its call before starting the new receive connection. A fresh PTT press is required
 to transmit. The replaced device does not automatically take the connection back.
-If release cannot be confirmed, the takeover is refused. Physical phone/tablet
-testing and USB PTT remain future work.
+If release cannot be confirmed, the takeover is refused. Phone/tablet compatibility testing continues; USB/Bluetooth PTT integration
+remains future work.
 
 The audio path is:
 
@@ -699,13 +732,15 @@ setup may remain loaded until the next Asterisk restart after removal.
    radio is connected. Keep the original radio tab open; closing or reloading
    it disconnects audio. **Disable microphone** stops the microphone explicitly.
    **Disconnect** stops automatic reconnection until you choose Connect or open
-   the page again. Use Disconnect before making a local recording.
+   the page again. Web Radio recording can capture the live connection; the
+   Voice Announcements recorder stays separate and microphone-only.
 
 The browser uploads only 8 kHz G.711 mu-law frames while PTT is acknowledged.
 Audio is decoded/resampled on the user's device. The PHP service relays bytes
 and does not archive recordings. Its buffers are bounded; delayed network
-audio disconnects instead of building a long transmission queue. Local
-recording is disabled while live radio is connected. Use a headset for testing.
+audio disconnects instead of building a long transmission queue. The Web Radio recorder supports the live receive connection without keying PTT;
+only its explicit Play over radio action transmits a recording. Use a headset
+for testing.
 
 ### Access and PTT protection
 

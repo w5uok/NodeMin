@@ -2,7 +2,8 @@
 // W5UOK edit 2026-12-29: small PHP view-model layer; no command execution.
 declare(strict_types=1);
 if (!defined('NODEMIN')) { http_response_code(404); exit; }
-const NM_VERSION = '0.1.0';
+require_once __DIR__.'/Release.php';
+const NM_VERSION = NmRelease::VERSION;
 function nm_h(mixed $value): string { return htmlspecialchars((string)$value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); }
 function nm_headers(): void {
     header('Content-Type: text/html; charset=utf-8');

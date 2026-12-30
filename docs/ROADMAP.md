@@ -1,58 +1,63 @@
 # NodeMin development plan
 
-W5UOK edit 2026-12-29. Project name: **NodeMin**.
+W5UOK / 0.2.0-beta.1 / December 30, 2026.
 
-## Architecture decision
+## Current beta
 
-NodeMin is independent from the start. Its own website lives at `/nodemin/`,
-alongside other applications. It owns its authentication, configuration, APIs,
-PHP templates, CSS, and browser code. It connects to ASL3 directly. Supermon can
-be installed, absent, or removed without breaking the NodeMin core. Optional
-application shortcuts do not make those applications dependencies.
+NodeMin is an independent PHP dashboard for ASL3. It owns its website, login,
+settings, templates, browser assets and native helpers. Supermon, Allmon,
+Freeloader and a separate Announcement Manager are not required.
 
-PHP is the primary server language. Only browser audio and small UI interactions
-need JavaScript. Protocol-specific adapters isolate ASL3 and future networks
-from the view templates. Site configuration and credentials live outside the web
-root. Browser audio is not pushed through long-running normal PHP page requests.
+Implemented in the complete package:
 
-## Development sequence
+- Responsive dashboard, themes, host information, weather and live node links.
+- Node Link/Controls, Favorites, Diagnostics and an independent local AMI account.
+- Native System Manager, Firewall & Routing, System Status, Access History,
+  Backup & Restore, File Loader & Editor, Asterisk Service View and Help.
+- Native Voice Announcements: speech, uploads, downloads, installed audio,
+  local/global radio playback and editable numeric schedules. Local and global
+  announcement speech were confirmed on the development station.
+- Optional IAX2 Web Radio with browser receive/transmit and device choices;
+  microphone/incoming/mixed recording and confirmed recorded-audio transmission.
+- Optional native browser Terminal using Linux SSH authentication.
+- Explicit optional installation and dashboard links for upstream SkywarnPlus-NG.
 
-1. **Foundation:** original responsive layout, independent accounts, station
-   configuration, real host snapshots, direct read-only ASL3 node snapshots.
-   This alpha includes the first implementation and isolated tests. Review
-   desktop/phone layout and verify on a Debian development node next.
-2. **Node management:** verified connect/disconnect/favorites and a narrowly
-   scoped control API, with permissions, CSRF checks, and audit records.
-3. **Native tools:** System Manager pages and the Announcement Manager workspace
-   now share the NodeMin login with separate root-managed permissions and reuse
-   their installed backends. Automatic backend installation and Freeloader
-   integration remain future work.
-4. **Web Radio:** browser microphone/speaker, live receive, IAX2 voice bridge,
-   bounded audio buffers, one transmitter at a time, server-side PTT timeout,
-   disconnect/unkey behavior, and recorded-message transmission. The alpha only
-   records/reviews/downloads locally; it cannot transmit.
-5. **USB PTT:** press/hold to transmit, release to stop, with explicit cancellation
-   and timeout behavior. Confirm whether hardware attaches to the browser device
-   or the Pi. Keyboard-style USB switches are the initial compatibility direction;
-   other USB interfaces and mobile hardware still need testing.
-6. **Optional networks:** EchoLink, SVXLink, DMR BrandMeister/TGIF, YSF, D-STAR,
-   NXDN, P25, M17. Each needs its own tested connector and, where applicable,
-   codec/gateway. These are goals, not advertised supported modes. Browser-only
-   operation does not remove server-side gateway or codec requirements.
+See [release notes](RELEASE_NOTES.md) for scope, updating and beta limits.
 
-## Resource acceptance
+## Next work
 
-Prefer one selected network at a time. Measure idle and active CPU, RAM, network
-traffic, SD-card writes, audio latency, and recovery behavior on actual Pi
-hardware. Do not claim a resource budget until measurements exist. Keep optional
-features off until needed. Avoid continuous audio recording, unbounded history,
-busy polling, heavy animations, and large frontend dependencies.
+Continue community testing on Pi models, radio interfaces, Android/iOS browsers
+and PC browsers. Measure idle/active CPU, RAM, network traffic, SD-card writes,
+audio latency and recovery. Fix reported failures before declaring a stable
+release. No overall resource budget has been certified yet.
 
-## Compatibility and source reference
+USB/Bluetooth PTT integration is not implemented. Keyboard-style buttons and
+browser-supported HID/Bluetooth devices need separate compatibility and release
+safety testing. No device is advertised as supported merely because it pairs.
 
-The ASL3 status adapter follows the current upstream `RptStatus` `XStat` and
-`NodeStat` response fields, implemented here without copying the upstream code:
+Additional radio networks such as DMR, YSF, D-STAR, NXDN, P25, M17 and SVXLink
+require separately designed, tested gateways and codecs where applicable. They
+are future work rather than supported direct browser modes.
+
+## Architecture and resource rules
+
+PHP remains the primary server language. Browser JavaScript handles interaction
+and audio DSP. Radio and terminal use optional bounded PHP services; ordinary
+PHP page requests do not hold open audio sessions. Other native reports are
+on demand or use shared, bounded caches. Scheduled announcements use a once-per-
+minute check; temporary recordings use a daily cleanup job.
+
+Keep configuration and credentials outside the website, validate exact privileged
+operations, preserve backups and avoid continuous recording, unbounded history,
+heavy frontend frameworks and needless polling. ASL3's existing supported tools
+remain responsible for its OS/network/radio functions where documented.
+
+## Source references
+
+The original ASL3 adapter follows upstream RptStatus XStat/NodeStat fields:
 https://github.com/AllStarLink/app_rpt/blob/master/apps/app_rpt/rpt_manager.c
 
-The independent web UI is original. The supplied dashboard screenshot archive
-is a private visual reference, not a code dependency or redistributed asset.
+The NodeMin interface and native announcement backend are original code. A
+privately supplied dashboard archive was a visual reference only; it is not a
+code dependency or redistributed asset. Optional third-party components retain
+their own attribution and licenses.
