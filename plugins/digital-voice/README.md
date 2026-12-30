@@ -41,8 +41,11 @@ sudo php plugins/digital-voice/manage.php disable
 sudo sh plugins/digital-voice/uninstall.sh
 ```
 
-The stable base installer and Applications menu are not changed by this preview.
-Use the direct URL above. Separate menu/plugin-catalog integration is a later step.
+Updated NodeMin pages detect this plugin and add Digital Voice to Applications
+and the left menu, including its Disabled or Read-only label. Both links open
+the same dashboard tab and do not activate the plugin. Without the plugin files,
+these optional shortcuts are omitted. The stable beta download is unchanged;
+this navigation integration is on the optional-plugins development branch.
 Core NodeMin uninstall does not remove this separately owned plugin: remove the
 plugin first. Its files do not replace core managed files.
 

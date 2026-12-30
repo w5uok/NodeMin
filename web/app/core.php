@@ -52,9 +52,18 @@ function nm_health(): array {
         'disk_percent' => $diskTotal!==false&&$diskTotal>0&&$diskFree!==false?round(max(0,min(100,100*($diskTotal-$diskFree)/$diskTotal)),1):null,
         'load' => $load];
 }
+// W5UOK edit 2026-12-30: optional Digital Voice links inspect files only; never activate the plugin.
+function nm_digital_voice_link(string $website, string $private = '/etc/nodemin'): ?array {
+    if(!is_file($website.'/digital-voice.php')||!is_file($website.'/digital-voice/Status.php'))return null;
+    $file=$private.'/digital-voice.json';$state=is_link($file)?null:json_decode(nm_read($file,4096),true);
+    $enabled=is_array($state)&&($state['schema']??null)===1&&($state['enabled']??null)===true;
+    return ['group'=>'nodemin','name'=>'NodeMin Digital Voice','category'=>'Optional plugin','detail'=>'Open the analog and digital dashboard. '.($enabled?'Read-only status is enabled.':'The plugin is disabled; opening it does not activate services.').' Connection controls remain unavailable.','url'=>'/nodemin/digital-voice.php','available'=>true,'icon'=>'nodes','status'=>$enabled?'Read-only':'Disabled'];
+}
 function nm_applications(string $parent = '/var/www/html'): array {
     // W5UOK edit 2026-12-30: NodeMin tools first; third-party tools below, without Supermon/Freeloader shortcuts.
+    $digitalVoice=nm_digital_voice_link($parent.'/nodemin');
     return [
+        ...($digitalVoice===null?[]:[$digitalVoice]),
         ['group'=>'nodemin','name'=>'NodeMin System Manager','category'=>'NodeMin tools','detail'=>'Open Firewall, System Status and Access History from a dedicated management page. Uses your NodeMin login; administrator authorization is required.','url'=>'/nodemin/system-manager.php','available'=>is_file('/usr/local/sbin/nodemin-firewall-readonly')&&is_file('/usr/local/sbin/nodemin-system-readonly')&&is_file('/usr/local/sbin/nodemin-firewall-editor')&&is_file('/usr/local/sbin/nodemin-firewall-audit'),'icon'=>'shield'],
         ['group'=>'nodemin','name'=>'NodeMin Voice Announcements','category'=>'Station audio','detail'=>'Generate, upload, schedule and play announcements. Bundled PHP tools using your authorized NodeMin login.','url'=>'/nodemin/announcement-manager.php','available'=>is_file('/usr/local/sbin/nodemin-announcements'),'icon'=>'speaker'],
         ['group'=>'nodemin','name'=>'NodeMin File Loader & Editor','category'=>'NodeMin tools','detail'=>'Upload, download and edit selected ASL3 and website text files with line numbers, search and private backups. Administrator unlock required.','url'=>'/nodemin/file-editor.php','available'=>is_file('/usr/local/sbin/nodemin-files'),'icon'=>'settings'],

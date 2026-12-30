@@ -15,8 +15,10 @@ The responsive dashboard includes a sample-data preview, fixed-unit service
 states, identity/mode/route readiness checks, NodeMin administrator authentication,
 manual refresh with a shared bounded cache, and a separate ownership-checked
 uninstaller. No sudo rule, daemon, timer or cron entry is added. The existing
-DVSwitch software is preserved. Core installer/menu integration and approved
-operating profiles remain future work; use the documented direct URL for now.
+DVSwitch software is preserved. Updated NodeMin pages detect the installed plugin
+and add shortcuts to Applications and the left menu, including a Disabled or
+Read-only label. Opening these links does not activate the plugin. Backend
+package installation and approved operating profiles remain future work.
 
 The design below governs later stages, including any backend-package installer.
 
