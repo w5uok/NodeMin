@@ -173,7 +173,7 @@ root-only audit records are kept in `/var/lib/nodemin/install/user-administratio
 Uninstall removes that exact sudo rule along with the website; private accounts,
 configuration and recovery copies remain.
 
-Idle sessions expire after one hour; background status requests do not extend
+Idle sessions expire after two hours; background status requests do not extend
 the activity timer. Five failed logins per client address within a 15-minute window block further
 attempts until that window expires. Reverse-proxy clients share an address unless a trusted deployment
 is configured; do not loosen this using untrusted HTTP headers.
@@ -290,7 +290,7 @@ Other buttons:
 Every signed-in NodeMin account can use node commands and edit favorites. There
 is no separate node-control password, unlock form, operator role or expiring
 control authorization. The root helper independently checks the actual website
-session file, account identity, password version and one-hour inactivity limit.
+session file, account identity, password version and two-hour inactivity limit.
 It parses only scalar session records and never unserializes session objects.
 Logout, session removal and password changes revoke node-control access. PHP
 session identifiers are never returned by the control API. Older
@@ -385,11 +385,8 @@ backend for operations such as library management and scheduling. NodeMin provid
 the authenticated entry point, layout, recording, direct Piper generation and WAV
 downloads. Original N5AD attribution is retained for the reused components.
 
-Applications opens `/nodemin/announcement-manager.php` in a new tab. This uses
-your NodeMin session and the installed N5AD Announcement Manager in
-`/usr/local/share/announcement-manager/`; Supermon and Allmon3 browser sessions
-are not required for the NodeMin entry point. The original backend URLs retain
-their original authentication and are not modified by this integration.
+Open **NodeMin Voice Announcements** from Applications. It opens in a new tab
+and uses your authorized NodeMin login.
 
 Root/sudo must authorize account names in the existing private
 `/etc/nodemin/config.json`, for example this additional top-level setting:
@@ -402,7 +399,7 @@ Access is denied by default and is checked on every page, list and operation.
 The existing installer-managed announcement node list and file/cron validators
 remain in use. Playback, generation, uploads, deletion and scheduling require
 POST plus the current NodeMin request token. Unknown backend operations are
-refused. NodeMin logout and the one-hour idle timeout also lock this workspace.
+refused. NodeMin logout and the two-hour idle timeout also lock this workspace.
 
 The existing announcement backend and audio helpers must already be installed.
 The page uses Debian's local jQuery rather than downloading a CDN script; if it
@@ -444,7 +441,7 @@ Its cards open separate **Firewall** (`system-firewall.php`), **System Status**,
 and login-history pages now live under `/nodemin/` and use the same NodeMin
 session and account password. No Supermon web session or second manager password
 is needed on these NodeMin pages. Logout, account password resets, and the
-one-hour idle timeout invalidate access; background snapshots do not keep the
+two-hour idle timeout invalidate access; background snapshots do not keep the
 session unlocked. CSRF validation and the backend's preview, temporary apply,
 two-minute rollback, and explicit confirmation remain in force.
 
@@ -747,7 +744,7 @@ recording is disabled while live radio is connected. Use a headset for testing.
 
 The bridge binds only to 127.0.0.1:9077; Asterisk media HTTP binds only to
 127.0.0.1:8088. Apache exposes only the same-origin HTTPS radio socket. The
-broker validates the existing NodeMin session, password version, one-hour
+broker validates the existing NodeMin session, password version, two-hour
 inactivity limit, origin, CSRF token and configured node before creating a
 call. Password changes, account deletion, logout, or expired login disconnect
 audio. No IAX2/AMI secret or general shell/AMI command endpoint is exposed.
@@ -932,7 +929,7 @@ radio connection or a permanently running application shell. A suspended mobile
 browser or sleeping device may pause audio; browser autoplay permission still
 applies. Native WebSocket ping/pong monitors receive connectivity separately from
 JavaScript transmit heartbeats, so background timer throttling alone does not
-end receive. Logout, revoked credentials and the one-hour login expiry still
+end receive. Logout, revoked credentials and the two-hour login expiry still
 close the radio connection. No audio is recorded by this change.
 
 ### Web Radio connection announcement scope
@@ -1020,3 +1017,5 @@ W5UOK edit 2026-12-30: System Manager now provides administrator-only station ar
 W5UOK edit 2026-12-30: Create backup also runs ASL3’s native backup and AllStarLink upload using its configured node identity. NodeMin reports native local/cloud results separately; the larger NodeMin ZIP remains a separate PC-download archive. See the backup guide for native setup and the 2 MB cloud limit.
 
 W5UOK edit 2026-12-30: Web Radio recording can capture the microphone, incoming node audio, or both. Its review panel also offers explicitly confirmed Play over radio and Stop controls through the existing IAX2 connection. Other recorders remain unchanged. See [recording behavior and limits](docs/RECORDINGS.md).
+
+W5UOK edit 2026-12-30: NodeMin website login now expires after **two hours of inactivity**. Pages, node controls, Web Radio authentication and terminal authentication share the same policy. Background status/audio traffic does not extend it. File Editor retains its separate two-hour unlock deadline; the terminal retains its separate one-hour connection cap.

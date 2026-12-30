@@ -2,6 +2,7 @@
 // W5UOK edit 2026-12-29: bounded ASL3 operator service; no arbitrary CLI or shell commands.
 declare(strict_types=1);
 if(PHP_SAPI!=='cli'&&!defined('NODEMIN')){http_response_code(404);exit;}
+require_once __DIR__.'/SessionPolicy.php';
 final class NmNodeControlService {
     public function __construct(public string $prefix=''){}
     private static function need(bool $ok,string $message):void{if(!$ok)throw new RuntimeException($message);}
@@ -112,12 +113,12 @@ final class NmNodeControlService {
             $config=$this->read($configPath,262144);$users=$this->read($usersPath)['users']??[];$entry=$users[$actor]??null;
             self::need(is_array($entry)&&is_string($entry['version']??null),'NodeMin account no longer exists.');
             $session=$this->loginSession($r['session_id']??'');$now=time();
-            self::need(($session['user']??null)===$actor&&is_string($session['version']??null)&&hash_equals($entry['version'],$session['version'])&&hash_equals($entry['version'],$r['actor_version']??'')&&is_int($session['active']??null)&&$session['active']<=$now+60&&$now-$session['active']<3600,'Sign in to NodeMin again.');
+            self::need(($session['user']??null)===$actor&&is_string($session['version']??null)&&hash_equals($entry['version'],$session['version'])&&hash_equals($entry['version'],$r['actor_version']??'')&&is_int($session['active']??null)&&$session['active']<=$now+60&&$now-$session['active']<NmSessionPolicy::IDLE_SECONDS,'Sign in to NodeMin again.');
             if(($r['operation']??'')==='host-info'){self::need($this->prefix==='','Live host information is disabled in test fixtures.');require_once __DIR__.'/Station.php';return ['ok'=>true,'ports'=>NmStation::ports($config)];}
             if(($r['operation']??'')==='lsnodes-report')return $this->lsnodesReport($r['node']??'',$config);
             $tokenPath=$state.'/radio-sessions.json';$tokens=is_file($tokenPath)?$this->read($tokenPath,262144):[];foreach($tokens as$key=>$record)if(($record['expires']??0)<=$now)unset($tokens[$key]);
             $key=hash('sha256',$r['session_id']);self::need(isset($tokens[$key])||count($tokens)<64,'Too many active node sessions. Try again later.');
-            $t=$tokens[$key]??['ids'=>[],'times'=>[]];$t['expires']=$session['active']+3600;$tokens[$key]=$t;
+            $t=$tokens[$key]??['ids'=>[],'times'=>[]];$t['expires']=$session['active']+NmSessionPolicy::IDLE_SECONDS;$tokens[$key]=$t;
             $node=$r['node']??'';$operation=$r['operation']??'';
             if(in_array($operation,['favorite-save','favorite-delete'],true)){
                 self::plan(['operation'=>'connect','node'=>$node,'target'=>$r['target']??''],$config);$p=$this->path('/etc/nodemin/favorites.ini');$f=self::favoriteData($this->path('/etc/nodemin'));$scope=$r['scope']??'local';self::need(in_array($scope,['general','local'],true),'Select All local nodes or This local node.');$scope=$scope==='general'?'general':$node;$list=$f[$scope]??[];$target=$r['target'];

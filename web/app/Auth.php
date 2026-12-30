@@ -2,9 +2,10 @@
 // W5UOK edit 2026-12-29: independent NodeMin login, CSRF and bounded throttling.
 declare(strict_types=1);
 if (!defined('NODEMIN')) { http_response_code(404); exit; }
+require_once __DIR__.'/SessionPolicy.php';
 final class NmAuth {
-    // W5UOK edit 2026-12-29: one-hour inactivity timeout across all NodeMin pages.
-    public const IDLE_SECONDS=3600;
+    // W5UOK edit 2026-12-30: two-hour inactivity timeout shared with native authentication.
+    public const IDLE_SECONDS=NmSessionPolicy::IDLE_SECONDS;
     public array $users;
     public function __construct(public string $private, public string $state) {
         $raw=nm_read($private.'/users.json',131072);$data=json_decode($raw,true);
