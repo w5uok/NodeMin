@@ -91,3 +91,40 @@ body:has(.sidebar-toggle:not([hidden])) .sidebar{padding-top:76px}
 body.sidebar-collapsed>.workspace{margin-left:0}
 body.sidebar-collapsed .topbar{padding-left:76px}
 @media(max-width:700px){body:has(.sidebar-toggle:not([hidden])) .sidebar{padding-top:76px}.main-nav{grid-template-columns:repeat(auto-fit,minmax(92px,1fr))}.topbar{padding-left:76px}}
+
+/* W5UOK edit 2026-12-29: compact Voice Announcements cards; retain the installed backend's element IDs and behavior. */
+body.nm-announcements main{padding-top:20px;padding-bottom:24px}
+body.nm-announcements .nm-manager-brand{padding-top:14px;padding-bottom:14px;gap:16px;flex-wrap:wrap}
+body.nm-announcements main>header{padding:14px 18px;margin-bottom:14px}
+body.nm-announcements main>header h1{font-size:1.65rem;margin:0 0 6px}
+body.nm-announcements main>header p{margin:6px 0;font-size:.85rem}
+body.nm-announcements main>header nav{margin:10px 0;gap:8px}
+body.nm-announcements #announcement-manager{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+body.nm-announcements #announcement-manager>.section{width:100%;min-width:0;margin:0!important;padding:16px!important;border-width:1px!important;border-radius:10px!important}
+body.nm-announcements .section :is(h3,h4){font-size:1rem;margin:0 0 12px!important}
+body.nm-announcements .section br{display:none}
+body.nm-announcements .section label{font-size:.78rem;margin:6px 0;line-height:1.4}
+body.nm-announcements .section :is(input,select,textarea){font-size:.85rem;max-width:100%;box-sizing:border-box}
+body.nm-announcements .section :is(input[type=text],select){min-height:40px;padding:8px;margin-top:4px}
+body.nm-announcements .section :is(input[type=button],button.submit){min-height:40px;padding:8px 11px;margin:4px}
+body.nm-announcements .section:has(#tts_text){grid-row:span 2;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px;align-content:start;align-self:stretch}
+body.nm-announcements .section:has(#tts_text)>h3{grid-column:1/-1;grid-row:1}
+body.nm-announcements #tts_text{grid-column:1/-1;grid-row:2;width:100%;min-height:130px;height:130px;padding:10px;text-align:left;resize:vertical}
+body.nm-announcements label[for=tts_filename]{grid-column:1;grid-row:3;align-self:end}
+body.nm-announcements #tts_filename{grid-column:1;grid-row:4;width:100%!important}
+body.nm-announcements label[for=tts_voice]{grid-column:2;grid-row:3;align-self:end}
+body.nm-announcements #tts_voice{grid-column:2;grid-row:4;width:100%!important}
+body.nm-announcements #generate_tts{grid-column:1/-1;grid-row:5;justify-self:center;margin-top:10px}
+body.nm-announcements #tts_status{grid-column:1/-1;grid-row:6;font-size:.82rem;margin-top:0!important;overflow-wrap:anywhere}
+body.nm-announcements #upload_status{font-size:.82rem;margin-top:6px!important;overflow-wrap:anywhere}
+body.nm-announcements .section:has(#mp3_upload)>div:has(#mp3_upload){margin:6px 0!important;gap:8px!important}
+body.nm-announcements #mp3_upload{width:100%;font-size:.8rem;padding:6px;min-height:36px}
+body.nm-announcements .section:has(#mp3_select)>div{margin:8px 0!important}
+body.nm-announcements #mp3_select{display:inline-block;width:60%!important}
+body.nm-announcements #node_select{display:inline-block;width:36%!important}
+body.nm-announcements #ul_select{width:100%!important}
+body.nm-announcements .section:has(#cron_table){grid-column:1/-1}
+body.nm-announcements #cron_table :is(th,td){padding:8px;font-size:.76rem}
+body.nm-announcements main>p.subtle{font-size:.75rem;margin:12px 0}
+@media(max-width:850px){body.nm-announcements #announcement-manager{grid-template-columns:minmax(0,1fr)}body.nm-announcements .section:has(#tts_text){grid-row:auto}}
+@media(max-width:480px){body.nm-announcements .section:has(#tts_text){display:block}body.nm-announcements #tts_text{margin-bottom:10px}body.nm-announcements main>header h1{font-size:1.4rem}body.nm-announcements .nm-manager-brand strong{font-size:.95rem}}

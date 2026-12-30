@@ -349,7 +349,12 @@ in the browser. No automatic server-side audio archive is created.
 Pi CPU, RAM, SD-card writes, and audio latency are not yet benchmarked. Bounds and
 caching reduce work; they are not a measured performance guarantee.
 
-## Announcement Manager with the NodeMin login
+## NodeMin Voice Announcements
+
+The announcement workspace uses a compact desktop card layout with speech creation
+beside upload and playback controls, plus a full-width schedule table. Smaller screens
+stack the sections. Original N5AD backend attribution remains visible; this is still
+an integration with that separately installed package, not a new native backend.
 
 Applications opens `/nodemin/announcement-manager.php` in a new tab. This uses
 your NodeMin session and the installed N5AD Announcement Manager in
