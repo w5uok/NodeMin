@@ -2,25 +2,25 @@
 
 W5UOK edit 2026-12-29.
 
-**NodeMin System Manager** is part of NodeMin. Its home at `system-manager.php` links to separate `system-firewall.php`, `system-status.php`, and `system-login-history.php` pages. The home page does not run expensive firewall or CPU reports. It requires no Supermon, Allmon, external System Manager package, Python, or Git. Announcement Manager and Freeloader remain optional separate integrations for now.
+**NodeMin System Manager** is bundled with NodeMin. Its home at `system-manager.php` opens Backup & Restore (`backup.php`), Firewall & Routing (`system-firewall.php`), System Status (`system-status.php`) and Access History (`system-login-history.php`). It uses the authorized NodeMin login and the shared two-hour inactivity policy. Backup operations additionally require a NodeMin administrator and fresh password confirmation. The home page does not collect the firewall or host reports.
 
 ## Install and update
 
-After ASL3 and trusted HTTPS are working, extract the complete NodeMin archive outside the web root:
+After ASL3 and trusted HTTPS are working, extract the complete NodeMin package outside the web root. Use its normal installer for installation and updates:
 
 ```sh
 sudo sh install.sh --check
 sudo sh install.sh
 ```
 
-The normal installer includes the native System Manager backend. For an existing NodeMin installation, the backend alone can be checked or updated without reloading Asterisk, the radio bridge, or Apache:
+The normal installer includes the System Manager backend. For advanced maintenance of only the bundled backend, the same package also provides:
 
 ```sh
 sudo sh system-install.sh --check
 sudo sh system-install.sh
 ```
 
-Update the website from the same package to use the new helpers. Old NodeMin versions still call the separately installed helpers; installing the backend alone does not change an old website. Existing customizations are guarded by installation checksums. Restore customized managed files before replacing them; the installer does not silently overwrite them.
+Use the complete installer for ordinary upgrades so the website and backend stay matched. Installation checksums protect customized managed files; review or restore those files before updating.
 
 If Debian prerequisites are missing, the explicitly requested bootstrap is:
 
@@ -28,7 +28,7 @@ If Debian prerequisites are missing, the explicitly requested bootstrap is:
 sudo sh install.sh --install-deps
 ```
 
-This installs Debian PHP CLI/web PHP, sudo, iproute2, util-linux, procps and conntrack. HTTPS remains a deployment prerequisite. It does not install or activate firewalld. On systems without a working firewalld backend, system usage and socket reports still work; the firewall page reports that firewalld is unavailable. Existing firewalld is required for firewall reports and editing. Do not replace another active firewall automatically.
+The bootstrap installs the Debian prerequisites used by NodeMin. Firewall reports and editing require the server's existing firewalld service. Host usage and socket reports remain available without firewalld.
 
 Web Radio and Terminal remain optional bundled features selected with `--with-radio` and `--with-terminal`. Their documented ASL3/Apache/OpenSSH prerequisites still apply.
 
@@ -37,24 +37,24 @@ Web Radio and Terminal remain optional bundled features selected with `--with-ra
 | Purpose | NodeMin-owned location |
 | --- | --- |
 | PHP backend libraries | `/usr/local/lib/nodemin/system/` |
-| Four fixed CLI helpers | `/usr/local/sbin/nodemin-firewall-readonly`, `nodemin-firewall-editor`, `nodemin-system-readonly`, `nodemin-firewall-audit` |
+| Fixed System Manager CLI helpers | `/usr/local/sbin/nodemin-firewall-readonly`, `nodemin-firewall-editor`, `nodemin-system-readonly`, `nodemin-firewall-audit`, `nodemin-asterisk` |
 | Exact command sudo grant | `/etc/sudoers.d/nodemin-system-manager` |
 | Installation checksums | `/var/lib/nodemin/install/system-install.json` |
 | Private firewall change journals | `/var/lib/nodemin/system/firewall/` |
 | Private access audit | `/var/log/nodemin/system/` |
 | Root-only recovery files | `/var/backups/nodemin/system-*` |
 
-The website runs as `www-data`. Only four fixed root helpers are granted, without command-line arguments, with bounded JSON input/output. No general-purpose web shell or arbitrary root command is added. The firewall editor's `--rollback` argument is for root-owned systemd timers; the web sudo grant does not permit it.
+The website runs as `www-data`. Only the fixed System Manager helpers are granted, without command-line arguments, with bounded JSON input/output. No general-purpose web shell or arbitrary root command is added. The firewall editor's `--rollback` argument is for root-owned systemd timers; the web sudo grant does not permit it.
 
 Installation validates sudo syntax, refuses unmanaged destinations, restores written files on a failed transaction, and blocks lifecycle changes while a native firewall change awaits confirmation or rollback. No live firewall rules, interface assignments, ASL3 files, legacy helper files, or legacy sudo rules are changed during installation.
 
 ## Authentication
 
-Current authentication remains the NodeMin account and the explicit `system_manager_users` list in `/etc/nodemin/config.json`. The complete installer seeds that list from NodeMin administrators only if the key is absent; existing lists, including an empty denial list, are preserved. Ordinary new users gain no System Manager access automatically. Every request checks current account/session validity and manager authorization.
+Authentication uses the NodeMin account, the shared two-hour login inactivity limit and the explicit `system_manager_users` list in `/etc/nodemin/config.json`. The complete installer seeds that list from NodeMin administrators only if the key is absent; existing lists, including an empty denial list, are preserved. Ordinary new users gain no System Manager access automatically. Every request checks current account/session validity and manager authorization.
 
-NodeMin's login remains separate from Linux accounts to support future viewer/operator/administrator roles. A new Pi Linux-password/sudo verification step has **not** been added in this update. The existing terminal still uses Linux SSH authentication. Root/sudo can manage NodeMin permissions and recover accounts locally.
+NodeMin's login remains separate from Linux accounts to support future viewer/operator/administrator roles. System Manager uses the NodeMin account password for its protected account operations. The terminal uses Linux SSH authentication. Root/sudo can manage NodeMin permissions and recover accounts locally.
 
-New System Manager access history is separate from legacy Supermon logs. It records NodeMin entry once per session with the account identified in the browser description. No passwords, session cookies, private keys, or candidate credentials are recorded. This is not a complete Linux/PAM login audit.
+System Manager access history records NodeMin entry once per session with the account identified in the browser description. No passwords, session cookies, private keys, or candidate credentials are recorded. This is not a complete Linux/PAM login audit.
 
 ## Firewall scope
 

@@ -433,95 +433,68 @@ selected local node and its linked nodes; it is not browser-speaker playback.
 Tests verify the interface, lists, authorization and rejected unsafe requests;
 they do not transmit audio or alter station schedules.
 
-## System Manager with the NodeMin login
+## NodeMin System Manager
 
-Applications opens the **NodeMin System Manager** home (`system-manager.php`) in a new tab.
-Its cards open separate **Firewall** (`system-firewall.php`), **System Status**, and
-**Access History** pages. The landing page does not collect a full firewall report. The firewall, system-status,
-and login-history pages now live under `/nodemin/` and use the same NodeMin
-session and account password. No Supermon web session or second manager password
-is needed on these NodeMin pages. Logout, account password resets, and the
-two-hour idle timeout invalidate access; background snapshots do not keep the
-session unlocked. CSRF validation and the backend's preview, temporary apply,
-two-minute rollback, and explicit confirmation remain in force.
+**NodeMin System Manager is included in the complete NodeMin package.** Open it
+from Applications to access the station's administration tools.
 
-**System Manager is now included in the NodeMin package.** The normal installer
-installs its own PHP helpers and a validated sudo rule limited to those exact
-commands without arguments. It does not use files from Supermon or a separate
-System Manager installation. Existing installations of those tools are preserved.
+| Tool | Purpose |
+| --- | --- |
+| **Backup & Restore** | Create a station backup, download it to your PC, upload a saved backup and preview a restore. Create backup also runs ASL3's native backup and cloud upload using its configured node number. |
+| **Firewall & Routing** | View current and saved firewall settings, service ports, policies and forwarding. Preview changes, apply them temporarily, then confirm within two minutes or let them roll back. |
+| **System Status** | View CPU, memory, disks, temperature, interfaces, current connections and processes. |
+| **Access History** | Review recorded access to NodeMin System Manager. |
 
-See [Native System Manager](docs/NATIVE_SYSTEM_MANAGER.md) for paths, requirements,
-upgrade/removal commands and the current authentication boundary.
+Application and tool names are clickable, and the existing Open buttons remain
+available. The manager home opens quickly; Firewall & Routing collects its fresh
+report in the background after that page opens.
 
-For an existing NodeMin website, install just this backend with:
+### Login and access
+
+System Manager uses your authorized **NodeMin login**. Login expires after
+**two hours of inactivity**. Logout, account removal and password resets revoke
+access. Background reports and audio traffic do not extend the login timeout.
+Backup operations ask for your current NodeMin password in a centered prompt.
+
+Access is controlled by the `system_manager_users` list in
+`/etc/nodemin/config.json`. The installer initializes a missing list from existing
+NodeMin administrators and preserves any list already configured. Newly created
+users do not automatically receive System Manager access. Backup & Restore also
+requires membership in `user_admin_users`.
+
+### Install and update
+
+Use the complete NodeMin package for both installation and updates:
 
 ```bash
-sudo sh system-install.sh --check
-sudo sh system-install.sh
+sudo sh install.sh --check
+sudo sh install.sh
 ```
 
-Update the website from the same package; older NodeMin pages still call the legacy
-helpers. For the complete dashboard and backend, use `sudo sh install.sh`. Optional
-`--with-radio` and `--with-terminal` flags enable NodeMin's bundled audio/terminal
-services. Voice Announcements currently uses the separately installed Announcement
-Manager backend; File Loader & Editor is included in NodeMin.
+System Manager's PHP backend and limited helper permissions are installed with
+the dashboard. To enable the optional bundled services, use:
 
-For the **Inbound and outbound connections / Kernel-tracked flows** table,
-install Debian's small `conntrack` reader on the Pi:
+```bash
+sudo sh install.sh --with-radio --with-terminal
+```
+
+Use either flag individually when only one service is wanted. If ZIP support for
+Backup & Restore is missing, run `sudo sh backup-install.sh` once.
+
+Firewall reporting and editing require the server's existing firewalld service.
+System Status uses the optional Debian `conntrack` reader for kernel-tracked
+connection directions:
 
 ```bash
 sudo apt install --no-install-recommends conntrack
 ```
 
-Then click **Refresh now** on System Status. The helper detects it automatically;
-no web-server restart, new service, firewall rule change, or open port is needed.
-If it is absent, CPU, memory, disks, interfaces, processes and host sockets still
-work, but kernel flow directions may be unavailable. Socket direction estimates
-are distinct from the kernel's original flow tuples. These are live samples,
-not a historical record of every connection. Installing the reader does not
-flush the existing connection-tracking table.
+Host socket estimates remain available when that reader is absent. Connection
+reports show current samples rather than a complete connection history.
 
-Root/sudo controls which NodeMin accounts may access the manager. Edit the
-existing `/etc/nodemin/config.json` and add this top-level setting, keeping the
-existing nodes and AMI settings:
-
-```json
-"system_manager_users": ["YOUR_NODEMIN_USERNAME"]
-```
-
-Use `sudo nano /etc/nodemin/config.json`; add a comma between JSON properties.
-Access is checked on each request. On first complete setup, a missing manager
-access list is seeded from existing NodeMin administrators. Existing lists, including
-an explicit empty list, are preserved. New accounts do not inherit manager privileges.
-The NodeMin-owned protected audit log records manager entry once per session with
-the authenticated username in its Browser field. Passwords and session tokens are never included.
-
-## Optional appearance for the old Supermon manager pages
-
-The old Supermon pages can separately use NodeMin's Midnight/Daylight theme.
-This legacy styling option is unnecessary for the native NodeMin manager pages.
-To apply it to the original manager pages, run from this extracted package:
-
-```bash
-sudo php tools/style-system-manager.php --check
-sudo php tools/style-system-manager.php
-```
-
-This legacy option only styles the existing Supermon System Manager.
-Its Supermon login, secondary password,
-CSRF checks, audit trail, and controlled firewall editor remain in place.
-NodeMin itself continues to run independently of Supermon. The four original
-pages are kept in a root-only recovery record. Modified or unrecognized page
-structures are refused. Theme preference is shared with NodeMin in the browser.
-
-Before updating/removing either application, restore the original manager pages:
-
-```bash
-sudo php tools/style-system-manager.php --uninstall
-```
-
-If themed manager files were edited later, restoration stops for review. This
-tool never changes firewall rules, credentials, sudo access, or manager helpers.
+See [NodeMin System Manager](docs/NATIVE_SYSTEM_MANAGER.md) for technical paths,
+permissions and maintenance, and [Backup & Restore](docs/BACKUP-RESTORE.md) for
+archive scope and crash recovery.
 
 ## Uninstall and recovery
 
