@@ -1,0 +1,6 @@
+#!/usr/bin/php
+<?php
+// W5UOK edit 2026-12-30: fixed root helper; bounded JSON on stdin, no command arguments.
+declare(strict_types=1);
+try{if(PHP_SAPI!=='cli'||posix_geteuid()!==0||count($argv)!==1)throw new RuntimeException('Use the installed NodeMin announcement helper without arguments.');umask(0077);require '/usr/local/lib/nodemin/AnnouncementService.php';$raw=stream_get_contents(STDIN,32769);if(strlen($raw)>32768)throw new RuntimeException('Request too large.');$r=json_decode($raw,true,32,JSON_THROW_ON_ERROR);if(!is_array($r))throw new RuntimeException('Invalid request.');echo json_encode((new NodeMin\Voice\Service())->handle($r),JSON_THROW_ON_ERROR|JSON_INVALID_UTF8_SUBSTITUTE);}
+catch(Throwable $e){echo json_encode(['ok'=>false,'error'=>$e->getMessage()],JSON_INVALID_UTF8_SUBSTITUTE);exit(1);}

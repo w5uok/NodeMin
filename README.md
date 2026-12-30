@@ -50,14 +50,12 @@ are not included in NodeMin.
 - Optional links to separately installed applications without sharing their logins.
 - Bundled native System Manager: firewall reports/editing with timed rollback,
   host usage, connections and access history, using NodeMin's login and permissions.
-- **NodeMin Voice Announcements** with NodeMin login, a compact layout, recording,
-  text-to-speech and saved-audio downloads. This module currently requires the
-  separately installed N5AD Announcement Manager interface/backend for its existing
-  announcement and scheduling operations; see the dependency details below.
+- **NodeMin Voice Announcements** is bundled: native PHP generation, uploads,
+  installed announcements, local/global playback and numeric scheduling, plus
+  microphone recording, saved-audio downloads and NodeMin authentication.
 - Isolated installer, private backups, update guards, and uninstaller.
 
-**Not implemented:** recorded-message transmission through Web Radio,
-USB PTT, automatic installation of optional application backends,
+**Not implemented:** USB PTT, automatic installation of optional application backends,
 and multi-network voice gateways. Those controls are
 disabled or absent. This is not a finished replacement for all station tools.
 
@@ -72,9 +70,8 @@ dedicated local AMI account, as described below.
 
 ASL3 plus NodeMin is the target. The dashboard, its System Manager backend, and
 the optional Web Radio and Terminal services ship together. NodeMin installs
-independently. Voice Announcements currently requires the separately installed
-N5AD Announcement Manager backend. NodeMin File Loader & Editor is bundled and
-does not require Freeloader. NodeMin itself is PHP and does not require Git. Optional HTTPS certificate management uses Debian’s Certbot and Apache plugin, including their packaged Python dependencies.
+independently. Voice Announcements and File Loader & Editor are bundled native modules.
+Neither requires Announcement Manager, Freeloader or Supermon. NodeMin itself is PHP and does not require Git. Optional HTTPS certificate management uses Debian’s Certbot and Apache plugin, including their packaged Python dependencies.
 
 To explicitly install Debian prerequisites before running the main installer:
 
@@ -366,72 +363,69 @@ installation and removal. Open the bundled editor from Applications.
 
 ## NodeMin Voice Announcements
 
-Includes **Record a WAV or MP3 file** with microphone/speaker choices,
-WAV/MP3 review, Download file and Save file as (where supported). Finished files
-are staged privately on the Pi for seven days; keep a permanent announcement-library copy explicitly. The
-recorder is available here without opening Web Radio. It does not key PTT or send
-audio to ASL3. Recording is limited to 60 seconds; review pauses when leaving the
-page. The separate Web Radio recorder also supports incoming node audio and Both
-while connected, plus explicitly confirmed Play over radio. Those source/transmit
-controls are not added to Voice Announcements. Explicit Local Play or Global Play
-is required to send a saved library announcement from this page to the radio.
+**Included in the NodeMin package, with its own PHP code and backend.** No separately
+installed Announcement Manager, Freeloader, Supermon or jQuery is required.
+The familiar compact, centered two-column layout remains: speech and recording
+on the left, upload and announcement controls on the right, and the schedule
+table across the bottom. On phones the cards stack.
 
+Open Voice Announcements from Applications. Every page, list, download and action
+requires the NodeMin session and an explicit `announcement_manager_users` role in
+`/etc/nodemin/config.json`. POST actions also require the session's CSRF token.
+The fixed root helper independently checks the current account version and role.
+On first setup, a missing voice access list is initialized from the existing
+NodeMin administrators; an existing empty list remains an explicit denial.
+Logout, account removal/password reset and the two-hour idle timeout revoke access.
 
-The announcement workspace uses a compact desktop card layout with speech creation
-beside upload and playback controls, plus a full-width schedule table. Smaller screens
-stack the sections. The public module name is **NodeMin Voice Announcements**.
-The current implementation still loads the installed N5AD interface and uses its
-backend for operations such as library management and scheduling. NodeMin provides
-the authenticated entry point, layout, recording, direct Piper generation and WAV
-downloads. Original N5AD attribution is retained for the reused components.
+Generate Text to Speech uses installed Piper voices, normalizes to mono 8 kHz PCM
+WAV and saves in `/mp3` without overwriting an existing filename. Only installed
+voices appear. Generation is bounded to 2,000 UTF-8 bytes, 60 seconds and 8 MiB
+output. Piper and its voice models are needed only for text-to-speech; they are
+not downloaded by NodeMin. SoX and MP3 decoding support are included in the optional
+Debian prerequisite installation. Uploads accept WAV/MP3 and save normalized WAV.
+Use Download file to copy generated or saved WAVs from the Pi to your PC.
 
-Open **NodeMin Voice Announcements** from Applications. It opens in a new tab
-and uses your authorized NodeMin login.
+Install Announcement snapshots compatible mono 8 kHz raw mu-law audio into
+`/var/lib/nodemin/announcements/audio`. It does not play audio. Source files in
+`/mp3` remain separate. Local Play and Play Now use ASL3 `rpt localplay`;
+Global Play explicitly uses `rpt playback` and can reach connected nodes.
+Nodes come from NodeMin's configuration, not a legacy package's node list.
+No arbitrary shell commands or user-supplied Asterisk commands are accepted.
 
-Root/sudo must authorize account names in the existing private
-`/etc/nodemin/config.json`, for example this additional top-level setting:
+Schedule installed audio using numeric cron fields (numbers, *, lists, ranges,
+steps), optional week of month, the selected node and local/global scope. Local
+and polite are the defaults. Polite skips a busy node or unavailable idle status;
+it never forces transmission after waiting. Priority may interrupt. Jobs run in
+the Pi timezone, shown above the table. Schedules can be edited, paused or deleted.
+The root-owned schedule store is `/var/lib/nodemin/announcements/schedules.json`;
+a fixed cron entry checks once per minute, with no resident announcement daemon.
+Jobs require a current authorized owner, and each due minute runs at most once.
+They do not catch up missed occurrences after downtime. After password resets or
+restoring a station backup, edit/re-enable the desired jobs to authorize them again.
+Native schedules and installed audio are included in station Backup & Restore.
 
-```json
-"announcement_manager_users": ["YOUR_NODEMIN_USERNAME"]
-```
+Record a WAV or MP3 file remains microphone-only here, with the existing device
+selectors, 60-second limit, review, PC download/save and private seven-day staging.
+It never keys PTT or sends the recording to ASL3. Incoming/both sources and explicit
+Play over radio remain exclusive to Web Radio. Keep permanent copies on your PC
+and periodically purge unneeded Pi library files. Installed announcements are
+kept until deleted; only temporary recording staging is purged after seven days.
 
-Access is denied by default and is checked on every page, list and operation.
-The existing installer-managed announcement node list and file/cron validators
-remain in use. Playback, generation, uploads, deletion and scheduling require
-POST plus the current NodeMin request token. Unknown backend operations are
-refused. NodeMin logout and the two-hour idle timeout also lock this workspace.
+The complete `sudo sh install.sh` installs the native backend. For a website that
+has already been updated, `sudo sh announcements-install.sh` installs just this
+backend. Its `--check` mode is read-only, and `--uninstall` removes its helper,
+sudo rule and schedule runner while retaining audio, schedules and private backups.
+No ASL3 restart is required.
 
-The existing announcement backend and audio helpers must already be installed.
-The page uses Debian's local jQuery rather than downloading a CDN script; if it
-is missing, run `sudo apt install libjs-jquery`. NodeMin does not add audio sudo
-permissions, install voices or change schedules automatically. Source interface
-credit belongs to N5AD; the installed interface is reused, not bundled here.
-
-WAV generation uses the installed `/usr/bin/piper` directly as the web account,
-with model names limited to readable installed voices in `/var/lib/piper-tts/`.
-It avoids legacy handlers that pass unsupported `asl-tts -F` flags or discard the
-WAV after making a UL file. Only installed models appear in the dropdown.
-Generation accepts up to 2,000 UTF-8 bytes of text, runs one job at a time, and is
-limited to 60 seconds and 8 MiB output. SoX normalizes the result to mono 8 kHz,
-16-bit PCM WAV before saving to `/mp3/`, without overwriting an existing filename.
-Generation only saves a file; it never calls Asterisk or transmits audio.
-
-Local/Global Play validates the configured node and prepares WAV/MP3 inputs as
-mono 8 kHz mu-law audio before calling the installed playback helpers. Prepared
-files have dedicated `.nodemin-radio-*.ul` basenames so Asterisk cannot prefer an
-incompatible WAV beside them. Original recordings are preserved. Conversion is
-cached by content, bounded to 20 seconds/8 MiB, and serialized. Standard readable
-audio permissions (0644) allow the running Asterisk process to read prepared
-files even if it started before web-group membership was added. No Asterisk
-restart or additional sudo permissions are required. SoX (`sudo apt install sox`)
-is required for generation normalization and radio playback preparation.
-
-The Install Announcement function separately prepares library files for manual
-playback and scheduling using the existing backend. Global Play targets the
-selected local node and its linked nodes; it is not browser-speaker playback.
-
-Tests verify the interface, lists, authorization and rejected unsafe requests;
-they do not transmit audio or alter station schedules.
+For a separately installed old Announcement Manager, first test the native page.
+Then check `sudo php tools/retire-legacy-announcements.php` and apply with
+`--apply`. It refuses to remove a package with unmigrated legacy schedules or
+ASL3 configuration references, copies compatible installed audio, preserves
+`/mp3`, and moves old package files and permissions into a private recovery copy
+under `/var/backups/nodemin/legacy-announcements-*`. Only Apache is gracefully
+reloaded. Freeloader and other applications are left alone. Fresh installations
+do not need this retirement step. The native implementation is original NodeMin
+code; earlier testing used N5AD's separate Announcement Manager.
 
 ## NodeMin System Manager
 

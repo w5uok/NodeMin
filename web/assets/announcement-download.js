@@ -1,10 +1,8 @@
 'use strict';
-// W5UOK edit 2026-12-30: expose the exact completed speech file; no audio generation or playback of its own.
-(() => {
- const link=document.getElementById('tts-download'),note=document.getElementById('tts-download-note');if(!link||!window.jQuery)return;const pending=new WeakMap();
- const reset=()=>{link.hidden=false;note.hidden=false;link.removeAttribute('href');link.removeAttribute('download');link.setAttribute('aria-disabled','true');link.tabIndex=-1;link.style.opacity='.55';link.textContent='Download file';};reset();
- const isGeneration=settings=>{try{const u=new URL(settings.url,location.href);return u.origin===location.origin&&u.pathname==='/nodemin/announcement-manager.php'&&u.searchParams.get('action')==='piper_generate';}catch{return false;}};
- jQuery(document).ajaxSend((event,xhr,settings)=>{if(!isGeneration(settings))return;reset();note.textContent='Generating your WAV. Download becomes available when generation succeeds.';const fields=typeof settings.data==='string'?new URLSearchParams(settings.data):new URLSearchParams(settings.data||{}),name=(fields.get('filename')||'').trim();if(/^[A-Za-z0-9_-]{1,64}$/.test(name))pending.set(xhr,name+'.wav');});
- jQuery(document).ajaxComplete((event,xhr,settings)=>{if(!isGeneration(settings))return;const name=pending.get(xhr);pending.delete(xhr);if(!name||xhr.status<200||xhr.status>=300||!/^Success! Generated /i.test(xhr.responseText||'')){note.textContent='Generate a WAV successfully to enable its download.';return;}link.href='announcement-manager.php?action=download_wav&filename='+encodeURIComponent(name);link.download=name;link.textContent='Download file';link.setAttribute('aria-disabled','false');link.tabIndex=0;link.style.opacity='';document.dispatchEvent(new CustomEvent('nodemin-wav-generated',{detail:name}));note.textContent='Ready: '+name+'. Download file copies this WAV from the Pi to your PC. Your browser’s download settings determine the folder. Downloading does not play or transmit audio.';});
- link.addEventListener('click',event=>{if(link.getAttribute('aria-disabled')==='true')event.preventDefault();});
+// W5UOK edit 2026-12-30: native speech-completed event; no jQuery or radio action.
+(() => {const link=document.getElementById('tts-download'),note=document.getElementById('tts-download-note');if(!link)return;
+ const reset=()=>{link.removeAttribute('href');link.removeAttribute('download');link.setAttribute('aria-disabled','true');link.tabIndex=-1;};reset();
+ document.addEventListener('nodemin-wav-starting',()=>{reset();note.textContent='Generating WAV. Download becomes available after success.';});
+ link.addEventListener('click',e=>{if(link.getAttribute('aria-disabled')==='true')e.preventDefault();});
+ document.addEventListener('nodemin-wav-generated',e=>{const name=e.detail;if(typeof name!=='string'||!/^[A-Za-z0-9_-]{1,64}\.wav$/.test(name))return;link.href='announcement-manager.php?action=download_wav&filename='+encodeURIComponent(name);link.download=name;link.setAttribute('aria-disabled','false');link.tabIndex=0;note.textContent='Ready: '+name+'. Download file copies it from the Pi to your PC without playing or transmitting audio.';});
 })();
