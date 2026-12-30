@@ -1,0 +1,13 @@
+/* W5UOK edit 2026-12-30: compact workspace and same-origin Skywarn theme adapter. */
+.nm-skywarn-main{padding:12px 18px;max-width:1800px;margin:auto}.nm-skywarn-main>iframe{display:block;width:100%;height:calc(100dvh - 200px);min-height:460px;border:1px solid var(--line);border-radius:12px;background:var(--page)}
+@media(max-width:700px){.nm-skywarn-main{padding:10px}.nm-skywarn-main>iframe{height:calc(100dvh - 245px);min-height:420px}.nm-skywarn-workspace .nm-manager-brand{flex-wrap:wrap}}
+/* Applied only inside the framed upstream document; the original dashboard is untouched. */
+html[data-nm-skywarn]{--background:var(--nm-page)!important;--background-light:var(--nm-page)!important;--background-dark:var(--nm-page)!important;--surface:var(--nm-surface)!important;--surface-light:var(--nm-surface)!important;--surface-dark:var(--nm-surface)!important;--text:var(--nm-text)!important;--text-light:var(--nm-text)!important;--text-dark:var(--nm-text)!important;--border:var(--nm-line)!important;--border-light:var(--nm-line)!important;--border-dark:var(--nm-line)!important;--secondary-text:var(--nm-muted)!important;--secondary-text-light:var(--nm-muted)!important;--secondary-text-dark:var(--nm-muted)!important;--primary-color:var(--nm-teal)!important;--primary-dark:var(--nm-teal)!important;--secondary-color:var(--nm-muted)!important;--warning-color:var(--nm-amber)!important;--error-color:var(--nm-danger)!important;color-scheme:dark}
+html[data-nm-skywarn="light"]{color-scheme:light}
+html[data-nm-skywarn] body,html[data-nm-skywarn] .bg-white,html[data-nm-skywarn] .bg-gray-50,html[data-nm-skywarn] .bg-gray-100{background:var(--nm-page)!important;color:var(--nm-text)!important}
+html[data-nm-skywarn] .card,html[data-nm-skywarn] .sidebar,html[data-nm-skywarn] .bg-gray-800,html[data-nm-skywarn] .bg-gray-900{background:var(--nm-surface)!important;border-color:var(--nm-line)!important;color:var(--nm-text)!important}
+html[data-nm-skywarn] input,html[data-nm-skywarn] select,html[data-nm-skywarn] textarea{background:var(--nm-page)!important;border-color:var(--nm-line)!important;color:var(--nm-text)!important}
+html[data-nm-skywarn] .text-gray-400,html[data-nm-skywarn] .text-gray-500,html[data-nm-skywarn] .text-gray-600{color:var(--nm-muted)!important}
+html[data-nm-skywarn] .text-gray-700,html[data-nm-skywarn] .text-gray-800,html[data-nm-skywarn] .text-gray-900{color:var(--nm-text)!important}
+html[data-nm-skywarn] .btn-primary{background:var(--nm-teal)!important;border-color:var(--nm-teal)!important;color:var(--nm-page)!important}
+html[data-nm-skywarn] .btn-secondary{background:var(--nm-surface)!important;border:1px solid var(--nm-line)!important;color:var(--nm-text)!important}

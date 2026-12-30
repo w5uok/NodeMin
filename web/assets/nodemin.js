@@ -114,7 +114,7 @@
   if(typeof document==='undefined'||typeof location==='undefined'||typeof window==='undefined'||document.body.dataset.preview==='true')return;
   const station=location.host.replace(/[^a-zA-Z0-9]/g,'_');
   const radio=document.body.dataset.view==='radio',dashboardName='NodeMinDashboard_'+station,radioName='NodeMinWebRadio_'+station;
-  const pages=new Set(['','index.php','announcement-manager.php','file-editor.php','system-manager.php','system-firewall.php','system-status.php','system-login-history.php','backup.php','digital-voice.php']);
+  const pages=new Set(['','index.php','announcement-manager.php','file-editor.php','system-manager.php','system-firewall.php','system-status.php','system-login-history.php','backup.php','digital-voice.php','skywarn-dashboard.php']);
   window.name=radio?radioName:dashboardName;
   for(const link of document.querySelectorAll('a[href]')){
     let url;try{url=new URL(link.href,location.href);}catch(_){continue;}

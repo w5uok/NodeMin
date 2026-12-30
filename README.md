@@ -1040,3 +1040,8 @@ W5UOK edit 2026-12-30: Create backup also runs ASL3’s native backup and AllSta
 W5UOK edit 2026-12-30: Web Radio recording can capture the microphone, incoming node audio, or both. Its review panel also offers explicitly confirmed Play over radio and Stop controls through the existing IAX2 connection. Other recorders remain unchanged. See [recording behavior and limits](docs/RECORDINGS.md).
 
 W5UOK edit 2026-12-30: NodeMin website login now expires after **two hours of inactivity**. Pages, node controls, Web Radio authentication and terminal authentication share the same policy. Background status/audio traffic does not extend it. File Editor retains its separate two-hour unlock deadline; the terminal retains its separate one-hour connection cap.
+
+<!-- W5UOK edit 2026-12-30: two Skywarn dashboard choices. -->
+### SkywarnPlus-NG dashboard appearance
+
+Applications and Settings → SkywarnPlus-NG offer **Original Skywarn dashboard** (separate tab) and **NodeMin-themed dashboard** (inside NodeMin). Both use the complete upstream dashboard and its existing login. The themed workspace follows your NodeMin colors without modifying Skywarn files or alert/radio settings. See [Skywarn dashboard choices](docs/SKYWARN_DASHBOARDS.md).
