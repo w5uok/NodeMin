@@ -1,0 +1,27 @@
+{
+  "upstream": "KD5FMU/ASL3_Multi_App_Install",
+  "commit": "95335fdab7edcbe4845a0fc57ed6da230aeec8e6",
+  "reviewed": "2026-12-30",
+  "status": "upstream-reference-only-not-an-active-plugin",
+  "modified": false,
+  "files": [
+    {
+      "path": "m_app.sh",
+      "git_blob_sha1": "f92228ee6f6abe3c21afdf565feb4cc150933b32",
+      "sha256": "50dbd6b8ccb65f626ddc582f38502b6394c86026e4ee28488d8c22bdc700e3bb",
+      "source": "https://github.com/KD5FMU/ASL3_Multi_App_Install/blob/95335fdab7edcbe4845a0fc57ed6da230aeec8e6/m_app.sh"
+    },
+    {
+      "path": "LICENSE",
+      "git_blob_sha1": "f288702d2fa16d3cdf0035b15a9fcbc552cd88e7",
+      "sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
+      "source": "https://github.com/KD5FMU/ASL3_Multi_App_Install/blob/95335fdab7edcbe4845a0fc57ed6da230aeec8e6/LICENSE"
+    },
+    {
+      "path": "swp-install-trixie.patch",
+      "git_blob_sha1": "38927b9b345d732cfff59817afcd8bfe2772dd83",
+      "sha256": "99e55da69db49eb33650c2f1fdf60f2255bc3fa93164f237c8d2f597aede498d",
+      "source": "https://github.com/KD5FMU/ASL3_Multi_App_Install/blob/95335fdab7edcbe4845a0fc57ed6da230aeec8e6/swp-install-trixie.patch"
+    }
+  ]
+}
