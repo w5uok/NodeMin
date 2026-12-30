@@ -25,6 +25,8 @@ function radioRun(mixed $client,mixed $listener,array $config,?array $prepared=n
         while(!$hello&&hrtime(true)/1e9<$end){if(($f=$front->next())!==null){if($f[0]!==1)throw new RuntimeException('Radio setup request required.');$hello=json_decode($f[1],true,8,JSON_THROW_ON_ERROR);break;}$r=[$client];$w=$e=[];if(stream_select($r,$w,$e,0,100000)>0)$front->read();}
         }
         radioValidateHello($hello,$session,$config);$node=$hello['node'];
+        // W5UOK edit 2026-12-30: root-only opt-in native PTT transport, pending supervised validation.
+        if(($config['transport']??'websocket')==='native-iax'){require_once __DIR__.'/NativeRadio.php';return radioNativeRun($front,$client,$listener,$config,$hello,$session,$sid);}
         $scope=NmRadioAnnouncements::scope($hello['telemetry_scope']??'local');$announceConnect=!NmRadioAnnouncements::handoff($hello['handoff']??false);
         $ami=new NmRadioAmi($config);
         // W5UOK edit 2026-12-29: fail before creating an IAX call when the PTT module is unavailable.

@@ -655,6 +655,14 @@ NodeMin is removed. See [HTTPS setup and recovery](docs/HTTPS.md).
 
 ## Live IAX2 Web Radio (beta)
 
+Development option: [native IAX PTT and courtesy-tone return](docs/NATIVE_IAX_COURTESY_TEST.md).
+This opt-in PHP transport uses native radio key/unkey signaling instead of
+phone-style DTMF. The operator confirmed ASL courtesy-tone return after browser
+PTT release on the test node. It is not selected automatically for existing or
+fresh installations; the previous transport and an explicit rollback remain.
+Switching transports restarts Web Radio and may produce local radio notices,
+so arrange any live test with the operator first.
+
 W5UOK edit 2026-12-29: the installer explicitly loads `app_senddtmf.so`
 and verifies that its `PlayDTMF` manager action is available. This is required
 on ASL3 installations that disable automatic module loading. The radio broker
