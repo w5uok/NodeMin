@@ -55,7 +55,20 @@
   function badge(label,kind='neutral'){const el=byId('feed-badge');if(el){el.textContent=label;el.className='badge '+kind;}}
   function cell(tr,value){const el=document.createElement('td');el.textContent=value;tr.append(el);return el;}
   // W5UOK edit 2026-12-30: reuse the shared ASL3 snapshot feed for the Web Radio connection ticker.
-  function tickerLine(line){if(!ticker)return;const el=byId('radio-node-ticker-text');if(el&&el.textContent!==line)el.textContent=line;ticker.title=line;ticker.setAttribute?.('aria-label',line);if(ticker.style)ticker.style.setProperty('--radio-ticker-duration',Math.max(22,Math.min(600,line.length/6))+'s');}
+  // W5UOK edit 2026-12-30: animate only overflowing text; five-second repeat pause, without frame timers.
+  let tickerAnimation=null,tickerHover=false,tickerFocus=false;
+  const tickerText=byId('radio-node-ticker-text'),tickerMotion=window.matchMedia?.('(prefers-reduced-motion: reduce)');
+  function tickerPlayback(){if(!tickerAnimation)return;if(document.hidden||tickerHover||tickerFocus)tickerAnimation.pause();else tickerAnimation.play();}
+  function tickerMeasure(){
+    tickerAnimation?.cancel();tickerAnimation=null;if(!ticker||!tickerText)return;
+    if(tickerText.style){tickerText.style.animation='none';tickerText.style.transform='none';}
+    if(tickerMotion?.matches||typeof tickerText.animate!=='function')return;
+    const box=typeof getComputedStyle==='function'?getComputedStyle(ticker):null,inset=box?parseFloat(box.paddingLeft)+parseFloat(box.paddingRight):0,available=ticker.clientWidth-(Number.isFinite(inset)?inset:0),textWidth=tickerText.scrollWidth;if(!Number.isFinite(available)||!Number.isFinite(textWidth)||available<=0||textWidth<=available+1)return;
+    const travel=Math.max(6000,Math.min(300000,textWidth/40*1000)),duration=travel+5000;
+    tickerAnimation=tickerText.animate([{transform:'translateX(0)',offset:0},{transform:'translateX(-'+textWidth+'px)',offset:travel/duration},{transform:'translateX(-'+textWidth+'px)',offset:1}],{duration,iterations:Infinity,easing:'linear'});tickerPlayback();
+  }
+  if(ticker){ticker.addEventListener('mouseenter',()=>{tickerHover=true;tickerPlayback();});ticker.addEventListener('mouseleave',()=>{tickerHover=false;tickerPlayback();});ticker.addEventListener('focus',()=>{tickerFocus=true;tickerPlayback();});ticker.addEventListener('blur',()=>{tickerFocus=false;tickerPlayback();});if(window.ResizeObserver)new window.ResizeObserver(tickerMeasure).observe(ticker);else window.addEventListener('resize',tickerMeasure);tickerMotion?.addEventListener?.('change',tickerMeasure);}
+  function tickerLine(line){if(!ticker)return;const changed=tickerText&&tickerText.textContent!==line;if(changed)tickerText.textContent=line;ticker.title=line;ticker.setAttribute?.('aria-label',line);if(changed)tickerMeasure();else tickerPlayback();}
   function unavailable(reason){
     tickerLine((ticker?.dataset.station||'Local node '+node)+' / Connection status unavailable. '+reason);
     set('rx-state','Unknown');set('tx-state','Unknown');set('link-count','\u2014');set('node-state','Current node state is unknown');set('node-local-status','Unknown');set('feed-detail',reason);
@@ -84,8 +97,8 @@
   }
   function start(){if(preview||!node||(!live&&!ticker)||document.hidden||locked)return;stop();unavailable('Reading current ASL3 status...');badge('Connecting');set('node-state','Reading ASL3 status...');poll();}
   live?.addEventListener('click',start);
-  document.addEventListener('visibilitychange',()=>{if(ticker)ticker.dataset.paused=String(document.hidden);if(document.hidden){stop();badge('Tab inactive');set('feed-detail','Automatic updates resume when you return to this tab.');}else start();});
-  window.addEventListener('pagehide',stop);window.addEventListener('pageshow',event=>{if(event.persisted)start();});
+  document.addEventListener('visibilitychange',()=>{if(ticker){ticker.dataset.paused=String(document.hidden);tickerPlayback();}if(document.hidden){stop();badge('Tab inactive');set('feed-detail','Automatic updates resume when you return to this tab.');}else start();});
+  window.addEventListener('pagehide',()=>{stop();tickerAnimation?.pause();});window.addEventListener('pageshow',event=>{if(event.persisted)start();});
   byId('node-links-bubble')?.addEventListener('click',event=>{if(event.ctrlKey||event.metaKey||event.shiftKey)return;if(!/^[0-9]{3,10}$/.test(node))return;event.preventDefault();window.open('https://stats.allstarlink.org/getstatus.cgi?'+encodeURIComponent(node),'NodeMinBubble'+node,'popup=yes,width=1200,height=850,resizable=yes,scrollbars=yes,noopener,noreferrer');});
 
   byId('refresh-health')?.addEventListener('click',async()=>{

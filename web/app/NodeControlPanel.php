@@ -8,10 +8,7 @@ $operator=!$model['preview'];
 <p class="caption">Commands apply from the selected local node. Monitor and Local Monitor use ASL3 link modes; they do not play audio in this browser.</p>
 <div class="node-command-target"><label for="remote-node">Remote node / lookup<input id="remote-node" inputmode="numeric" pattern="[0-9]{3,10}" maxlength="10" placeholder="Enter node number" autocomplete="off"></label><label class="node-permanent"><input id="permanent-link" type="checkbox">Permanent</label></div>
 <div class="button-row node-command-buttons"><?php foreach(['connect'=>'Connect','disconnect'=>'Disconnect','monitor'=>'Monitor','local-monitor'=>'Local Monitor','dtmf'=>'DTMF','lookup'=>'Lookup','bubble'=>'Bubble Chart','favorites'=>'Favorites']as$key=>$label):?><button type="button" class="button <?= $key==='connect'?'primary':'secondary' ?>" data-node-action="<?= $key ?>" <?= $preview||!$selected?'disabled':'' ?>><?= $label ?></button><?php endforeach;?></div>
-<?php if(($view??'')==='radio'): ?>
-<!-- W5UOK edit 2026-12-30: full-width scrolling connections below node buttons, including on phones. -->
-<div class="radio-station-ticker" id="radio-node-ticker" tabindex="0" role="region" aria-label="Live node connections" data-station="<?= nm_h('Local node '.($selected['number']??'not configured').' / '.($selected['name']??'')) ?>"><span id="radio-node-ticker-text"><?= nm_h('Local node '.($selected['number']??'not configured')) ?> / <?= $preview?'Connected nodes: 1998 N0CALL Example hub / 1997 N0CALL Example repeater':'Reading connected nodes...' ?></span></div>
-<?php endif; ?>
+
 <input type="hidden" id="node-control-csrf" value="<?= nm_h($model['csrf']??'') ?>">
 <p id="node-command-message" class="notice" role="status" hidden></p>
 <section id="node-dtmf-panel" class="node-tool-panel" hidden><h3>DTMF commands</h3><p class="caption">Runs the selected node's configured DTMF functions. These may key the radio or affect linked nodes.</p><form id="node-dtmf-form"><label>Digits<input id="node-dtmf" maxlength="64" pattern="[0-9A-Da-d*#]{1,64}" required autocomplete="off" placeholder="* followed by your command"></label><button class="button" type="submit">Send DTMF</button></form></section>
