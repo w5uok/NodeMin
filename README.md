@@ -71,9 +71,10 @@ dedicated local AMI account, as described below.
 ## One-package installation direction
 
 ASL3 plus NodeMin is the target. The dashboard, its System Manager backend, and
-the optional Web Radio and Terminal services ship together. Announcement Manager
-and Freeloader remain separately installed integrations for now; neither is
-required to install NodeMin. NodeMin itself is PHP and does not require Git. Optional HTTPS certificate management uses Debian’s Certbot and Apache plugin, including their packaged Python dependencies.
+the optional Web Radio and Terminal services ship together. NodeMin installs
+independently. Voice Announcements currently requires the separately installed
+N5AD Announcement Manager backend. NodeMin File Loader & Editor is bundled and
+does not require Freeloader. NodeMin itself is PHP and does not require Git. Optional HTTPS certificate management uses Debian’s Certbot and Apache plugin, including their packaged Python dependencies.
 
 To explicitly install Debian prerequisites before running the main installer:
 
@@ -363,9 +364,10 @@ caching reduce work; they are not a measured performance guarantee.
 A native text file utility is included in the complete installer. It has line
 numbers, line/column status, Find next, Go to line, upload, download and saving.
 No Notepad++, Freeloader, CDN editor, Git or Python installation is needed.
-Administrators unlock it with their current NodeMin password for ten minutes.
+Administrators unlock it with their current NodeMin password for up to two hours;
+closing, refreshing or leaving the editor locks it again.
 See [File Loader & Editor](docs/FILE_EDITOR.md) for its exact allowlist, safeguards,
-installation and removal. The separate Freeloader shortcut remains available.
+installation and removal. Open the bundled editor from Applications.
 
 ## NodeMin Voice Announcements
 
@@ -469,7 +471,8 @@ sudo sh system-install.sh
 Update the website from the same package; older NodeMin pages still call the legacy
 helpers. For the complete dashboard and backend, use `sudo sh install.sh`. Optional
 `--with-radio` and `--with-terminal` flags enable NodeMin's bundled audio/terminal
-services. Announcement Manager and Freeloader remain optional separate packages.
+services. Voice Announcements currently uses the separately installed Announcement
+Manager backend; File Loader & Editor is included in NodeMin.
 
 For the **Inbound and outbound connections / Kernel-tracked flows** table,
 install Debian's small `conntrack` reader on the Pi:
