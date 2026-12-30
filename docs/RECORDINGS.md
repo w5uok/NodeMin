@@ -66,3 +66,13 @@ contributors, licensed LGPL-3.0. It is loaded separately and can be replaced
 independently of NodeMin. Full LGPL/GPL texts, the notice, and the corresponding
 JavaScript source/build archive are provided in `web/assets/vendor/lamejs-*`.
 No audio examples or third-party recordings are included in that archive.
+
+## Web Radio only: capture source and radio playback
+
+W5UOK edit 2026-12-30: the Web Radio Record a WAV or MP3 file panel adds Microphone, Incoming node audio and Both. Incoming/Both require the existing receive connection. Incoming capture taps received audio before speaker volume/muting; Both mixes the microphone and received audio equally with headroom. Use a headset to avoid picking up speaker audio twice. The original Voice Announcements recorder remains microphone-only.
+
+Record does not activate PTT. A prepared live microphone is cloned for local capture, leaving its original transmit track muted unless ordinary PTT is deliberately used. Capture leases stop only their own tracks and receive tap. Disconnect finishes an incoming/Both recording and keeps its review. The existing 60-second/4 MiB limits, WAV/MP3 encoding, seven-day staging and PC downloads remain.
+
+Review uses the selected local speakers. Play over radio is a separate action available only for the current reviewed recording on Web Radio. Its confirmation explicitly warns that the recording is sent through the node to the radio and connected links. It uses the existing authenticated IAX2/PTT path, waits for PTT acknowledgement, leaves the physical microphone out of file playback, and releases PTT at completion. Stop, lost connection, backgrounding, missing acknowledgement and the 60-second cap stop playback. It does not loop or begin automatically. A short key-up delay precedes the file. A recording at the full 60-second limit can be cut short by the transmit cap/key-up time.
+
+Software tests use simulated audio and sockets; check a short recording on your own node before relying on it for audio testing. These options and transmit controls are not added to other recorder sections.

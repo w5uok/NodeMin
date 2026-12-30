@@ -20,6 +20,12 @@
       }catch(_){if(version===outputVersion)notice('Cannot play through the selected speakers. Choose System default speakers above or allow audio device access.',true);return false;}
     });return outputQueue;
   }
+  // W5UOK edit 2026-12-30: new capture/play-over-radio controls exist only on Web Radio.
+  const sourceSelect=byId('record-source'),radioSources=document.body?.dataset?.view==='radio'&&sourceSelect?.dataset?.radioRecording==='true';
+  const radioPlay=radioSources?byId('record-radio-play'):null,radioStop=radioSources?byId('record-radio-stop'):null,radioDialog=radioSources?byId('record-radio-dialog'):null;
+  let sourceCleanup=null,replaying=false;if(radioSources)sourceSelect.value='microphone';
+  const recordingSource=()=>radioSources&&['incoming','both'].includes(sourceSelect.value)?sourceSelect.value:'microphone';
+  const liveBlocks=()=>radioConnected&&!radioSources;
   const formatSelect=byId('record-format');if(formatSelect)formatSelect.value='wav';let cancelEncoding=null;
   const maximumSeconds = 60, maximumBytes = 4 * 1024 * 1024;
   let state = 'idle', stream = null, recorder = null, audioContext = null;
@@ -35,13 +41,14 @@
     controls.notice.classList.toggle('error', error);
   }
   function buttons() {
-    if(formatSelect)formatSelect.disabled=saving||state!=='idle'||!!savedBlob;
+    if(formatSelect)formatSelect.disabled=saving||replaying||state!=='idle'||!!savedBlob;
+    if(radioSources){sourceSelect.disabled=saving||replaying||state!=='idle'||!!savedBlob;const label=byId('record-level-label');if(label)label.textContent=recordingSource()==='incoming'?'Incoming audio level':recordingSource()==='both'?'Combined audio level':'Microphone level';radioPlay.disabled=!savedBlob||!radioConnected||locked||saving||replaying||state!=='idle';radioStop.disabled=!replaying;}
     controls.download.hidden=false;controls.download.setAttribute?.('aria-disabled',savedBlob?'false':'true');controls.download.tabIndex=savedBlob?0:-1;if(controls.download.style)controls.download.style.opacity=savedBlob?'':'.55';controls.download.textContent='Download file';
-    controls.record.disabled = !supported || locked || saving || radioConnected || state !== 'idle';
+    controls.record.disabled = !supported || locked || saving || replaying || liveBlocks() || (radioSources&&recordingSource()!=='microphone'&&!radioConnected) || state !== 'idle';
     controls.stop.disabled = !['requesting', 'recording'].includes(state);
-    controls.discard.disabled = !objectUrl || saving || state !== 'idle';
+    controls.discard.disabled = !objectUrl || saving || replaying || state !== 'idle';
     controls['save-wav'].hidden = !canPickSave;
-    controls['save-wav'].disabled = !savedBlob || saving || locked || state !== 'idle';
+    controls['save-wav'].disabled = !savedBlob || saving || replaying || locked || state !== 'idle';
   }
   function releaseMicrophone() {
     if (tick !== null) clearInterval(tick);
@@ -49,6 +56,7 @@
     tick = meterFrame = null;
     if (stream) stream.getTracks().forEach(track => track.stop());
     stream = null;
+    sourceCleanup?.();sourceCleanup=null;
     if (audioContext) audioContext.close().catch(() => {});
     audioContext = null;
     controls.level.value = 0;
@@ -65,6 +73,7 @@
     buttons();
   }
   function stop(message = 'Recording stopped. Review your audio below.') {
+    if(radioSources&&replaying)window.NodeMinRadioRecording?.stopPlayback();
     if (state === 'processing') {
       generation++;cancelEncoding?.();state = 'idle';
     } else if (state === 'requesting') {
@@ -137,20 +146,29 @@
       notice(error.name==='AbortError'?'Save cancelled. Your recording is still available.':'Could not save there. Try another location or use Download file.',error.name!=='AbortError');
     } finally {saving=false;buttons();}
   }
+  async function openRadioSource(source,selected){
+    let local=null,tap=null,mix=null,destination=null;const release=()=>{local?.getTracks().forEach(t=>t.stop());tap?.release();if(destination)destination.stream.getTracks().forEach(t=>t.stop());mix?.close().catch(()=>{});};sourceCleanup=release;
+    try{if(source!=='microphone'){const bridge=window.NodeMinRadioRecording;if(!bridge?.connected)throw Error('Connect receive audio before recording Incoming node audio or Both.');tap=bridge.receive();await tap.ready;}
+      if(source!=='incoming')local=window.NodeMinRadioRecording?.cloneMicrophone()||await navigator.mediaDevices.getUserMedia({video:false,audio:{channelCount:1,echoCancellation:true,...(selected?{deviceId:{exact:selected}}:{})}});
+      if(source==='microphone')return{stream:local,release};if(source==='incoming')return{stream:tap.stream,release};
+      mix=new Audio();destination=mix.createMediaStreamDestination();for(const input of[local,tap.stream]){const gain=mix.createGain();gain.gain.value=.5;mix.createMediaStreamSource(input).connect(gain).connect(destination);}await mix.resume();return{stream:destination.stream,release};
+    }catch(error){release();throw error;}
+  }
   async function record() {
-    if (!supported || locked || saving || radioConnected || state !== 'idle') return;
+    if (!supported || locked || saving || replaying || liveBlocks() || (radioSources&&recordingSource()!=='microphone'&&!radioConnected) || state !== 'idle') return;
     const request = ++generation,format=formatSelect?.value==='mp3'?'mp3':'wav';
     discard(); controls.elapsed.textContent = '00:00 / 01:00'; state = 'requesting'; buttons();
     controls['record-status'].textContent = 'Waiting for microphone permission...';
     try {
       const selected = stationInput.value;
-      const opened = await navigator.mediaDevices.getUserMedia({video: false, audio: {channelCount: 1, echoCancellation: true, ...(selected ? {deviceId: {exact: selected}} : {})}});
+      const capture=radioSources?await openRadioSource(recordingSource(),selected):{stream:await navigator.mediaDevices.getUserMedia({video: false, audio: {channelCount: 1, echoCancellation: true, ...(selected ? {deviceId: {exact: selected}} : {})}})};
+      const opened=capture.stream;
       if (request !== generation || locked || document.hidden) {
-        opened.getTracks().forEach(track => track.stop());
+        opened.getTracks().forEach(track => track.stop());capture.release?.();
         if (request === generation) { state = 'idle'; buttons(); }
         return;
       }
-      stream = opened;
+      stream = opened;sourceCleanup=capture.release||null;
       const mimeType = ['audio/webm;codecs=opus', 'audio/mp4', 'audio/ogg;codecs=opus'].find(type => MediaRecorder.isTypeSupported(type));
       recorder = new MediaRecorder(stream, {audioBitsPerSecond: 64000, ...(mimeType ? {mimeType} : {})});
       const active = recorder;
@@ -178,21 +196,21 @@
         state='processing';buttons();notice('Preparing your '+format.toUpperCase()+' recording...');
         try {
           const wav=await asWav(new Blob(parts,{type:active.mimeType}));let blob=wav,extension=format,fallback=false;if(format==='mp3'){try{blob=await asMp3(wav);}catch(_){extension='wav';fallback=true;if(formatSelect)formatSelect.value='wav';}}
-          if(request!==generation || locked || radioConnected)return;
+          if(request!==generation || locked || liveBlocks())return;
           savedBlob=blob;savedName='nodemin-recording-'+new Date().toISOString().replace(/[:.]/g,'-')+'.'+extension;
           objectUrl=URL.createObjectURL(blob);controls.playback.src=objectUrl;
           controls.download.href=objectUrl;controls.download.download=savedName;
           controls['playback-panel'].hidden=false;
           void window.NodeMinRecordings?.stage(blob,savedName);
           const routed=await routePlayback();
-          if(request!==generation || locked || radioConnected)return;
+          if(request!==generation || locked || liveBlocks())return;
           if(routed)notice((fallback?'MP3 could not be prepared; a correctly labeled WAV copy is ready instead. ':extension.toUpperCase()+' ready. ')+'Playback uses the speakers selected in '+deviceArea+'.');
         } catch(_) {if(request===generation)notice('Could not prepare this recording. Please record again.',true);}
         finally {if(request===generation)state='idle';buttons();}
       };
       stream.getTracks().forEach(track => track.addEventListener('ended', () => stop('Microphone disconnected.')));
       recorder.start(1000); started = performance.now(); state = 'recording';
-      controls['record-status'].textContent = 'Recording locally. Nothing is being transmitted.';
+      controls['record-status'].textContent = radioSources?'Recording '+(recordingSource()==='incoming'?'incoming node audio':recordingSource()==='both'?'microphone and incoming node audio':'microphone')+' locally. Recording does not activate PTT.':'Recording locally. Nothing is being transmitted.';
       notice('Recording is local to your browser. This recording is not transmitted.');
       buttons(); meter();
       tick = setInterval(() => {
@@ -204,7 +222,7 @@
       if (request !== generation) return;
       releaseMicrophone(); recorder = null; state = 'idle';
       controls['record-status'].textContent = 'Microphone is off.';
-      notice(error.name === 'NotAllowedError' ? 'Microphone permission was denied. Allow microphone access in your browser settings.' : 'Microphone unavailable. Check the selected input and browser permissions.', true);
+      notice(radioSources&&error.name!=='NotAllowedError'?error.message:error.name === 'NotAllowedError' ? 'Microphone permission was denied. Allow microphone access in your browser settings.' : 'Microphone unavailable. Check the selected input and browser permissions.', true);
       buttons();
     }
   }
@@ -224,15 +242,23 @@
     } finally { clearTimeout(timeout); }
   }
   // W5UOK edit 2026-12-29: keep local recording separate from live radio microphone use.
-  document.addEventListener('nodemin-radio-connected',()=>{radioConnected=true;generation++;stop('Recording stopped for the live radio connection.');discard();buttons();});
-  document.addEventListener('nodemin-radio-disconnected',()=>{radioConnected=false;buttons();});
+  document.addEventListener('nodemin-radio-connected',()=>{radioConnected=true;if(!radioSources){generation++;stop('Recording stopped for the live radio connection.');discard();}buttons();});
+  document.addEventListener('nodemin-radio-disconnected',()=>{radioConnected=false;if(radioSources&&recordingSource()!=='microphone'&&['requesting','recording'].includes(state))stop('Node disconnected. Review the audio already recorded.');buttons();});
+  if(radioSources){
+    document.addEventListener('nodemin-radio-transmit',()=>controls.playback.pause());
+    radioConnected=!!window.NodeMinRadioRecording?.connected;sourceSelect.addEventListener('change',buttons);
+    radioPlay.addEventListener('click',()=>{if(radioPlay.disabled)return;try{radioDialog.showModal();}catch(_){notice('Your browser could not open the radio playback confirmation.',true);}});
+    byId('record-radio-cancel').addEventListener('click',()=>radioDialog.close());
+    byId('record-radio-confirm').addEventListener('click',async()=>{radioDialog.close();if(!savedBlob||locked||saving||replaying||state!=='idle')return;controls.playback.pause();replaying=true;buttons();try{notice(await window.NodeMinRadioRecording.play(savedBlob));}catch(error){notice(error.message||'Radio playback failed.',true);}finally{replaying=false;buttons();}});
+    radioStop.addEventListener('click',()=>window.NodeMinRadioRecording?.stopPlayback());
+  }
   controls.download.addEventListener('click',event=>{if(!savedBlob||locked)event.preventDefault();});
   controls['save-wav'].addEventListener('click',saveWav);
   controls['save-note'].textContent=canPickSave?'Save file as... lets you choose a filename and folder on this device.':'Download file uses your browser download settings. To choose a folder each time, enable the browser option to ask where to save downloads.';
   stationOutput.addEventListener('change',routePlayback);
   stationVolume.addEventListener('input',playbackVolume);
-  stationInput.addEventListener('change',()=>{if(['requesting','recording'].includes(state))stop('Recording stopped because the selected station microphone changed.');});
-  controls.playback.addEventListener('play',()=>{if(!outputReady || locked || radioConnected){controls.playback.pause();if(!outputReady)notice('Playback output is not ready. Select your speakers under '+deviceArea+'.',true);}});
+  stationInput.addEventListener('change',()=>{if((!radioSources||recordingSource()!=='incoming')&&['requesting','recording'].includes(state))stop('Recording stopped because the selected station microphone changed.');});
+  controls.playback.addEventListener('play',()=>{if(!outputReady || locked || replaying || liveBlocks() || (radioSources&&window.NodeMinRadioRecording?.transmitting)){controls.playback.pause();if(!outputReady)notice('Playback output is not ready. Select your speakers under '+deviceArea+'.',true);}});
   controls.playback.addEventListener('error',()=>{if(objectUrl)notice('The browser could not play this WAV recording. Try Download file or make another recording.',true);});
   controls.record.addEventListener('click', record);
   controls.stop.addEventListener('click', () => stop());
