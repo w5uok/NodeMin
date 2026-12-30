@@ -71,7 +71,7 @@ dedicated local AMI account, as described below.
 ASL3 plus NodeMin is the target. The dashboard, its System Manager backend, and
 the optional Web Radio and Terminal services ship together. Announcement Manager
 and Freeloader remain separately installed integrations for now; neither is
-required to install NodeMin. Python and Git are not required.
+required to install NodeMin. NodeMin itself is PHP and does not require Git. Optional HTTPS certificate management uses Debian’s Certbot and Apache plugin, including their packaged Python dependencies.
 
 To explicitly install Debian prerequisites before running the main installer:
 
@@ -616,6 +616,26 @@ panels, fields, text, borders, sidebar and accent. Edits preview immediately;
 **Reset to Dusk** clears custom colors and restores Dusk. Unsaved edits are
 not kept after navigation. Only validated six-digit hexadecimal colors are
 applied. No color choices or credentials are sent to the server.
+
+## HTTPS Certificate settings
+
+W5UOK edit 2026-12-30: **Settings → HTTPS Certificate** checks this Pi’s hostname,
+installed certificate, expiration, and automatic renewal timer. Owners can request
+and install their own Let’s Encrypt certificate or test renewal from the page.
+Certificate changes use a centered **Pi Linux administrator username/password**
+prompt, separate from NodeMin login. Password fields include **Hold to view**.
+
+After installing NodeMin, set up the optional Debian tools once from this package:
+
+```sh
+sudo sh https-install.sh
+```
+
+Use a public hostname pointing to this Pi and allow public TCP 80 for validation
+and 443 for HTTPS. The page does not modify a router or firewall. Owners explicitly
+accept the Let’s Encrypt agreement before requesting a certificate. Existing ASL3
+Apache configuration is backed up; certificates and renewals are preserved when
+NodeMin is removed. See [HTTPS setup and recovery](docs/HTTPS.md).
 
 ## Live IAX2 Web Radio (experimental)
 

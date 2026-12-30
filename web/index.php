@@ -11,10 +11,10 @@ try {
     if($method==='POST'){
         if(!$auth->csrf($_POST['csrf']??null)){http_response_code(403);exit('Request expired. Reload NodeMin and try again.');}
         // W5UOK edit 2026-12-29: every settings mutation requires current administrator credentials.
-        if(in_array($_POST['action']??'',['admin','wireguard','network','skywarn'],true)&&$api===''){
+        if(in_array($_POST['action']??'',['admin','wireguard','network','skywarn','https'],true)&&$api===''){
             if(!$auth->valid()||!nm_admin_allowed(nm_config($settings['private_dir'].'/config.json'),(string)($_SESSION['user']??''))){http_response_code(403);exit('Administrator access required.');}
-            try{if(($_POST['action']??'')==='skywarn'&&($_POST['operation']??'')!=='skywarn-install')throw new RuntimeException('Unknown Skywarn operation.');if(($_POST['action']??'')==='network'&&(!is_string($_POST['operation']??null)||!str_starts_with($_POST['operation'],'network-')))throw new RuntimeException('Unknown network operation.');if(($_POST['action']??'')==='wireguard'&&(!is_string($_POST['operation']??null)||!str_starts_with($_POST['operation'],'wireguard-')))throw new RuntimeException('Unknown WireGuard operation.');$result=nm_admin_update($auth,nm_config($settings['private_dir'].'/config.json'),$_POST);if(in_array($_POST['action']??'',['wireguard','network','skywarn'],true)){session_write_close();nm_json($result);}if(!empty($result['signed_out'])){$auth->logout();header('Location: index.php',true,303);exit;}$_SESSION['admin_notice']=$result['message'];}
-            catch(Throwable $e){if(in_array($_POST['action']??'',['wireguard','network','skywarn'],true)){session_write_close();http_response_code(503);nm_json(['error'=>$e instanceof RuntimeException?$e->getMessage():'WireGuard request failed.']);}$_SESSION['admin_notice']=$e instanceof RuntimeException?$e->getMessage():'Administration update failed.';}
+            try{if(($_POST['action']??'')==='https'&&(!is_string($_POST['operation']??null)||!str_starts_with($_POST['operation'],'https-')))throw new RuntimeException('Unknown HTTPS operation.');if(($_POST['action']??'')==='skywarn'&&($_POST['operation']??'')!=='skywarn-install')throw new RuntimeException('Unknown Skywarn operation.');if(($_POST['action']??'')==='network'&&(!is_string($_POST['operation']??null)||!str_starts_with($_POST['operation'],'network-')))throw new RuntimeException('Unknown network operation.');if(($_POST['action']??'')==='wireguard'&&(!is_string($_POST['operation']??null)||!str_starts_with($_POST['operation'],'wireguard-')))throw new RuntimeException('Unknown WireGuard operation.');$result=nm_admin_update($auth,nm_config($settings['private_dir'].'/config.json'),$_POST);if(in_array($_POST['action']??'',['wireguard','network','skywarn','https'],true)){session_write_close();nm_json($result);}if(!empty($result['signed_out'])){$auth->logout();header('Location: index.php',true,303);exit;}$_SESSION['admin_notice']=$result['message'];}
+            catch(Throwable $e){if(in_array($_POST['action']??'',['wireguard','network','skywarn','https'],true)){session_write_close();http_response_code(503);nm_json(['error'=>$e instanceof RuntimeException?$e->getMessage():'WireGuard request failed.']);}$_SESSION['admin_notice']=$e instanceof RuntimeException?$e->getMessage():'Administration update failed.';}
             session_write_close();header('Location: index.php?view=settings',true,303);exit;
         }
         if(($_POST['action']??'')==='logout'){if(!empty($_SESSION['nm_manager_audited'])&&$auth->valid()){try{require_once __DIR__.'/app/Manager.php';NmManager::report('audit',['action'=>'append','event'=>'firewall_logout','ip'=>(string)($_SERVER['REMOTE_ADDR']??''),'browser'=>'NodeMin user '.($_SESSION['user']??'')]);}catch(Throwable){error_log('NodeMin manager logout audit unavailable.');}}$auth->logout();header('Location: index.php',true,303);exit;}
@@ -41,6 +41,7 @@ try {
         require_once __DIR__.'/app/LsNodes.php';$r=NmNodeControls::backend(['operation'=>'lsnodes-report','node'=>$selected['number'],'actor'=>$user,'actor_version'=>$_SESSION['version'],'session_id'=>session_id()]);nm_json(NmLsNodes::normalize($r,$config));
     }
     if($api==='weather'){require_once __DIR__.'/app/Weather.php';nm_json(NmWeather::report($config,$settings['state_dir']));}
+    if($api==='https'){if(!nm_admin_allowed($config,$user)){http_response_code(403);nm_json(['error'=>'Administrator access required.']);}nm_json(nm_admin_update($auth,$config,['operation'=>'https-status']));}
     if($api==='skywarn'){if(!nm_admin_allowed($config,$user)){http_response_code(403);nm_json(['error'=>'Administrator access required.']);}nm_json(nm_admin_update($auth,$config,['operation'=>'skywarn-status']));}
     if($api==='network'){if(!nm_admin_allowed($config,$user)){http_response_code(403);nm_json(['error'=>'Administrator access required.']);}nm_json(nm_admin_update($auth,$config,['operation'=>'network-status']));}
     if($api==='wireguard'){if(!nm_admin_allowed($config,$user)){http_response_code(403);nm_json(['error'=>'Administrator access required.']);}nm_json(nm_admin_update($auth,$config,['operation'=>'wireguard-status']));}
@@ -53,7 +54,7 @@ try {
     if($view==='asterisk'&&!in_array($user,$config['user_admin_users']??[],true)&&!in_array($user,$config['system_manager_users']??[],true)){http_response_code(403);exit('Asterisk administration access is required.');}
     $model=['settings'=>$settings,'nodes'=>$nodes,'selected'=>$selected,'health'=>nm_health(),'applications'=>nm_applications(),'preview'=>false,'user'=>$user,'csrf'=>$csrf];
     $model['admin']=nm_admin_allowed($config,$user);$model['admin_notice']=$adminNotice;if($model['admin'])$model['admin_users']=array_keys($auth->users);
-    $module=$_GET['module']??'';$model['settings_module']=is_string($module)&&in_array($module,['wireguard','network','skywarn'],true)?$module:'';
+    $module=$_GET['module']??'';$model['settings_module']=is_string($module)&&in_array($module,['wireguard','network','skywarn','https'],true)?$module:'';
     nm_render($model,$view);
 }catch(Throwable $error){
     http_response_code(503);

@@ -11,12 +11,13 @@ $navigation=$pages;$pages['lsnodes']=['LsNodes','nodes'];
 <!doctype html><html lang="en" data-theme="dark"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#101c26"><title><?= nm_h($pages[$view][0]) ?> / NodeMin</title>
-<link rel="stylesheet" href="assets/nodemin.css?v=radio-takeover-1">
-<script src="assets/authorization.js?v=1" defer></script><script src="assets/nodemin.js?v=radio-compact-3" defer></script>
+<link rel="stylesheet" href="assets/nodemin.css?v=https-2">
+<script src="assets/authorization.js?v=1" defer></script><script src="assets/password-view.js?v=1" defer></script><script src="assets/nodemin.js?v=radio-compact-3" defer></script>
 <?php if($view==='help'):?><script src="assets/help.js?v=ai-providers-2" defer></script><?php endif;?>
 <?php if($view==='asterisk'&&!$preview):?><script src="assets/asterisk.js?v=auth-1" defer></script><?php endif;?>
 <?php if($view==='lsnodes'&&!$preview):?><script src="assets/lsnodes.js?v=1" defer></script><?php endif;?>
 <?php if($view==='overview'&&!$preview):?><script src="assets/overview.js?v=host-metrics-2" defer></script><?php endif;?>
+<?php if(($model['settings_module']??'')==='https'&&!$preview):?><script src="assets/https.js?v=1" defer></script><?php endif;?>
 <?php if(($model['settings_module']??'')==='skywarn'&&!$preview):?><script src="assets/skywarn.js?v=1" defer></script><?php endif;?>
 <?php if(($model['settings_module']??'')==='network'&&!$preview):?><script src="assets/network.js?v=2" defer></script><?php endif;?>
 <?php if(($model['settings_module']??'')==='wireguard'&&!$preview):?><script src="assets/wireguard.js?v=auth-1" defer></script><?php endif;?>

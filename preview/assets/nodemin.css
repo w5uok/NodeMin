@@ -201,3 +201,9 @@ body.file-editor-expanded .file-editor-panel>:not(.numbered-editor){flex-shrink:
 
 /* W5UOK edit 2026-12-30: an unavailable PTT offers explicit takeover rather than transmitting. */
 .radio-talk-column .ptt-button.is-unavailable{border-color:var(--amber);color:var(--muted);background:var(--page)}.radio-takeover-dialog{max-width:480px;width:calc(100% - 32px)}.radio-takeover-dialog .button-row{justify-content:flex-end}.radio-takeover-dialog .button{white-space:normal}
+
+/* W5UOK edit 2026-12-30: compact certificate setup and readable centered Pi authorization. */
+.https-panel .admin-form{max-width:580px}.https-panel .https-check{display:flex;align-items:flex-start;gap:9px;margin:14px 0;font-size:.85rem}.https-panel .https-check input{width:18px;height:18px;margin:3px 0 0;flex:0 0 18px}.https-panel .system-list dd{overflow-wrap:anywhere}.https-panel details{margin-top:18px}.https-panel code{overflow-wrap:anywhere}.https-panel #https-job{overflow-wrap:anywhere}
+
+/* W5UOK edit 2026-12-30: touch-friendly momentary password reveal beside each password field. */
+.password-view-wrap{display:flex;align-items:stretch;gap:7px;width:100%;min-width:0;margin:5px 0 12px}.password-view-wrap input{flex:1 1 0;min-width:0;width:0;margin:0!important}.password-view-wrap .password-view-button{flex:0 0 auto;min-height:44px;margin:0;padding:8px 10px;white-space:nowrap;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;font-size:.78rem}.password-view-button[aria-pressed=true]{border-color:var(--amber);color:var(--amber)}
