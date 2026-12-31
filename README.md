@@ -12,6 +12,38 @@ website, login, configuration, and direct ASL3 status adapter. It does not need
 Supermon, Allmon, or a separately installed System Manager to run.
 An optional link to another installed dashboard is simply a shortcut.
 
+## Fresh install — start here
+
+Use an existing **ASL3 Pi running Debian**. Open an SSH session to the Pi and
+paste the following commands. They install the download tools, create a fresh
+folder in your home directory, download and verify **beta.3**, extract the
+complete package, and install NodeMin, **Web Radio, and the browser Terminal**
+together with their Debian prerequisites.
+
+```bash
+sudo apt update && sudo apt install -y curl unzip &&
+install_dir=$(mktemp -d "$HOME/nodemin-beta3.XXXXXX") &&
+cd "$install_dir" &&
+curl -fL https://raw.githubusercontent.com/w5uok/NodeMin/main/downloads/nodemin-0.2.0-beta.3.zip -o nodemin-0.2.0-beta.3.zip &&
+printf '%s\n' '991f98c2a93c3dd8c0095ffef7d4ca23b58ce9907b54b58ca238506712fe95c8  nodemin-0.2.0-beta.3.zip' | sha256sum -c - &&
+unzip nodemin-0.2.0-beta.3.zip &&
+cd nodemin &&
+sudo sh install.sh --install-deps --with-radio --with-terminal
+```
+
+Web Radio and Terminal are bundled in this package. The command above installs
+both during the same NodeMin installation; no separate download or setup command
+is needed for either one.
+
+The installer asks you to create your **NodeMin username and password**.
+After it finishes, open `https://YOUR-PI-IP/nodemin/` and sign in.
+A working trusted HTTPS website is required for login and browser microphone
+access; these commands do not request a certificate. See
+[HTTPS setup](docs/HTTPS.md) for certificate options.
+
+These instructions are for a fresh NodeMin installation on ASL3. For an
+existing NodeMin installation, read the update instructions before proceeding.
+
 ## License and voluntary support
 
 NodeMin original code and documentation are **GPL-3.0-or-later**, except where
@@ -82,11 +114,8 @@ the optional Web Radio and Terminal services ship together. NodeMin installs
 independently. Voice Announcements and File Loader & Editor are bundled native modules.
 Neither requires Announcement Manager, Freeloader or Supermon. NodeMin itself is PHP and does not require Git. Optional HTTPS certificate management uses Debian’s Certbot and Apache plugin, including their packaged Python dependencies.
 
-To explicitly install Debian prerequisites before running the main installer:
-
-```bash
-sudo sh install.sh --install-deps
-```
+The [fresh-install commands above](#fresh-install--start-here) download the complete
+package and install Debian prerequisites before the PHP installer runs.
 
 ## Install the beta on ASL3
 
@@ -106,7 +135,7 @@ Extract into a new folder in your Debian home directory, outside the web root:
 ```bash
 cd ~/nodemin
 sudo sh install.sh --check
-sudo sh install.sh
+sudo sh install.sh --install-deps --with-radio --with-terminal
 ```
 
 The `.sh` launcher runs the included PHP installer and passes through its options
@@ -889,15 +918,17 @@ Use `sudo` inside the shell when required. NodeMin does not save Linux passwords
 or terminal contents. Session open/close events, website user and Linux username
 are logged to the service journal. Linux SSH/PAM may also log login attempts.
 
-After installing the website, enable this optional backend from the extracted
-package:
+The fresh-install command at the top of this page already installs Terminal.
+For an existing installation that does not yet have its backend, run from the
+extracted package:
 
 ```sh
 sudo sh terminal-install.sh --check
 sudo sh terminal-install.sh
 ```
 
-For an initial combined installation use `sudo sh install.sh --with-terminal`.
+The combined fresh installation also includes Web Radio; use the complete
+command at the top of this page.
 Later complete installer runs refresh an already installed terminal backend.
 To remove only the backend, keeping the website and Linux SSH configuration:
 

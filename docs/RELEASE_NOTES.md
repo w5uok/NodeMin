@@ -2,6 +2,39 @@
 
 Released for community beta testing on December 30, 2026. Maintainer: W5UOK.
 
+## Fresh install — start here
+
+Use an existing **ASL3 Pi running Debian**. Open an SSH session to the Pi and
+paste the following commands. They install the download tools, create a fresh
+folder in your home directory, download and verify **beta.3**, extract the
+complete package, and install NodeMin, **Web Radio, and the browser Terminal**
+together with their Debian prerequisites.
+
+```bash
+sudo apt update && sudo apt install -y curl unzip &&
+install_dir=$(mktemp -d "$HOME/nodemin-beta3.XXXXXX") &&
+cd "$install_dir" &&
+curl -fL https://raw.githubusercontent.com/w5uok/NodeMin/main/downloads/nodemin-0.2.0-beta.3.zip -o nodemin-0.2.0-beta.3.zip &&
+printf '%s\n' '991f98c2a93c3dd8c0095ffef7d4ca23b58ce9907b54b58ca238506712fe95c8  nodemin-0.2.0-beta.3.zip' | sha256sum -c - &&
+unzip nodemin-0.2.0-beta.3.zip &&
+cd nodemin &&
+sudo sh install.sh --install-deps --with-radio --with-terminal
+```
+
+Web Radio and Terminal are bundled in this package. The command above installs
+both during the same NodeMin installation; no separate download or setup command
+is needed for either one.
+
+The installer asks you to create your **NodeMin username and password**.
+After it finishes, open `https://YOUR-PI-IP/nodemin/` and sign in.
+A working trusted HTTPS website is required for login and browser microphone
+access; these commands do not request a certificate. See
+[HTTPS setup](HTTPS.md) for certificate options.
+
+These instructions are for a fresh NodeMin installation on ASL3. For an
+existing NodeMin installation, read [Updating an existing NodeMin installation](#updating-an-existing-nodemin-installation)
+before proceeding.
+
 ## Complete package
 
 Download [nodemin-0.2.0-beta.3.zip](../downloads/nodemin-0.2.0-beta.3.zip).
@@ -11,9 +44,9 @@ missing. Git and a custom Python application are not required by NodeMin.
 
 The package includes the dashboard, login and settings, Node Link/Controls,
 Diagnostics, Favorites, File Loader & Editor, System Manager, Asterisk Service
-View, Help, Backup & Restore and native Voice Announcements. Optional Web Radio
-and Terminal services are bundled; enable them with `--with-radio` and
-`--with-terminal`. SkywarnPlus-NG is a separately installed upstream application
+View, Help, Backup & Restore and native Voice Announcements. Web Radio
+and Terminal services are bundled and installed together by the fresh-install
+command above. SkywarnPlus-NG is a separately installed upstream application
 with its own optional installer and login.
 
 ## Updates in beta 3
