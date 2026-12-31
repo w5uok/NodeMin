@@ -14,35 +14,31 @@ An optional link to another installed dashboard is simply a shortcut.
 
 ## Fresh install — start here
 
-Use an existing **ASL3 Pi running Debian**. Open an SSH session to the Pi and
-paste the following commands. They install the download tools, create a fresh
-folder in your home directory, download and verify **beta.3**, extract the
-complete package, and install NodeMin, **Web Radio, and the browser Terminal**
-together with their Debian prerequisites.
+On your existing **ASL3 Pi running Debian**, open SSH and run this one line:
 
 ```bash
-sudo apt update && sudo apt install -y curl unzip &&
-install_dir=$(mktemp -d "$HOME/nodemin-beta3.XXXXXX") &&
-cd "$install_dir" &&
-curl -fL https://raw.githubusercontent.com/w5uok/NodeMin/main/downloads/nodemin-0.2.0-beta.3.zip -o nodemin-0.2.0-beta.3.zip &&
-printf '%s\n' '991f98c2a93c3dd8c0095ffef7d4ca23b58ce9907b54b58ca238506712fe95c8  nodemin-0.2.0-beta.3.zip' | sha256sum -c - &&
-unzip nodemin-0.2.0-beta.3.zip &&
-cd nodemin &&
-sudo sh install.sh --install-deps --with-radio --with-terminal
+curl -fL https://raw.githubusercontent.com/w5uok/NodeMin/main/setup.sh -o nodemin-setup.sh && sh nodemin-setup.sh
 ```
 
-Web Radio and Terminal are bundled in this package. The command above installs
-both during the same NodeMin installation; no separate download or setup command
-is needed for either one.
+Setup asks **yes/no before starting**, requests your **Pi sudo password** when
+needed, and then handles the download, package verification, dependencies and
+installation. **NodeMin, Web Radio and Terminal install together.** You do not
+need to enter separate commands for those components. The packaged installer
+asks you to create your **NodeMin username and password**.
 
-The installer asks you to create your **NodeMin username and password**.
-After it finishes, open `https://YOUR-PI-IP/nodemin/` and sign in.
+You can also [download the setup script](https://raw.githubusercontent.com/w5uok/NodeMin/main/setup.sh),
+copy it to the Pi, and run `sh nodemin-setup.sh` (or `sh setup.sh` if saved with
+that name). The script can install missing download tools itself.
+
+After setup finishes, open `https://YOUR-PI-IP/nodemin/` and sign in.
 A working trusted HTTPS website is required for login and browser microphone
-access; these commands do not request a certificate. See
+access; setup does not request a certificate. See
 [HTTPS setup](docs/HTTPS.md) for certificate options.
 
-These instructions are for a fresh NodeMin installation on ASL3. For an
-existing NodeMin installation, read the update instructions before proceeding.
+The setup script installs **beta.3** and retains its verified package folder for
+recovery. For an existing NodeMin installation, read the update instructions and
+keep a station backup first; the packaged installer's existing update guards
+still apply.
 
 ## License and voluntary support
 
