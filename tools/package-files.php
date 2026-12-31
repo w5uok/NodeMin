@@ -8,6 +8,7 @@ function nm_package_files(string $root):array {
         return !($f->isDir()&&in_array($f->getFilename(),$skip,true));
     });
     foreach(new RecursiveIteratorIterator($filter)as$f){if(!$f->isFile())throw new RuntimeException('Non-regular package entry.');$name=str_replace('\\','/',substr($f->getPathname(),strlen($root)+1));
+        if($name==='updates/beta.json')continue;
         if(in_array(basename($name),['config.json','users.json','initial-login.txt'],true)||preg_match('/\.(pem|key|p12)$/iD',$name))throw new RuntimeException('Private-looking file refused: '.$name);
         $bytes+=$f->getSize();if($f->getSize()>4194304||$bytes>33554432||count($result)>=1000)throw new RuntimeException('Package source exceeds its size/count limit.');$result[$name]=$f->getPathname();
     }ksort($result);return $result;

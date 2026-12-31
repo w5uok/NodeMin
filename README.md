@@ -2,7 +2,7 @@
 
 **Your radio. Your nodes. One dashboard.**
 
-W5UOK / **v0.2.0-beta.3** / December 30, 2026.
+W5UOK / **v0.2.0-beta.4** / December 30, 2026.
 
 **Beta release:** the bundled tools are ready for community testing. Review
 [release notes](docs/RELEASE_NOTES.md) and keep a station backup before updating.
@@ -572,11 +572,11 @@ See `docs/ROADMAP.md` for the independent NodeMin development plan.
 Source repository: https://github.com/w5uok/NodeMin
 
 For installation without Git, download the complete
-[nodemin-0.2.0-beta.3.zip](downloads/nodemin-0.2.0-beta.3.zip), extract it outside
+[nodemin-0.2.0-beta.4.zip](downloads/nodemin-0.2.0-beta.4.zip), extract it outside
 the web root, then run the included shell installer:
 
 ```bash
-unzip nodemin-0.2.0-beta.3.zip
+unzip nodemin-0.2.0-beta.4.zip
 cd nodemin
 sudo sh install.sh --check
 sudo sh install.sh

@@ -1,10 +1,10 @@
-# NodeMin 0.2.0-beta.3
+# NodeMin 0.2.0-beta.4
 
 Released for community beta testing on December 30, 2026. Maintainer: W5UOK.
 
 ## Complete package
 
-Download [nodemin-0.2.0-beta.3.zip](../downloads/nodemin-0.2.0-beta.3.zip).
+Download [nodemin-0.2.0-beta.4.zip](../downloads/nodemin-0.2.0-beta.4.zip).
 Extract it outside the website directory and run `sudo sh install.sh --check`,
 then `sudo sh install.sh`. Use `--install-deps` when Debian prerequisites are
 missing. Git and a custom Python application are not required by NodeMin.
@@ -15,6 +15,17 @@ View, Help, Backup & Restore and native Voice Announcements. Optional Web Radio
 and Terminal services are bundled; enable them with `--with-radio` and
 `--with-terminal`. SkywarnPlus-NG is a separately installed upstream application
 with its own optional installer and login.
+
+## Updates in beta 4
+
+- Provide two separate Skywarn links in Applications: NodeMin-themed Skywarn
+  dashboard and Original Skywarn dashboard, using the normal Open application
+  text-link style. Each opens its own tab.
+- The themed workspace includes Configure Skywarn, which opens the upstream
+  configuration page and retains Skywarn authentication. NodeMin integration
+  settings remain a separate destination.
+- Only the Skywarn link/workspace fix and required installer/release packaging
+  are promoted. Other private development changes are not included.
 
 ## Updates in beta 3
 
