@@ -1,18 +1,19 @@
 {
   "schema": 1,
   "channel": "beta",
-  "version": "0.2.0-beta.3",
+  "version": "0.2.0-beta.4",
   "minimum_supported_version": "0.0.0",
-  "published_at": "2026-12-30T15:33:00Z",
-  "summary": "Current published community-testing beta. Development changes are not offered until promoted to beta.",
+  "published_at": "2026-12-31T00:37:16Z",
+  "summary": "Skywarn dashboard link and themed configuration fix only.",
   "required_reason": "",
-  "features": [
-    "Standalone PHP NodeMin dashboard and bundled native management tools."
+  "features": [],
+  "fixes": [
+    "Separate NodeMin-themed and original Skywarn dashboard links, using the normal Open application text-link style.",
+    "The themed workspace opens Skywarn configuration and retains Skywarn's own login and permissions."
   ],
-  "fixes": [],
   "changes": [
-    "GPL-3.0-or-later licensing and third-party notices."
+    "Installer compatibility and release packaging for the Skywarn workspace."
   ],
-  "package_url": "https://raw.githubusercontent.com/w5uok/NodeMin/beta/downloads/nodemin-0.2.0-beta.3.zip",
-  "sha256": "991f98c2a93c3dd8c0095ffef7d4ca23b58ce9907b54b58ca238506712fe95c8"
+  "package_url": "https://raw.githubusercontent.com/w5uok/NodeMin/beta/downloads/nodemin-0.2.0-beta.4.zip",
+  "sha256": "f9e46b173b920eb60252a60d6c227c077c19b589f856ffb6a992bbadb1239637"
 }
