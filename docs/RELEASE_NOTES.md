@@ -7,7 +7,7 @@ Released for community beta testing on December 30, 2026. Maintainer: W5UOK.
 On your existing **ASL3 Pi running Debian**, open SSH and run this one line:
 
 ```bash
-curl -fL https://raw.githubusercontent.com/w5uok/NodeMin/main/setup.sh -o nodemin-setup.sh && sh nodemin-setup.sh
+curl -fL 'https://raw.githubusercontent.com/w5uok/NodeMin/main/setup.sh?v=2' -o nodemin-setup.sh && sh nodemin-setup.sh
 ```
 
 Setup asks **yes/no before starting**, requests your **Pi sudo password** when
@@ -15,6 +15,12 @@ needed, and then handles the download, package verification, dependencies and
 installation. **NodeMin, Web Radio and Terminal install together.** You do not
 need to enter separate commands for those components. The packaged installer
 asks you to create your **NodeMin username and password**.
+
+Setup installs the dashboard first. If its node list is empty, it detects running
+local ASL3 nodes and asks you to confirm which node Web Radio should use before
+installing Web Radio and Terminal. An existing node list is kept. If an earlier
+setup stopped with **Configure at least one NodeMin node first**, run the same
+setup command again; your saved account and settings are retained.
 
 You can also [download the setup script](https://raw.githubusercontent.com/w5uok/NodeMin/main/setup.sh),
 copy it to the Pi, and run `sh nodemin-setup.sh` (or `sh setup.sh` if saved with

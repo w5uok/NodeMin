@@ -49,7 +49,7 @@ if [ "$current_uid" -ne 0 ] && ! command -v sudo >/dev/null 2>&1; then
     exit 1
 fi
 
-printf '%s\n' 'NodeMin beta.3 setup' \
+printf '%s\n' 'NodeMin beta.3 setup (setup revision 2)' \
     'This installs NodeMin, Web Radio and Terminal together on your ASL3 Pi.' \
     'Required Debian packages may be installed. Existing NodeMin accounts and' \
     'settings are handled by the packaged installer and its update guards.' \
@@ -96,12 +96,29 @@ curl --fail --location --show-error --proto '=https' --proto-redir '=https' \
 )
 unzip -q "$install_dir/$archive" -d "$install_dir"
 cd "$install_dir/nodemin"
-for file in install.sh install.php dependencies.sh; do
+for file in install.sh install.php dependencies.sh radio-install.sh terminal-install.sh; do
     [ -f "$file" ] && [ ! -L "$file" ] || {
         printf 'The verified package is missing an installer file: %s\n' "$file" >&2
         exit 1
     }
 done
-printf '\n%s\n' 'Installing NodeMin, Web Radio and Terminal...'
-as_root /bin/sh ./install.sh --install-deps --with-radio --with-terminal
+printf '\n%s\n' 'Step 1 of 3: Installing the NodeMin dashboard and dependencies...'
+as_root /bin/sh ./install.sh --install-deps
+
+# The published beta.3 archive starts with an empty node list. Configure a
+# confirmed, running local node before enabling its Web Radio allowlist.
+printf '\n%s\n' 'Step 2 of 3: Checking the local ASL3 node for Web Radio...'
+curl --fail --location --show-error --proto '=https' --proto-redir '=https' \
+    --tlsv1.2 --connect-timeout 20 --max-time 60 --retry 2 \
+    --output "$install_dir/bootstrap-node.php" \
+    'https://raw.githubusercontent.com/w5uok/NodeMin/main/tools/bootstrap-node.php'
+(
+    cd "$install_dir"
+    printf '%s\n' 'f0649f06609111c50de57da7f632e9a5d045b020e3e6e0fe5c6ea0582e979d62  bootstrap-node.php' | sha256sum -c -
+)
+as_root php "$install_dir/bootstrap-node.php" "$install_dir/nodemin"
+
+printf '\n%s\n' 'Step 3 of 3: Installing the bundled Web Radio and Terminal services...'
+as_root /bin/sh ./radio-install.sh
+as_root /bin/sh ./terminal-install.sh
 printf '\n%s\n' 'NodeMin setup finished. Open https://YOUR-PI-IP/nodemin/ to sign in.'
