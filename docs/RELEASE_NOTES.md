@@ -2,12 +2,15 @@
 
 Released for community beta testing on December 30, 2026. Maintainer: W5UOK.
 
+These are the historical beta.3 release notes. The one-command installer now
+installs beta.4; see the [current beta.4 release notes](https://github.com/w5uok/NodeMin/blob/beta/docs/RELEASE_NOTES.md).
+
 ## Fresh install — start here
 
 On your existing **ASL3 Pi running Debian**, open SSH and run this one line:
 
 ```bash
-curl -fL 'https://raw.githubusercontent.com/w5uok/NodeMin/main/setup.sh?v=2' -o nodemin-setup.sh && sh nodemin-setup.sh
+curl -fL 'https://raw.githubusercontent.com/w5uok/NodeMin/main/setup.sh?v=3' -o nodemin-setup.sh && sh nodemin-setup.sh
 ```
 
 Setup asks **yes/no before starting**, requests your **Pi sudo password** when
@@ -31,14 +34,14 @@ A working trusted HTTPS website is required for login and browser microphone
 access; setup does not request a certificate. See
 [HTTPS setup](HTTPS.md) for certificate options.
 
-The setup script installs **beta.3** and retains its verified package folder for
+The setup script now installs **beta.4** and retains its verified package folder for
 recovery. For an existing NodeMin installation, read the update instructions and
 keep a station backup first; the packaged installer's existing update guards
 still apply.
 
 ## Complete package
 
-Download [nodemin-0.2.0-beta.3.zip](../downloads/nodemin-0.2.0-beta.3.zip).
+For the historical beta.3 package, download [nodemin-0.2.0-beta.3.zip](../downloads/nodemin-0.2.0-beta.3.zip).
 Extract it outside the website directory and run `sudo sh install.sh --check`,
 then `sudo sh install.sh`. Use `--install-deps` when Debian prerequisites are
 missing. Git and a custom Python application are not required by NodeMin.

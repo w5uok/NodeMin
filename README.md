@@ -2,7 +2,9 @@
 
 **Your radio. Your nodes. One dashboard.**
 
-W5UOK / **v0.2.0-beta.3** / December 30, 2026.
+W5UOK / **Latest public installer: v0.2.0-beta.4** / December 30, 2026.
+
+The main branch retains the beta.3 source; the [beta branch](https://github.com/w5uok/NodeMin/tree/beta) contains the current tested release and [beta.4 release notes](https://github.com/w5uok/NodeMin/blob/beta/docs/RELEASE_NOTES.md).
 
 **Beta release:** the bundled tools are ready for community testing. Review
 [release notes](docs/RELEASE_NOTES.md) and keep a station backup before updating.
@@ -17,7 +19,7 @@ An optional link to another installed dashboard is simply a shortcut.
 On your existing **ASL3 Pi running Debian**, open SSH and run this one line:
 
 ```bash
-curl -fL 'https://raw.githubusercontent.com/w5uok/NodeMin/main/setup.sh?v=2' -o nodemin-setup.sh && sh nodemin-setup.sh
+curl -fL 'https://raw.githubusercontent.com/w5uok/NodeMin/main/setup.sh?v=3' -o nodemin-setup.sh && sh nodemin-setup.sh
 ```
 
 Setup asks **yes/no before starting**, requests your **Pi sudo password** when
@@ -41,10 +43,11 @@ A working trusted HTTPS website is required for login and browser microphone
 access; setup does not request a certificate. See
 [HTTPS setup](docs/HTTPS.md) for certificate options.
 
-The setup script installs **beta.3** and retains its verified package folder for
+The setup script installs **beta.4** and retains its verified package folder for
 recovery. For an existing NodeMin installation, read the update instructions and
 keep a station backup first; the packaged installer's existing update guards
-still apply.
+still apply. Beta.3 and beta.4 do not include the built-in update checker;
+existing installations can use the full-package update procedure.
 
 ## License and voluntary support
 
@@ -603,11 +606,11 @@ See `docs/ROADMAP.md` for the independent NodeMin development plan.
 Source repository: https://github.com/w5uok/NodeMin
 
 For installation without Git, download the complete
-[nodemin-0.2.0-beta.3.zip](downloads/nodemin-0.2.0-beta.3.zip), extract it outside
+[nodemin-0.2.0-beta.4.zip](https://github.com/w5uok/NodeMin/raw/refs/heads/beta/downloads/nodemin-0.2.0-beta.4.zip), extract it outside
 the web root, then run the included shell installer:
 
 ```bash
-unzip nodemin-0.2.0-beta.3.zip
+unzip nodemin-0.2.0-beta.4.zip
 cd nodemin
 sudo sh install.sh --check
 sudo sh install.sh
@@ -616,8 +619,8 @@ sudo sh install.sh
 If `unzip` is missing, install it with `sudo apt install unzip`.
 If NodeMin prerequisites are missing, use `sudo sh install.sh --install-deps`.
 Web Radio and Terminal are optional bundled services; select
-`--with-radio --with-terminal` if wanted. The archive, source and release notes
-use the same beta version. GitHub hosts the source and downloads; run the PHP
+`--with-radio --with-terminal` if wanted. The current archive, beta branch source and beta branch release notes
+use the same version. GitHub hosts the source and downloads; run the PHP
 website on Debian, not GitHub Pages.
 
 Git is optional. To use it on Debian:
@@ -625,7 +628,7 @@ Git is optional. To use it on Debian:
 ```bash
 sudo apt update
 sudo apt install git
-git clone https://github.com/w5uok/NodeMin.git
+git clone --branch beta https://github.com/w5uok/NodeMin.git
 cd NodeMin
 sudo sh install.sh --check
 sudo sh install.sh

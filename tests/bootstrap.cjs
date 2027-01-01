@@ -10,6 +10,7 @@ const root = fs.mkdtempSync(path.join(os.tmpdir(), 'nodemin-bootstrap-check-'));
 const original = fs.readFileSync(path.join(__dirname, '..', 'setup.sh'), 'utf8');
 const helperHash = require('node:crypto').createHash('sha256').update(fs.readFileSync(path.join(__dirname,'..','tools','bootstrap-node.php'))).digest('hex');
 assert.ok(original.includes(helperHash+'  bootstrap-node.php'),'Reviewed helper checksum matches');
+assert.ok(original.includes('https://raw.githubusercontent.com/w5uok/NodeMin/beta/downloads/nodemin-0.2.0-beta.4.zip'),'Setup downloads the published beta.4 archive');
 const checked = cp.spawnSync(shell, ['-n', path.join(__dirname, '..', 'setup.sh')], {encoding:'utf8'});
 assert.equal(checked.status, 0, checked.stderr);
 let count = 0;
@@ -44,7 +45,7 @@ try {
    sudo:'#!/bin/sh\nprintf "sudo:%s\\n" "$*" >> "$FIXTURE_LOG"\n[ "${SUDO_DENY:-0}" = 0 ] || exit 1\n[ "$1" != -v ] || exit 0\nexec "$@"\n',
    'apt-get':'#!/bin/sh\nprintf "apt:%s\\n" "$*" >> "$FIXTURE_LOG"\n[ "${APT_FAIL:-0}" = 0 ] || exit 23\nif [ "$1" = install ]; then cp "$MOCK_CURL" "$FIXTURE_BIN/curl"; cp "$MOCK_UNZIP" "$FIXTURE_BIN/unzip"; fi\n',
    curl:'#!/bin/sh\nprintf "download\\n" >> "$FIXTURE_LOG"\n[ "${DOWNLOAD_FAIL:-0}" = 0 ] || exit 22\nwhile [ "$#" -gt 0 ]; do if [ "$1" = --output ]; then printf fixture > "$2"; exit 0; fi; shift; done\nexit 88\n',
-   sha256sum:'#!/bin/sh\nIFS= read -r line\nif [ "$line" = "$HELPER_HASH  bootstrap-node.php" ]; then printf "verify-helper\\n" >> "$FIXTURE_LOG"; [ "${HELPER_CHECKSUM_FAIL:-0}" = 0 ]; else [ "$line" = "991f98c2a93c3dd8c0095ffef7d4ca23b58ce9907b54b58ca238506712fe95c8  nodemin-0.2.0-beta.3.zip" ] || exit 87; printf "verify\\n" >> "$FIXTURE_LOG"; [ "${CHECKSUM_FAIL:-0}" = 0 ]; fi\n',
+   sha256sum:'#!/bin/sh\nIFS= read -r line\nif [ "$line" = "$HELPER_HASH  bootstrap-node.php" ]; then printf "verify-helper\\n" >> "$FIXTURE_LOG"; [ "${HELPER_CHECKSUM_FAIL:-0}" = 0 ]; else [ "$line" = "f9e46b173b920eb60252a60d6c227c077c19b589f856ffb6a992bbadb1239637  nodemin-0.2.0-beta.4.zip" ] || exit 87; printf "verify\\n" >> "$FIXTURE_LOG"; [ "${CHECKSUM_FAIL:-0}" = 0 ]; fi\n',
    unzip:'#!/bin/sh\nprintf "extract\\n" >> "$FIXTURE_LOG"\nwhile [ "$#" -gt 0 ]; do if [ "$1" = -d ]; then cd "$2" || exit 85; mkdir nodemin || exit 84; cp "$MOCK_INSTALL" nodemin/install.sh; cp "$MOCK_RADIO" nodemin/radio-install.sh; cp "$MOCK_TERMINAL" nodemin/terminal-install.sh; printf fixture > nodemin/install.php; printf fixture > nodemin/dependencies.sh; exit 0; fi; shift; done\nexit 86\n',
    php:'#!/bin/sh\nprintf "node-setup\\n" >> "$FIXTURE_LOG"\nIFS= read -r answer\n[ "$answer" = yes ] || exit 1\nprintf fixture > "$FIXTURE_BIN/configured"\n'
   };

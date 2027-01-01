@@ -1,13 +1,13 @@
 #!/bin/sh
 # Copyright (C) 2026 W5UOK. SPDX-License-Identifier: GPL-3.0-or-later
-# Standalone downloader for the complete, published NodeMin beta.3 package.
+# Standalone downloader for the complete, published NodeMin beta.4 package.
 set -eu
 umask 077
 
 case "${1:-}" in
     --help|-h)
         printf '%s\n' 'Usage: sh setup.sh' \
-            'Installs NodeMin beta.3, Web Radio and Terminal together on ASL3/Debian.' \
+            'Installs NodeMin beta.4, Web Radio and Terminal together on ASL3/Debian.' \
             'Asks before starting; sudo and NodeMin prompt for passwords when needed.'
         exit 0 ;;
     '') [ "$#" -eq 0 ] || { printf '%s\n' 'Unexpected argument.' >&2; exit 2; } ;;
@@ -49,7 +49,7 @@ if [ "$current_uid" -ne 0 ] && ! command -v sudo >/dev/null 2>&1; then
     exit 1
 fi
 
-printf '%s\n' 'NodeMin beta.3 setup (setup revision 2)' \
+printf '%s\n' 'NodeMin beta.4 setup (setup revision 3)' \
     'This installs NodeMin, Web Radio and Terminal together on your ASL3 Pi.' \
     'Required Debian packages may be installed. Existing NodeMin accounts and' \
     'settings are handled by the packaged installer and its update guards.' \
@@ -83,16 +83,16 @@ command -v curl >/dev/null 2>&1 && command -v unzip >/dev/null 2>&1 || {
     exit 1
 }
 
-install_dir=$(mktemp -d "${HOME:?Home directory is required}/nodemin-beta3.XXXXXX")
-archive='nodemin-0.2.0-beta.3.zip'
-printf '\n%s\n' 'Downloading and verifying the complete NodeMin beta.3 package...'
+install_dir=$(mktemp -d "${HOME:?Home directory is required}/nodemin-beta4.XXXXXX")
+archive='nodemin-0.2.0-beta.4.zip'
+printf '\n%s\n' 'Downloading and verifying the complete NodeMin beta.4 package...'
 curl --fail --location --show-error --proto '=https' --proto-redir '=https' \
     --tlsv1.2 --connect-timeout 20 --max-time 180 --retry 2 \
     --output "$install_dir/$archive" \
-    'https://raw.githubusercontent.com/w5uok/NodeMin/main/downloads/nodemin-0.2.0-beta.3.zip'
+    'https://raw.githubusercontent.com/w5uok/NodeMin/beta/downloads/nodemin-0.2.0-beta.4.zip'
 (
     cd "$install_dir"
-    printf '%s\n' '991f98c2a93c3dd8c0095ffef7d4ca23b58ce9907b54b58ca238506712fe95c8  nodemin-0.2.0-beta.3.zip' | sha256sum -c -
+    printf '%s\n' 'f9e46b173b920eb60252a60d6c227c077c19b589f856ffb6a992bbadb1239637  nodemin-0.2.0-beta.4.zip' | sha256sum -c -
 )
 unzip -q "$install_dir/$archive" -d "$install_dir"
 cd "$install_dir/nodemin"
@@ -105,7 +105,7 @@ done
 printf '\n%s\n' 'Step 1 of 3: Installing the NodeMin dashboard and dependencies...'
 as_root /bin/sh ./install.sh --install-deps
 
-# The published beta.3 archive starts with an empty node list. Configure a
+# The published beta.4 archive starts with an empty node list. Configure a
 # confirmed, running local node before enabling its Web Radio allowlist.
 printf '\n%s\n' 'Step 2 of 3: Checking the local ASL3 node for Web Radio...'
 curl --fail --location --show-error --proto '=https' --proto-redir '=https' \
