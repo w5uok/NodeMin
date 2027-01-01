@@ -19,7 +19,7 @@ An optional link to another installed dashboard is simply a shortcut.
 On your existing **ASL3 Pi running Debian**, open SSH and run this one line:
 
 ```bash
-curl -fL 'https://raw.githubusercontent.com/w5uok/NodeMin/main/setup.sh?v=3' -o nodemin-setup.sh && sh nodemin-setup.sh
+curl -fL 'https://raw.githubusercontent.com/w5uok/NodeMin/refs/heads/main/setup.sh?v=3' -o nodemin-setup.sh && sh nodemin-setup.sh
 ```
 
 Setup asks **yes/no before starting**, requests your **Pi sudo password** when
@@ -34,7 +34,7 @@ installing Web Radio and Terminal. An existing node list is kept. If an earlier
 setup stopped with **Configure at least one NodeMin node first**, run the same
 setup command again; your saved account and settings are retained.
 
-You can also [download the setup script](https://raw.githubusercontent.com/w5uok/NodeMin/main/setup.sh),
+You can also [download the setup script](https://raw.githubusercontent.com/w5uok/NodeMin/refs/heads/main/setup.sh),
 copy it to the Pi, and run `sh nodemin-setup.sh` (or `sh setup.sh` if saved with
 that name). The script can install missing download tools itself.
 
